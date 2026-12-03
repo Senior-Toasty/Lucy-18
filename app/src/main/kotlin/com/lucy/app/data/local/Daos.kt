@@ -121,6 +121,15 @@ interface GoalDao {
     @Query("UPDATE goal_entry SET deleted_at_ms = :deletedAtMs WHERE id = :entryId AND deleted_at_ms IS NULL")
     suspend fun softDeleteEntry(entryId: String, deletedAtMs: Long): Int
 
+    @Query("DELETE FROM goal_entry WHERE id = :entryId")
+    suspend fun deleteEntryById(entryId: String): Int
+
+    @Query("DELETE FROM goal_entry WHERE goal_id = :goalId")
+    suspend fun deleteEntriesForGoal(goalId: String): Int
+
+    @Query("DELETE FROM goal WHERE id = :goalId")
+    suspend fun deleteGoalById(goalId: String): Int
+
     @Query("DELETE FROM goal_entry")
     suspend fun deleteAllEntries()
 

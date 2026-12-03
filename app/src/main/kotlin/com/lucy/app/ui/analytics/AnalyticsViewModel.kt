@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.lucy.app.core.analytics.AnalyticsCalculator
 import com.lucy.app.core.analytics.AnalyticsPeriod
 import com.lucy.app.core.analytics.AnalyticsSnapshot
+import com.lucy.app.core.analytics.FinancialCompanionBrief
+import com.lucy.app.core.analytics.FinancialCompanionEngine
+import com.lucy.app.core.analytics.GoalOrganizer
 import com.lucy.app.core.error.AppError
 import com.lucy.app.core.error.AppResult
 import com.lucy.app.core.rust.LucyCoreClient
@@ -16,8 +19,11 @@ import com.lucy.app.data.local.GoalEntryEntity
 import com.lucy.app.data.local.TransactionEntity
 import com.lucy.app.data.prefs.UserPreferencesRepository
 import com.lucy.app.data.repository.CategoryRepository
+import com.lucy.app.data.repository.GoalWithSummary
 import com.lucy.app.data.repository.ProfileRepository
 import com.lucy.app.data.repository.TransactionRepository
+import com.lucy.app.data.repository.toRustEntry
+import com.lucy.app.data.repository.toRustState
 import com.lucy.app.di.DefaultDispatcher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -42,6 +48,7 @@ sealed interface AnalyticsUiState {
         val themeId: String,
         val currencies: List<CurrencyInfo>,
         val otherCurrencies: List<String>,
+        val companionBrief: FinancialCompanionBrief? = null,
     ) : AnalyticsUiState
 
     data class Error(val error: AppError) : AnalyticsUiState
@@ -60,6 +67,11 @@ private sealed interface AnalyticsComputeResult {
         val snapshot: AnalyticsSnapshot,
         val currencies: List<CurrencyInfo>,
         val otherCurrencies: List<String>,
+        val profileName: String?,
+        val todayIso: String,
+        val hourOfDay: Int,
+        val goalSummaries: List<GoalWithSummary>,
+        val upcomingDeadlineGoals: List<GoalWithSummary>,
     ) : AnalyticsComputeResult
 
     data class Failure(val error: AppError) : AnalyticsComputeResult
@@ -126,9 +138,11 @@ class AnalyticsViewModel @Inject constructor(
             return@combine AnalyticsComputeResult.Failure(currenciesRes.error)
         }
         val activeCurrency = profile?.currency ?: "USD"
+        val todayIso = clockProvider.todayIsoLocalDate()
+        val hourOfDay = clockProvider.currentHourOfDay()
         val snapshotRes = AnalyticsCalculator.calculate(
             period = period,
-            todayIso = clockProvider.todayIsoLocalDate(),
+            todayIso = todayIso,
             timezoneId = clockProvider.timezoneId(),
             activeCurrency = activeCurrency,
             allTransactions = ledger.transactions,
@@ -139,30 +153,73 @@ class AnalyticsViewModel @Inject constructor(
         )
         when (snapshotRes) {
             is AppResult.Failure -> AnalyticsComputeResult.Failure(snapshotRes.error)
-            is AppResult.Success -> AnalyticsComputeResult.Ready(
-                snapshot = snapshotRes.data,
-                currencies = (currenciesRes as AppResult.Success).data,
-                otherCurrencies = ledger.distinctCurrencies.filter { it != activeCurrency },
-            )
+            is AppResult.Success -> {
+                val entriesByGoal = ledger.goalEntries.groupBy { it.goalId }
+                val goalSummaries = ledger.goals.mapNotNull { goal ->
+                    val entries = entriesByGoal[goal.id].orEmpty()
+                    val sumRes = lucyCoreClient.summarizeGoal(
+                        goal = goal.toRustState(),
+                        entries = entries.map { it.toRustEntry() },
+                    )
+                    (sumRes as? AppResult.Success)?.data?.let { summary ->
+                        GoalWithSummary(
+                            goal = goal,
+                            summary = summary,
+                            activeEntryCount = entries.count { it.deletedAtMs == null },
+                        )
+                    }
+                }
+                val upcomingDeadlineGoals = GoalOrganizer.upcomingDeadlineGoals(
+                    goals = goalSummaries,
+                    todayIsoDate = todayIso,
+                    limit = 5,
+                )
+                AnalyticsComputeResult.Ready(
+                    snapshot = snapshotRes.data,
+                    currencies = (currenciesRes as AppResult.Success).data,
+                    otherCurrencies = ledger.distinctCurrencies.filter { it != activeCurrency },
+                    profileName = profile?.displayName,
+                    todayIso = todayIso,
+                    hourOfDay = hourOfDay,
+                    goalSummaries = goalSummaries,
+                    upcomingDeadlineGoals = upcomingDeadlineGoals,
+                )
+            }
         }
     }.flowOn(computationDispatcher)
 
-    private val themeIdFlow = preferencesRepository.preferencesFlow
-        .map { it.themeId }
+    private val prefsFlow = preferencesRepository.preferencesFlow
+        .map { it.themeId to it.preferredName }
         .distinctUntilChanged()
 
     val uiState: StateFlow<AnalyticsUiState> = combine(
         computedAnalyticsFlow,
-        themeIdFlow,
-    ) { computed, themeId ->
+        prefsFlow,
+    ) { computed, (themeId, preferredName) ->
         when (computed) {
             is AnalyticsComputeResult.Failure -> AnalyticsUiState.Error(computed.error)
-            is AnalyticsComputeResult.Ready -> AnalyticsUiState.Ready(
-                snapshot = computed.snapshot,
-                themeId = themeId,
-                currencies = computed.currencies,
-                otherCurrencies = computed.otherCurrencies,
-            )
+            is AnalyticsComputeResult.Ready -> {
+                val displayName = computed.profileName?.takeIf { it.isNotBlank() }
+                    ?: preferredName.takeIf { it.isNotBlank() }
+                    ?: "Friend"
+                val companionBrief = FinancialCompanionEngine.buildBrief(
+                    hourOfDay = computed.hourOfDay,
+                    displayName = displayName,
+                    todayIsoDate = computed.todayIso,
+                    snapshot = computed.snapshot,
+                    goals = computed.goalSummaries,
+                    upcomingDeadlineGoals = computed.upcomingDeadlineGoals,
+                    currencies = computed.currencies,
+                    otherCurrencies = computed.otherCurrencies,
+                )
+                AnalyticsUiState.Ready(
+                    snapshot = computed.snapshot,
+                    themeId = themeId,
+                    currencies = computed.currencies,
+                    otherCurrencies = computed.otherCurrencies,
+                    companionBrief = companionBrief,
+                )
+            }
         }
     }
         .catch { t ->

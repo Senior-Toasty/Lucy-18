@@ -25,18 +25,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lucy.app.core.analytics.AnalyticsPeriod
 import com.lucy.app.core.analytics.AnalyticsSnapshot
+import com.lucy.app.core.analytics.CompanionNavigationTarget
+import com.lucy.app.core.analytics.CompanionStatementKind
 import com.lucy.app.core.analytics.LucyDashboardAdvisor
+import com.lucy.app.core.analytics.PeriodComparisonSummary
 import com.lucy.app.core.analytics.SavingsRateBand
+import com.lucy.app.core.analytics.SpendingPatternSummary
 import com.lucy.app.core.money.CurrencyFormatter
 import com.lucy.app.core.time.DateLabelFormatter
 import com.lucy.app.ui.components.CategoryDonutChart
+import com.lucy.app.ui.components.CompanionStatementKindBadge
 import com.lucy.app.ui.components.DailyCashflowBarChart
+import com.lucy.app.ui.components.FinancialCompanionBriefDetails
 import com.lucy.app.ui.components.LucyCompanionPanel
 import com.lucy.app.ui.components.LucyDimens
 import com.lucy.app.ui.components.LucyEmptyStateCard
@@ -50,13 +58,18 @@ import com.lucy.app.ui.components.LucyScreenHeader
 import com.lucy.app.ui.components.LucySectionHeader
 import com.lucy.app.ui.theme.LocalLucySemanticColors
 import com.lucy.app.ui.theme.tabular
+import uniffi.lucy_core.CurrencyInfo
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlin.math.abs
 
 @Composable
 fun AnalyticsScreen(
     onOpenAddTransaction: () -> Unit,
     onOpenCurrencyViewer: () -> Unit = {},
+    onOpenGoals: () -> Unit = {},
+    onOpenGoalDetail: (String) -> Unit = {},
+    onOpenTransactions: () -> Unit = {},
     viewModel: AnalyticsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -80,17 +93,23 @@ fun AnalyticsScreen(
                 onSelectPeriod = viewModel::selectPeriod,
                 onOpenAddTransaction = onOpenAddTransaction,
                 onOpenCurrencyViewer = onOpenCurrencyViewer,
+                onOpenGoals = onOpenGoals,
+                onOpenGoalDetail = onOpenGoalDetail,
+                onOpenTransactions = onOpenTransactions,
             )
         }
     }
 }
 
 @Composable
-private fun AnalyticsContent(
+internal fun AnalyticsContent(
     state: AnalyticsUiState.Ready,
     onSelectPeriod: (AnalyticsPeriod) -> Unit,
     onOpenAddTransaction: () -> Unit,
     onOpenCurrencyViewer: () -> Unit,
+    onOpenGoals: () -> Unit = {},
+    onOpenGoalDetail: (String) -> Unit = {},
+    onOpenTransactions: () -> Unit = {},
 ) {
     val snapshot = state.snapshot
     val semanticColors = LocalLucySemanticColors.current
@@ -100,9 +119,12 @@ private fun AnalyticsContent(
     val startFormatted = DateLabelFormatter.formatReadableDate(snapshot.range.startIso)
     val endFormatted = DateLabelFormatter.formatReadableDate(snapshot.range.endIso)
     val dayWord = if (snapshot.range.dayCount == 1) "day" else "days"
+    val brief = state.companionBrief
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("analytics_lazy_column"),
         contentPadding = PaddingValues(
             horizontal = LucyDimens.ScreenHorizontal,
             vertical = LucyDimens.ScreenVertical,
@@ -152,13 +174,30 @@ private fun AnalyticsContent(
         }
 
         item {
-            LucyCompanionPanel(
-                title = "Analytics Insight",
-                message = insightMessage,
-                expression = expression,
-                themeId = state.themeId,
-                badgeText = snapshot.period.label,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LucyCompanionPanel(
+                    title = brief?.headline ?: "Analytics Insight",
+                    message = brief?.summaryFact ?: insightMessage,
+                    expression = brief?.expression ?: expression,
+                    themeId = state.themeId,
+                    badgeText = snapshot.period.label,
+                )
+                if (brief != null) {
+                    FinancialCompanionBriefDetails(
+                        brief = brief,
+                        maxItems = 5,
+                        onAction = { target ->
+                            when (target) {
+                                CompanionNavigationTarget.OpenAnalytics -> Unit
+                                CompanionNavigationTarget.OpenGoals -> onOpenGoals()
+                                is CompanionNavigationTarget.OpenGoalDetail -> onOpenGoalDetail(target.goalId)
+                                CompanionNavigationTarget.OpenTransactions -> onOpenTransactions()
+                                CompanionNavigationTarget.OpenAddTransaction -> onOpenAddTransaction()
+                            }
+                        },
+                    )
+                }
+            }
         }
 
         val hasAnyPeriodActivity = snapshot.transactionCount > 0 ||
@@ -322,6 +361,18 @@ private fun AnalyticsContent(
             }
         }
 
+        // Trends & Spending Patterns Card
+        if (snapshot.previousPeriodComparison != null || snapshot.spendingPatterns != null) {
+            item {
+                TrendsAndPatternsSection(
+                    snapshot = snapshot,
+                    currencies = state.currencies,
+                    comparison = snapshot.previousPeriodComparison,
+                    patterns = snapshot.spendingPatterns,
+                )
+            }
+        }
+
         // Category Spending Donut
         item {
             LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
@@ -361,6 +412,220 @@ private fun AnalyticsContent(
     }
 }
 
+@Composable
+private fun TrendsAndPatternsSection(
+    snapshot: AnalyticsSnapshot,
+    currencies: List<CurrencyInfo>,
+    comparison: PeriodComparisonSummary?,
+    patterns: SpendingPatternSummary?,
+) {
+    val semanticColors = LocalLucySemanticColors.current
+    LucyGroupedSection(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("analytics_trends_patterns_card"),
+        contentPadding = PaddingValues(LucyDimens.CardPadding),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LucySectionHeader(title = "Trends & Spending Patterns")
+
+            if (comparison == null) {
+                Text(
+                    text = "All Time includes your complete recorded ${snapshot.currency} history.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else if (!comparison.hasPriorData) {
+                val prevStart = DateLabelFormatter.formatReadableDate(comparison.previousRange.startIso)
+                val prevEnd = DateLabelFormatter.formatReadableDate(comparison.previousRange.endIso)
+                Text(
+                    text = "No recorded ${snapshot.currency} transactions in the prior comparison window ($prevStart – $prevEnd) yet.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("analytics_no_prior_data_note"),
+                )
+            } else {
+                val prevStart = DateLabelFormatter.formatReadableDate(comparison.previousRange.startIso)
+                val prevEnd = DateLabelFormatter.formatReadableDate(comparison.previousRange.endIso)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CompanionStatementKindBadge(kind = CompanionStatementKind.FACT)
+                    Text(
+                        text = "vs $prevStart – $prevEnd",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DeltaMiniColumn(
+                        label = "Income Δ",
+                        deltaMinor = comparison.incomeDeltaMinor,
+                        pctBps = comparison.incomeChangePctBps,
+                        currency = snapshot.currency,
+                        currencies = currencies,
+                        positiveIsGood = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    DeltaMiniColumn(
+                        label = "Expense Δ",
+                        deltaMinor = comparison.expenseDeltaMinor,
+                        pctBps = comparison.expenseChangePctBps,
+                        currency = snapshot.currency,
+                        currencies = currencies,
+                        positiveIsGood = false,
+                        modifier = Modifier.weight(1f),
+                    )
+                    DeltaMiniColumn(
+                        label = "Net Δ",
+                        deltaMinor = comparison.netDeltaMinor,
+                        pctBps = null,
+                        currency = snapshot.currency,
+                        currencies = currencies,
+                        positiveIsGood = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+
+            if (patterns != null && patterns.activeExpenseDays > 0 && snapshot.totalExpenseMinor > 0L) {
+                LucyHairlineDivider()
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    CompanionStatementKindBadge(kind = CompanionStatementKind.ESTIMATE)
+                    Text(
+                        text = "Spending cadence",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+
+                val activeAvg = CurrencyFormatter.formatMinor(
+                    patterns.avgSpendPerActiveDayMinor,
+                    snapshot.currency,
+                    currencies,
+                )
+                val weekdayFormatted = CurrencyFormatter.formatMinor(
+                    patterns.weekdayExpenseMinor,
+                    snapshot.currency,
+                    currencies,
+                )
+                val weekendFormatted = CurrencyFormatter.formatMinor(
+                    patterns.weekendExpenseMinor,
+                    snapshot.currency,
+                    currencies,
+                )
+
+                Text(
+                    text = "$activeAvg / active spending day across ${patterns.activeExpenseDays} ${if (patterns.activeExpenseDays == 1) "day" else "days"} · Weekdays $weekdayFormatted vs Weekends $weekendFormatted",
+                    style = MaterialTheme.typography.bodySmall.tabular(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                patterns.topRisingCategory?.let { rising ->
+                    if (rising.deltaMinor > 0L) {
+                        val deltaFormatted = CurrencyFormatter.formatMinor(
+                            rising.deltaMinor,
+                            snapshot.currency,
+                            currencies,
+                        )
+                        Text(
+                            text = "Largest category rise: ${rising.icon} ${rising.name} (+$deltaFormatted vs prior window)",
+                            style = MaterialTheme.typography.bodySmall.tabular(),
+                            color = semanticColors.expense,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                }
+
+                val largestAmt = patterns.largestExpenseAmountMinor
+                val largestDesc = patterns.largestExpenseDescription
+                if (largestAmt != null && !largestDesc.isNullOrBlank()) {
+                    val amtText = CurrencyFormatter.formatMinor(largestAmt, snapshot.currency, currencies)
+                    val dateText = patterns.largestExpenseDate?.let { DateLabelFormatter.formatReadableDate(it) }
+                    val catText = patterns.largestExpenseCategoryName ?: "Uncategorized"
+                    val suffix = listOfNotNull(catText, dateText).joinToString(" · ")
+                    Text(
+                        text = "Largest expense: $largestDesc ($amtText · $suffix)",
+                        style = MaterialTheme.typography.bodySmall.tabular(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeltaMiniColumn(
+    label: String,
+    deltaMinor: Long,
+    pctBps: Int?,
+    currency: String,
+    currencies: List<CurrencyInfo>,
+    positiveIsGood: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val semanticColors = LocalLucySemanticColors.current
+    val formattedAbs = CurrencyFormatter.formatMinor(abs(deltaMinor), currency, currencies)
+    val signedText = when {
+        deltaMinor > 0L -> "+$formattedAbs"
+        deltaMinor < 0L -> "-$formattedAbs"
+        else -> formattedAbs
+    }
+    val deltaColor = when {
+        deltaMinor == 0L -> MaterialTheme.colorScheme.onSurface
+        (deltaMinor > 0L) == positiveIsGood -> semanticColors.income
+        else -> semanticColors.expense
+    }
+    val pctLabel = pctBps?.let { bps ->
+        val pct = BigDecimal.valueOf(bps.toLong())
+            .movePointLeft(2)
+            .setScale(1, RoundingMode.HALF_UP)
+            .toPlainString()
+        if (bps > 0) "+$pct%" else "$pct%"
+    }
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = signedText,
+            style = MaterialTheme.typography.labelLarge.tabular(),
+            color = deltaColor,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (pctLabel != null) {
+            Text(
+                text = pctLabel,
+                style = MaterialTheme.typography.labelSmall.tabular(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
 private fun formatSavingsRateLabel(snapshot: AnalyticsSnapshot): String {
     val bps = snapshot.savingsRateBps
     return when {
@@ -375,4 +640,5 @@ private fun formatSavingsRateLabel(snapshot: AnalyticsSnapshot): String {
         }
     }
 }
+
 

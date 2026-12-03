@@ -2,6 +2,12 @@ package com.lucy.app.ui.transactions
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lucy.app.core.analytics.FilteredTransactionsSummary
+import com.lucy.app.core.analytics.TransactionGroup
+import com.lucy.app.core.analytics.TransactionGroupingMode
+import com.lucy.app.core.analytics.TransactionOrganizer
+import com.lucy.app.core.analytics.TransactionPeriodFilter
+import com.lucy.app.core.analytics.TransactionSortOption
 import com.lucy.app.core.error.AppError
 import com.lucy.app.core.error.AppResult
 import com.lucy.app.core.rust.LucyCoreClient
@@ -52,6 +58,21 @@ sealed interface TransactionsUiState {
         val typeFilter: TransactionTypeFilter,
         val selectedCategoryId: String?,
         val currencies: List<CurrencyInfo>,
+        val periodFilter: TransactionPeriodFilter = TransactionPeriodFilter.ALL,
+        val selectedCurrencyFilter: String? = null,
+        val sortOption: TransactionSortOption = TransactionSortOption.DATE_NEWEST,
+        val groupingMode: TransactionGroupingMode = TransactionGroupingMode.BY_DAY,
+        val filteredSummary: FilteredTransactionsSummary = TransactionOrganizer.summarizeTransactions(
+            filteredTransactions,
+            activeCurrency,
+        ),
+        val groupedTransactions: List<TransactionGroup> = TransactionOrganizer.groupTransactions(
+            transactions = filteredTransactions,
+            mode = groupingMode,
+            todayIsoDate = todayIsoDate,
+            categoryById = categories.associateBy { it.id },
+            activeCurrency = activeCurrency,
+        ),
     ) : TransactionsUiState
 
     data class Error(val error: AppError) : TransactionsUiState
@@ -63,9 +84,20 @@ private data class TransactionsLedgerSnapshot(
     val allTransactions: List<TransactionEntity>,
     val distinctCurrencies: List<String>,
     val categories: List<CategoryEntity>,
+    val categoryById: Map<String, CategoryEntity>,
     val categoryNameById: Map<String, String>,
     val currencies: List<CurrencyInfo>?,
     val currenciesError: AppError?,
+)
+
+private data class TransactionOrganizationCriteria(
+    val searchQuery: String,
+    val typeFilter: TransactionTypeFilter,
+    val selectedCategoryId: String?,
+    val periodFilter: TransactionPeriodFilter,
+    val selectedCurrencyFilter: String?,
+    val sortOption: TransactionSortOption,
+    val groupingMode: TransactionGroupingMode,
 )
 
 @HiltViewModel
@@ -96,6 +128,10 @@ class TransactionsViewModel @Inject constructor(
     private val searchQuery = MutableStateFlow("")
     private val typeFilter = MutableStateFlow(TransactionTypeFilter.ALL)
     private val selectedCategoryId = MutableStateFlow<String?>(null)
+    private val periodFilter = MutableStateFlow(TransactionPeriodFilter.ALL)
+    private val selectedCurrencyFilter = MutableStateFlow<String?>(null)
+    private val sortOption = MutableStateFlow(TransactionSortOption.DATE_NEWEST)
+    private val groupingMode = MutableStateFlow(TransactionGroupingMode.BY_DAY)
 
     private val activeCurrencyFlow = profileRepository.observeProfile()
         .map { it?.currency ?: "USD" }
@@ -120,6 +156,7 @@ class TransactionsViewModel @Inject constructor(
             allTransactions = allTransactions,
             distinctCurrencies = distinctCurrencies,
             categories = categories,
+            categoryById = categories.associateBy { it.id },
             categoryNameById = categories.associate { it.id to it.name },
             currencies = (currenciesRes as? AppResult.Success)?.data,
             currenciesError = (currenciesRes as? AppResult.Failure)?.error,
@@ -130,50 +167,87 @@ class TransactionsViewModel @Inject constructor(
         searchQuery,
         typeFilter,
         selectedCategoryId,
-    ) { query, type, catFilter -> Triple(query, type, catFilter) }
+        periodFilter,
+        selectedCurrencyFilter,
+    ) { query, type, catFilter, period, currencyFilter ->
+        FilterTuple(query, type, catFilter, period, currencyFilter)
+    }
+
+    private val organizationCriteriaFlow = combine(
+        filterCriteriaFlow,
+        sortOption,
+        groupingMode,
+    ) { filters, sort, group ->
+        TransactionOrganizationCriteria(
+            searchQuery = filters.query,
+            typeFilter = filters.type,
+            selectedCategoryId = filters.catFilter,
+            periodFilter = filters.period,
+            selectedCurrencyFilter = filters.currencyFilter,
+            sortOption = sort,
+            groupingMode = group,
+        )
+    }
 
     val uiState: StateFlow<TransactionsUiState> = combine(
         ledgerSnapshotFlow,
-        filterCriteriaFlow,
-    ) { ledger, (query, type, catFilter) ->
+        organizationCriteriaFlow,
+    ) { ledger, criteria ->
         if (ledger.currenciesError != null || ledger.currencies == null) {
             return@combine TransactionsUiState.Error(
                 ledger.currenciesError ?: AppError.Unexpected("Currencies unavailable"),
             )
         }
-        val normalizedQuery = query.trim()
-
-        val filtered = if (type == TransactionTypeFilter.ALL && catFilter == null && normalizedQuery.isEmpty()) {
-            ledger.allTransactions
-        } else {
-            ledger.allTransactions.filter { txn ->
-                val matchesType = when (type) {
-                    TransactionTypeFilter.ALL -> true
-                    TransactionTypeFilter.INCOME -> txn.kind == "income"
-                    TransactionTypeFilter.EXPENSE -> txn.kind == "expense"
-                }
-                if (!matchesType) return@filter false
-                val matchesCategory = catFilter == null || txn.categoryId == catFilter
-                if (!matchesCategory) return@filter false
-                normalizedQuery.isEmpty() ||
-                    txn.description.contains(normalizedQuery, ignoreCase = true) ||
-                    (txn.notes?.contains(normalizedQuery, ignoreCase = true) == true) ||
-                    (txn.categoryId?.let { ledger.categoryNameById[it]?.contains(normalizedQuery, ignoreCase = true) } == true)
-            }
+        val todayIso = clockProvider.todayIsoLocalDate()
+        val effectiveCurrencyFilter = criteria.selectedCurrencyFilter?.takeIf { sel ->
+            ledger.distinctCurrencies.any { it.equals(sel, ignoreCase = true) }
         }
+        val effectiveCategoryFilter = criteria.selectedCategoryId?.takeIf { sel ->
+            ledger.categoryById.containsKey(sel)
+        }
+
+        val filtered = TransactionOrganizer.filterAndSort(
+            transactions = ledger.allTransactions,
+            categoryNameById = ledger.categoryNameById,
+            todayIsoDate = todayIso,
+            searchQuery = criteria.searchQuery,
+            typeFilter = criteria.typeFilter,
+            selectedCategoryId = effectiveCategoryFilter,
+            periodFilter = criteria.periodFilter,
+            selectedCurrency = effectiveCurrencyFilter,
+            sortOption = criteria.sortOption,
+        )
+
+        val filteredSummary = TransactionOrganizer.summarizeTransactions(
+            transactions = filtered,
+            activeCurrency = ledger.activeCurrency,
+        )
+        val grouped = TransactionOrganizer.groupTransactions(
+            transactions = filtered,
+            mode = criteria.groupingMode,
+            todayIsoDate = todayIso,
+            categoryById = ledger.categoryById,
+            activeCurrency = ledger.activeCurrency,
+        )
 
         TransactionsUiState.Ready(
             activeCurrency = ledger.activeCurrency,
-            todayIsoDate = clockProvider.todayIsoLocalDate(),
+            todayIsoDate = todayIso,
             totals = ledger.totals,
             distinctCurrencies = ledger.distinctCurrencies,
             categories = ledger.categories,
             allTransactionsCount = ledger.allTransactions.size,
             filteredTransactions = filtered,
-            searchQuery = query,
-            typeFilter = type,
-            selectedCategoryId = catFilter,
+            searchQuery = criteria.searchQuery,
+            typeFilter = criteria.typeFilter,
+            selectedCategoryId = effectiveCategoryFilter,
             currencies = ledger.currencies,
+            periodFilter = criteria.periodFilter,
+            selectedCurrencyFilter = effectiveCurrencyFilter,
+            sortOption = criteria.sortOption,
+            groupingMode = criteria.groupingMode,
+            filteredSummary = filteredSummary,
+            groupedTransactions = grouped,
         )
     }
         .flowOn(computationDispatcher)
@@ -198,10 +272,34 @@ class TransactionsViewModel @Inject constructor(
         selectedCategoryId.value = if (selectedCategoryId.value == categoryId) null else categoryId
     }
 
+    fun setPeriodFilter(value: TransactionPeriodFilter) {
+        periodFilter.value = value
+    }
+
+    fun toggleCurrencyFilter(currency: String?) {
+        selectedCurrencyFilter.value = if (currency == null || selectedCurrencyFilter.value.equals(currency, ignoreCase = true)) {
+            null
+        } else {
+            currency
+        }
+    }
+
+    fun setSortOption(value: TransactionSortOption) {
+        sortOption.value = value
+    }
+
+    fun setGroupingMode(value: TransactionGroupingMode) {
+        groupingMode.value = value
+    }
+
     fun clearFilters() {
         searchQuery.value = ""
         typeFilter.value = TransactionTypeFilter.ALL
         selectedCategoryId.value = null
+        periodFilter.value = TransactionPeriodFilter.ALL
+        selectedCurrencyFilter.value = null
+        sortOption.value = TransactionSortOption.DATE_NEWEST
+        groupingMode.value = TransactionGroupingMode.BY_DAY
     }
 
     suspend fun addTransaction(
@@ -256,3 +354,11 @@ class TransactionsViewModel @Inject constructor(
     suspend fun deleteCategory(id: String) =
         categoryRepository.deleteCategory(id)
 }
+
+private data class FilterTuple(
+    val query: String,
+    val type: TransactionTypeFilter,
+    val catFilter: String?,
+    val period: TransactionPeriodFilter,
+    val currencyFilter: String?,
+)

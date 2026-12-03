@@ -38,11 +38,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lucy.app.core.analytics.GoalDeadlineUrgency
+import com.lucy.app.core.analytics.GoalPaceEstimate
 import com.lucy.app.core.error.AppResult
 import com.lucy.app.core.money.CurrencyFormatter
 import com.lucy.app.core.time.DateLabelFormatter
@@ -78,6 +81,8 @@ fun GoalDetailScreen(
     var showEditGoal by rememberSaveable { mutableStateOf(false) }
     var showContribute by rememberSaveable { mutableStateOf(false) }
     var showWithdraw by rememberSaveable { mutableStateOf(false) }
+    var showDeleteGoalDialog by rememberSaveable { mutableStateOf(false) }
+    var isDeletingGoal by remember { mutableStateOf(false) }
     var editingEntry by remember { mutableStateOf<GoalEntryEntity?>(null) }
     var deletingEntry by remember { mutableStateOf<GoalEntryEntity?>(null) }
     var bannerError by rememberSaveable { mutableStateOf<String?>(null) }
@@ -179,10 +184,12 @@ fun GoalDetailScreen(
                                     },
                                 )
                                 if (!goal.deadlineDate.isNullOrBlank()) {
+                                    val isUrgent = state.paceEstimate?.urgency == GoalDeadlineUrgency.OVERDUE ||
+                                        state.paceEstimate?.urgency == GoalDeadlineUrgency.DUE_TODAY
                                     LucyStatusTag(
                                         text = "${DateLabelFormatter.formatReadableDate(goal.deadlineDate)} · ${DateLabelFormatter.deadlineStatusLabel(goal.deadlineDate, state.todayIsoDate)}",
-                                        containerColor = accent.copy(alpha = 0.12f),
-                                        contentColor = accent,
+                                        containerColor = (if (isUrgent) semanticColors.warning else accent).copy(alpha = 0.14f),
+                                        contentColor = if (isUrgent) semanticColors.warning else accent,
                                     )
                                 }
                             }
@@ -280,6 +287,44 @@ fun GoalDetailScreen(
                                 )
                             }
                         }
+
+                        OutlinedButton(
+                            onClick = {
+                                bannerError = null
+                                showDeleteGoalDialog = true
+                            },
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error,
+                            ),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.55f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                .testTag("goal_detail_delete_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.DeleteOutline,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text("Delete Goal", modifier = Modifier.padding(start = 6.dp))
+                        }
+                    }
+                }
+
+                // Goal Progress & Pace Insight Card
+                state.paceEstimate?.let { pace ->
+                    item {
+                        GoalPaceInsightCard(
+                            pace = pace,
+                            currency = goal.currency,
+                            savedText = savedText,
+                            targetText = targetText,
+                            remainingText = remainingText,
+                            entryCount = detail.entries.size,
+                            isArchived = isArchived,
+                            currencies = state.currencies,
+                        )
                     }
                 }
 
@@ -502,6 +547,58 @@ fun GoalDetailScreen(
                 )
             }
 
+            if (showDeleteGoalDialog) {
+                AlertDialog(
+                    onDismissRequest = { if (!isDeletingGoal) showDeleteGoalDialog = false },
+                    title = { Text("Delete \"${goal.name}\"?") },
+                    text = {
+                        Text(
+                            "This permanently deletes this goal, its $savedText goal balance, and ${detail.entries.size} ledger entries. Regular transactions and previously earned XP or coins stay untouched.",
+                        )
+                    },
+                    confirmButton = {
+                        Button(
+                            enabled = !isDeletingGoal,
+                            onClick = {
+                                if (isDeletingGoal) return@Button
+                                isDeletingGoal = true
+                                scope.launch {
+                                    when (val res = viewModel.deleteGoal()) {
+                                        is AppResult.Success -> {
+                                            isDeletingGoal = false
+                                            showDeleteGoalDialog = false
+                                            onNavigateBack()
+                                        }
+                                        is AppResult.Failure -> {
+                                            isDeletingGoal = false
+                                            showDeleteGoalDialog = false
+                                            bannerError = res.error.userMessage
+                                        }
+                                    }
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.error,
+                            ),
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                .testTag("confirm_delete_goal_button"),
+                        ) {
+                            Text(if (isDeletingGoal) "Deleting…" else "Delete Goal")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            enabled = !isDeletingGoal,
+                            onClick = { showDeleteGoalDialog = false },
+                            modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                        ) {
+                            Text("Cancel")
+                        }
+                    },
+                )
+            }
+
             if (deletingEntry != null) {
                 val targetEntry = deletingEntry!!
                 AlertDialog(
@@ -543,3 +640,155 @@ fun GoalDetailScreen(
     }
 }
 
+@Composable
+private fun GoalPaceInsightCard(
+    pace: GoalPaceEstimate,
+    currency: String,
+    savedText: String,
+    targetText: String,
+    remainingText: String,
+    entryCount: Int,
+    isArchived: Boolean,
+    currencies: List<uniffi.lucy_core.CurrencyInfo>,
+) {
+    val semantic = LocalLucySemanticColors.current
+    LucyGroupedSection(
+        modifier = Modifier.testTag("goal_pace_insight_card"),
+        contentPadding = PaddingValues(LucyDimens.CardPadding),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LucySectionHeader(title = "Progress & Deadline Guide")
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                LucyStatusTag(
+                    text = "Recorded fact",
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                    contentColor = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = "Saved $savedText of $targetText across $entryCount ${if (entryCount == 1) "entry" else "entries"} ($remainingText left).",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            if (pace.nextMilestonePercent != null && pace.remainingToNextMilestoneMinor != null && !isArchived) {
+                val nextMilestoneAmt = CurrencyFormatter.formatMinor(
+                    pace.remainingToNextMilestoneMinor,
+                    currency,
+                    currencies,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    LucyStatusTag(
+                        text = "Recorded fact",
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = "$nextMilestoneAmt away from your next ${pace.nextMilestonePercent}% milestone.",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+
+            if (!isArchived && pace.remainingMinor > 0L) {
+                when {
+                    pace.urgency == GoalDeadlineUrgency.OVERDUE -> {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            LucyStatusTag(
+                                text = "Suggestion",
+                                containerColor = semantic.warning.copy(alpha = 0.16f),
+                                contentColor = semantic.warning,
+                            )
+                            Text(
+                                text = "This goal's target date has passed (${pace.deadlineStatusLabel}). Consider updating the deadline in Edit Goal or contributing when your cashflow allows.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                    pace.urgency == GoalDeadlineUrgency.DUE_TODAY -> {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            LucyStatusTag(
+                                text = "Suggestion",
+                                containerColor = semantic.warning.copy(alpha = 0.16f),
+                                contentColor = semantic.warning,
+                            )
+                            Text(
+                                text = "Target date is today with $remainingText remaining. Contribute only if comfortable, or extend the deadline to keep your plan realistic.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                    pace.estimatedDailyNeededMinor != null -> {
+                        val dailyText = CurrencyFormatter.formatMinor(
+                            pace.estimatedDailyNeededMinor,
+                            currency,
+                            currencies,
+                        )
+                        val estimateSentence = if (pace.estimatedWeeklyNeededMinor != null) {
+                            val weeklyText = CurrencyFormatter.formatMinor(
+                                pace.estimatedWeeklyNeededMinor,
+                                currency,
+                                currencies,
+                            )
+                            "To reach $targetText in ${pace.daysRemaining} days, you would need about $weeklyText/week (or $dailyText/day)."
+                        } else {
+                            "To reach $targetText in ${pace.daysRemaining} days, you would need about $dailyText/day."
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            LucyStatusTag(
+                                text = "Estimate",
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            )
+                            Text(
+                                text = estimateSentence,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                    else -> {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            LucyStatusTag(
+                                text = "Suggestion",
+                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            )
+                            Text(
+                                text = "No deadline set yet. Adding a target date in Edit Goal lets Lucy estimate a weekly saving pace.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

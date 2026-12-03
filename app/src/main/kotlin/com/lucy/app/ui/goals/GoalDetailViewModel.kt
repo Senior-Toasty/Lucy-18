@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.lucy.app.core.analytics.GoalOrganizer
+import com.lucy.app.core.analytics.GoalPaceEstimate
 import com.lucy.app.core.error.AppError
 import com.lucy.app.core.error.AppResult
 import com.lucy.app.core.rust.LucyCoreClient
@@ -13,6 +15,7 @@ import com.lucy.app.data.repository.GamificationRepository
 import com.lucy.app.data.repository.GoalDetailModel
 import com.lucy.app.data.repository.GoalMutationOutcome
 import com.lucy.app.data.repository.GoalRepository
+import com.lucy.app.data.repository.GoalWithSummary
 import com.lucy.app.ui.navigation.GoalDetailRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,6 +36,7 @@ sealed interface GoalDetailUiState {
         val todayIsoDate: String,
         val timezoneId: String,
         val currencies: List<CurrencyInfo>,
+        val paceEstimate: GoalPaceEstimate? = null,
     ) : GoalDetailUiState
 
     data class Error(val error: AppError) : GoalDetailUiState
@@ -69,11 +73,22 @@ class GoalDetailViewModel @Inject constructor(
                     if (detail == null) {
                         GoalDetailUiState.NotFound
                     } else {
+                        val todayIso = clockProvider.todayIsoLocalDate()
+                        val paceEstimate = GoalOrganizer.evaluateDeadlineAndPace(
+                            item = GoalWithSummary(
+                                goal = detail.goal,
+                                summary = detail.summary,
+                                activeEntryCount = detail.entries.size,
+                                milestones = detail.milestones,
+                            ),
+                            todayIsoDate = todayIso,
+                        )
                         GoalDetailUiState.Ready(
                             detail = detail,
-                            todayIsoDate = clockProvider.todayIsoLocalDate(),
+                            todayIsoDate = todayIso,
                             timezoneId = clockProvider.timezoneId(),
                             currencies = currencies,
+                            paceEstimate = paceEstimate,
                         )
                     }
                 }
@@ -108,6 +123,8 @@ class GoalDetailViewModel @Inject constructor(
     suspend fun archiveGoal(): AppResult<Unit> = goalRepository.archiveGoal(goalId)
 
     suspend fun restoreGoal(): AppResult<Unit> = goalRepository.restoreGoal(goalId)
+
+    suspend fun deleteGoal(): AppResult<Unit> = goalRepository.deleteGoal(goalId)
 
     suspend fun contribute(
         entryId: String,

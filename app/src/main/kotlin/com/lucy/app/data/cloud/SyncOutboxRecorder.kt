@@ -34,8 +34,11 @@ interface SyncOutboxRecorder {
     suspend fun recordCategoryUpsertInTx(entity: CategoryEntity, nowMs: Long)
     suspend fun recordCategoryDeleteInTx(id: String, displayName: String, nowMs: Long)
     suspend fun recordGoalUpsertInTx(entity: GoalEntity, nowMs: Long)
+    suspend fun recordGoalDeleteInTx(id: String, name: String, nowMs: Long)
     suspend fun recordGoalEntryUpsertInTx(entity: GoalEntryEntity, nowMs: Long)
+    suspend fun recordGoalEntryDeleteInTx(id: String, label: String, nowMs: Long)
     suspend fun recordGoalMilestoneUpsertInTx(entity: GoalMilestoneEntity, nowMs: Long)
+    suspend fun recordGoalMilestoneDeleteInTx(id: String, label: String, nowMs: Long)
     suspend fun recordTransactionUpsertInTx(entity: TransactionEntity, nowMs: Long)
     suspend fun recordTransactionDeleteInTx(id: String, description: String, nowMs: Long)
     suspend fun recordRewardEventUpsertInTx(entity: RewardEventEntity, nowMs: Long)
@@ -54,8 +57,11 @@ object NoOpSyncOutboxRecorder : SyncOutboxRecorder {
     override suspend fun recordCategoryUpsertInTx(entity: CategoryEntity, nowMs: Long) = Unit
     override suspend fun recordCategoryDeleteInTx(id: String, displayName: String, nowMs: Long) = Unit
     override suspend fun recordGoalUpsertInTx(entity: GoalEntity, nowMs: Long) = Unit
+    override suspend fun recordGoalDeleteInTx(id: String, name: String, nowMs: Long) = Unit
     override suspend fun recordGoalEntryUpsertInTx(entity: GoalEntryEntity, nowMs: Long) = Unit
+    override suspend fun recordGoalEntryDeleteInTx(id: String, label: String, nowMs: Long) = Unit
     override suspend fun recordGoalMilestoneUpsertInTx(entity: GoalMilestoneEntity, nowMs: Long) = Unit
+    override suspend fun recordGoalMilestoneDeleteInTx(id: String, label: String, nowMs: Long) = Unit
     override suspend fun recordTransactionUpsertInTx(entity: TransactionEntity, nowMs: Long) = Unit
     override suspend fun recordTransactionDeleteInTx(id: String, description: String, nowMs: Long) = Unit
     override suspend fun recordRewardEventUpsertInTx(entity: RewardEventEntity, nowMs: Long) = Unit
@@ -121,6 +127,15 @@ class RoomSyncOutboxRecorder @Inject constructor(
         )
     }
 
+    override suspend fun recordGoalDeleteInTx(id: String, name: String, nowMs: Long) {
+        enqueueDeleteIfEnabled(
+            type = SyncEntityType.GOAL,
+            entityId = id,
+            displayLabel = "Goal: $name",
+            nowMs = nowMs,
+        )
+    }
+
     override suspend fun recordGoalEntryUpsertInTx(entity: GoalEntryEntity, nowMs: Long) {
         enqueuePayloadIfEnabled(
             type = SyncEntityType.GOAL_ENTRY,
@@ -130,11 +145,29 @@ class RoomSyncOutboxRecorder @Inject constructor(
         )
     }
 
+    override suspend fun recordGoalEntryDeleteInTx(id: String, label: String, nowMs: Long) {
+        enqueueDeleteIfEnabled(
+            type = SyncEntityType.GOAL_ENTRY,
+            entityId = id,
+            displayLabel = "Goal Entry: $label",
+            nowMs = nowMs,
+        )
+    }
+
     override suspend fun recordGoalMilestoneUpsertInTx(entity: GoalMilestoneEntity, nowMs: Long) {
         enqueuePayloadIfEnabled(
             type = SyncEntityType.GOAL_MILESTONE,
             entityId = entity.id,
             payload = SyncCodec.goalMilestonePayload(entity, nowMs),
+            nowMs = nowMs,
+        )
+    }
+
+    override suspend fun recordGoalMilestoneDeleteInTx(id: String, label: String, nowMs: Long) {
+        enqueueDeleteIfEnabled(
+            type = SyncEntityType.GOAL_MILESTONE,
+            entityId = id,
+            displayLabel = "Goal Milestone: $label",
             nowMs = nowMs,
         )
     }

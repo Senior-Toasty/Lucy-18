@@ -939,6 +939,12 @@ private fun LucyMainShell(
                                 feedback.playTap()
                                 navController.navigate(CurrencyExchangeRoute)
                             },
+                            onOpenGoals = { navigateTopLevel(GoalsRoute) },
+                            onOpenGoalDetail = { goalId ->
+                                feedback.playTap()
+                                navController.navigate(GoalDetailRoute(goalId))
+                            },
+                            onOpenTransactions = { navigateTopLevel(TransactionsRoute) },
                         )
                     }
                 }

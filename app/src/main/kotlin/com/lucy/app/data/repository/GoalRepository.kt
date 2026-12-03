@@ -358,6 +358,45 @@ class GoalRepository @Inject constructor(
         }
     }
 
+    suspend fun deleteGoal(goalId: String): AppResult<Unit> {
+        val existing = goalDao.getGoal(goalId)
+            ?: return AppResult.Failure(AppError.Persistence("Goal could not be found."))
+        val nowMs = clockProvider.nowEpochMs()
+        return try {
+            db.withTransaction {
+                val entries = goalDao.getEntriesForGoal(goalId)
+                val milestones = goalMilestoneDao.getForGoal(goalId)
+                goalMilestoneDao.deleteForGoal(goalId)
+                goalDao.deleteEntriesForGoal(goalId)
+                goalDao.deleteGoalById(goalId)
+
+                for (milestone in milestones) {
+                    syncOutboxRecorder.recordGoalMilestoneDeleteInTx(
+                        id = milestone.id,
+                        label = "${existing.name} (${milestone.percent}%)",
+                        nowMs = nowMs,
+                    )
+                }
+                for (entry in entries) {
+                    syncOutboxRecorder.recordGoalEntryDeleteInTx(
+                        id = entry.id,
+                        label = existing.name,
+                        nowMs = nowMs,
+                    )
+                }
+                syncOutboxRecorder.recordGoalDeleteInTx(
+                    id = existing.id,
+                    name = existing.name,
+                    nowMs = nowMs,
+                )
+            }
+            syncOutboxRecorder.notifyMutationCommitted()
+            AppResult.Success(Unit)
+        } catch (t: Throwable) {
+            AppResult.Failure(AppError.Persistence(t.message ?: "Unable to delete goal."))
+        }
+    }
+
     suspend fun contributeToGoal(
         goalId: String,
         entryId: String,

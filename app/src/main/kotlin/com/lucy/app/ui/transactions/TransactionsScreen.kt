@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -41,12 +43,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lucy.app.core.analytics.LucyExpression
+import com.lucy.app.core.analytics.TransactionGroupingMode
+import com.lucy.app.core.analytics.TransactionPeriodFilter
+import com.lucy.app.core.analytics.TransactionSortOption
 import com.lucy.app.core.money.CurrencyFormatter
 import com.lucy.app.core.time.DateLabelFormatter
 import com.lucy.app.data.local.CategoryEntity
@@ -67,6 +73,7 @@ import com.lucy.app.ui.components.LucyStatusTag
 import com.lucy.app.ui.theme.LocalLucySemanticColors
 import com.lucy.app.ui.theme.tabular
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TransactionsScreen(
     onOpenAddTransaction: () -> Unit,
@@ -93,9 +100,14 @@ fun TransactionsScreen(
             val categoryById = remember(state.categories) {
                 state.categories.associateBy { it.id }
             }
-            val grouped = remember(state.filteredTransactions) {
-                state.filteredTransactions.groupBy { it.localDate }
-            }
+            val hasActiveFilters = state.searchQuery.isNotBlank() ||
+                state.typeFilter != TransactionTypeFilter.ALL ||
+                state.selectedCategoryId != null ||
+                state.periodFilter != TransactionPeriodFilter.ALL ||
+                state.selectedCurrencyFilter != null
+            val hasNonDefaultOrganization = hasActiveFilters ||
+                state.sortOption != TransactionSortOption.DATE_NEWEST ||
+                state.groupingMode != TransactionGroupingMode.BY_DAY
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -218,22 +230,19 @@ fun TransactionsScreen(
                 if (state.distinctCurrencies.size > 1) {
                     item {
                         LucyInfoNotice(
-                            message = "Summary totals ${state.activeCurrency} transactions only. Transactions in ${state.distinctCurrencies.filterNot { it == state.activeCurrency }.joinToString()} remain preserved individually below.",
+                            message = "Overall card totals ${state.activeCurrency} only. Other recorded currencies (${state.distinctCurrencies.filterNot { it == state.activeCurrency }.joinToString()}) are tracked separately and never summed together.",
                         )
                     }
                 }
 
-                // Search & Filters
+                // Search, Filters, Sorting & Grouping Controls
                 item {
-                    val hasActiveFilters = state.searchQuery.isNotBlank() ||
-                        state.typeFilter != TransactionTypeFilter.ALL ||
-                        state.selectedCategoryId != null
                     LucyGroupedSection(contentPadding = PaddingValues(10.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(
                                 value = state.searchQuery,
                                 onValueChange = viewModel::setSearchQuery,
-                                placeholder = { Text("Search description, notes, or category") },
+                                placeholder = { Text("Search description, notes, category, currency") },
                                 leadingIcon = {
                                     Icon(Icons.Outlined.Search, contentDescription = null)
                                 },
@@ -252,7 +261,9 @@ fun TransactionsScreen(
                                 },
                                 shape = RoundedCornerShape(LucyDimens.SectionRadius),
                                 singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("txn_search_field"),
                             )
 
                             Row(
@@ -264,20 +275,73 @@ fun TransactionsScreen(
                                     selected = state.typeFilter == TransactionTypeFilter.ALL,
                                     onClick = { viewModel.setTypeFilter(TransactionTypeFilter.ALL) },
                                     label = { Text("All") },
-                                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                                    modifier = Modifier
+                                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                        .testTag("txn_type_ALL"),
                                 )
                                 FilterChip(
                                     selected = state.typeFilter == TransactionTypeFilter.INCOME,
                                     onClick = { viewModel.setTypeFilter(TransactionTypeFilter.INCOME) },
                                     label = { Text("Income") },
-                                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                                    modifier = Modifier
+                                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                        .testTag("txn_type_INCOME"),
                                 )
                                 FilterChip(
                                     selected = state.typeFilter == TransactionTypeFilter.EXPENSE,
                                     onClick = { viewModel.setTypeFilter(TransactionTypeFilter.EXPENSE) },
                                     label = { Text("Expense") },
-                                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                                    modifier = Modifier
+                                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                        .testTag("txn_type_EXPENSE"),
                                 )
+                            }
+
+                            // Period Filter
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                items(TransactionPeriodFilter.entries, key = { it.name }) { period ->
+                                    FilterChip(
+                                        selected = state.periodFilter == period,
+                                        onClick = { viewModel.setPeriodFilter(period) },
+                                        label = { Text(period.label) },
+                                        modifier = Modifier
+                                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                            .testTag("txn_period_${period.name}"),
+                                    )
+                                }
+                            }
+
+                            // Currency Filter when multi-currency data exists
+                            if (state.distinctCurrencies.size > 1) {
+                                LazyRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    item(key = "cur_all") {
+                                        FilterChip(
+                                            selected = state.selectedCurrencyFilter == null,
+                                            onClick = { viewModel.toggleCurrencyFilter(null) },
+                                            label = { Text("All currencies") },
+                                            modifier = Modifier
+                                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                                .testTag("txn_currency_ALL"),
+                                        )
+                                    }
+                                    items(state.distinctCurrencies, key = { it }) { code ->
+                                        FilterChip(
+                                            selected = state.selectedCurrencyFilter.equals(code, ignoreCase = true),
+                                            onClick = { viewModel.toggleCurrencyFilter(code) },
+                                            label = { Text(code) },
+                                            modifier = Modifier
+                                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                                .testTag("txn_currency_$code"),
+                                        )
+                                    }
+                                }
                             }
 
                             if (state.categories.isNotEmpty()) {
@@ -296,6 +360,58 @@ fun TransactionsScreen(
                                 }
                             }
 
+                            // Sort Selector Row
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                item(key = "sort_label") {
+                                    Text(
+                                        text = "Sort:",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                                items(TransactionSortOption.entries, key = { it.name }) { sort ->
+                                    FilterChip(
+                                        selected = state.sortOption == sort,
+                                        onClick = { viewModel.setSortOption(sort) },
+                                        label = { Text(sort.label) },
+                                        modifier = Modifier
+                                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                            .testTag("txn_sort_${sort.name}"),
+                                    )
+                                }
+                            }
+
+                            // Group Selector Row
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                item(key = "group_label") {
+                                    Text(
+                                        text = "Group:",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                                items(TransactionGroupingMode.entries, key = { it.name }) { mode ->
+                                    FilterChip(
+                                        selected = state.groupingMode == mode,
+                                        onClick = { viewModel.setGroupingMode(mode) },
+                                        label = { Text(mode.label) },
+                                        modifier = Modifier
+                                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                            .testTag("txn_group_${mode.name}"),
+                                    )
+                                }
+                            }
+
                             if (state.allTransactionsCount > 0) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -311,13 +427,79 @@ fun TransactionsScreen(
                                         style = MaterialTheme.typography.labelSmall.tabular(),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
-                                    if (hasActiveFilters) {
+                                    if (hasNonDefaultOrganization) {
                                         TextButton(
                                             onClick = viewModel::clearFilters,
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                                            modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                                            modifier = Modifier
+                                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                                .testTag("txn_reset_filters"),
                                         ) {
-                                            Text("Clear filters")
+                                            Text("Reset")
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Filtered Summary Banner (when active filters exist & matching items non-empty)
+                if (hasActiveFilters && state.filteredTransactions.isNotEmpty()) {
+                    item {
+                        val summary = state.filteredSummary
+                        LucyGroupedSection(
+                            modifier = Modifier.testTag("txn_filtered_summary_card"),
+                            contentPadding = PaddingValues(LucyDimens.CardPadding),
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(
+                                    text = "Filtered Summary (${summary.totalCount} ${if (summary.totalCount == 1) "entry" else "entries"})",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                val single = summary.singleCurrencySummary
+                                if (single != null) {
+                                    val inc = CurrencyFormatter.formatMinor(single.incomeMinor, single.currency, state.currencies)
+                                    val exp = CurrencyFormatter.formatMinor(single.expenseMinor, single.currency, state.currencies)
+                                    val net = CurrencyFormatter.formatMinor(single.netMinor, single.currency, state.currencies)
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        LucyStatusTag(
+                                            text = "+$inc income",
+                                            containerColor = semanticColors.income.copy(alpha = 0.14f),
+                                            contentColor = semanticColors.income,
+                                        )
+                                        LucyStatusTag(
+                                            text = "-$exp expenses",
+                                            containerColor = semanticColors.expense.copy(alpha = 0.14f),
+                                            contentColor = semanticColors.expense,
+                                        )
+                                        LucyStatusTag(
+                                            text = "Net $net",
+                                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                            contentColor = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                } else {
+                                    Text(
+                                        text = "Totals kept separate per currency:",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        summary.perCurrencySummaries.forEach { per ->
+                                            val net = CurrencyFormatter.formatMinor(per.netMinor, per.currency, state.currencies)
+                                            LucyStatusTag(
+                                                text = "${per.currency}: Net $net (${per.count})",
+                                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
                                         }
                                     }
                                 }
@@ -340,32 +522,64 @@ fun TransactionsScreen(
                     item {
                         LucyEmptyStateCard(
                             title = "No matching transactions",
-                            message = "Try clearing your search or category filters.",
+                            message = "Try adjusting your search, period, or category filters.",
                             expression = LucyExpression.THINKING,
-                            actionLabel = "Clear Filters",
+                            actionLabel = "Reset Filters",
                             onAction = viewModel::clearFilters,
                         )
                     }
                 } else {
-                    grouped.forEach { (dateIso, dayTxns) ->
-                        item(key = "day_header_$dateIso") {
-                            Text(
-                                text = DateLabelFormatter.formatTransactionDayHeader(
-                                    dateIso,
-                                    state.todayIsoDate,
-                                ),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                            )
+                    state.groupedTransactions.forEach { group ->
+                        item(key = "group_header_${group.key}") {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = group.title,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(end = 8.dp),
+                                )
+                                val single = group.singleCurrencySummary
+                                val subtotalText = if (single != null) {
+                                    when {
+                                        single.incomeMinor > 0L && single.expenseMinor > 0L ->
+                                            "Net ${CurrencyFormatter.formatMinor(single.netMinor, single.currency, state.currencies)}"
+                                        single.incomeMinor > 0L ->
+                                            "+${CurrencyFormatter.formatMinor(single.incomeMinor, single.currency, state.currencies)}"
+                                        else ->
+                                            "-${CurrencyFormatter.formatMinor(single.expenseMinor, single.currency, state.currencies)}"
+                                    }
+                                } else {
+                                    "${group.perCurrencySummaries.size} currencies"
+                                }
+                                Text(
+                                    text = subtotalText,
+                                    style = MaterialTheme.typography.labelMedium.tabular(),
+                                    color = if (single != null && single.netMinor > 0L) {
+                                        semanticColors.income
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
                         }
                         itemsIndexed(
-                            items = dayTxns,
+                            items = group.items,
                             key = { _, txn -> txn.id },
                         ) { index, txn ->
                             val isFirst = index == 0
-                            val isLast = index == dayTxns.lastIndex
+                            val isLast = index == group.items.lastIndex
                             val shape = when {
                                 isFirst && isLast -> RoundedCornerShape(LucyDimens.SectionRadius)
                                 isFirst -> RoundedCornerShape(
@@ -391,6 +605,8 @@ fun TransactionsScreen(
                                     TransactionGroupedRow(
                                         txn = txn,
                                         category = txn.categoryId?.let { categoryById[it] },
+                                        todayIsoDate = state.todayIsoDate,
+                                        showDate = state.groupingMode != TransactionGroupingMode.BY_DAY,
                                         currencies = state.currencies,
                                         onClick = { editingTransaction = txn },
                                     )
@@ -446,6 +662,8 @@ fun TransactionsScreen(
 private fun TransactionGroupedRow(
     txn: TransactionEntity,
     category: CategoryEntity?,
+    todayIsoDate: String,
+    showDate: Boolean,
     currencies: List<uniffi.lucy_core.CurrencyInfo>,
     onClick: () -> Unit,
 ) {
@@ -457,10 +675,15 @@ private fun TransactionGroupedRow(
     val tint = if (isIncome) semanticColors.income else semanticColors.expense
 
     val categoryLabel = category?.name ?: "Uncategorized"
-    val secondaryLine = if (!txn.notes.isNullOrBlank()) {
-        "$categoryLabel · ${txn.notes}"
+    val dateSuffix = if (showDate) {
+        " · ${DateLabelFormatter.formatTransactionDayHeader(txn.localDate, todayIsoDate)}"
     } else {
-        categoryLabel
+        ""
+    }
+    val secondaryLine = if (!txn.notes.isNullOrBlank()) {
+        "$categoryLabel$dateSuffix · ${txn.notes}"
+    } else {
+        "$categoryLabel$dateSuffix"
     }
 
     Row(
@@ -513,4 +736,3 @@ private fun TransactionGroupedRow(
         )
     }
 }
-

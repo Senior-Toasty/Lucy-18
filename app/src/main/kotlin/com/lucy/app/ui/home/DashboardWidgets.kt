@@ -54,6 +54,9 @@ import androidx.compose.ui.unit.dp
 import com.lucy.app.MainUiState
 import com.lucy.app.RecentGoalActivityItem
 import com.lucy.app.core.analytics.AnalyticsSnapshot
+import com.lucy.app.core.analytics.CompanionNavigationTarget
+import com.lucy.app.core.analytics.GoalDeadlineUrgency
+import com.lucy.app.core.analytics.GoalOrganizer
 import com.lucy.app.core.analytics.LucyDashboardAdvisor
 import com.lucy.app.core.analytics.SavingsRateBand
 import com.lucy.app.core.money.CurrencyFormatter
@@ -69,6 +72,7 @@ import com.lucy.app.ui.components.CategoryDonutChart
 import com.lucy.app.ui.components.CircularProgressRing
 import com.lucy.app.ui.components.CoinBalanceChip
 import com.lucy.app.ui.components.DailyCashflowBarChart
+import com.lucy.app.ui.components.FinancialCompanionBriefDetails
 import com.lucy.app.ui.components.GoalStyleCatalog
 import com.lucy.app.ui.components.LucyAnimatedProgressBar
 import com.lucy.app.ui.components.LucyCompanionPanel
@@ -128,7 +132,7 @@ fun DashboardWidgetContent(
             .testTag("dashboard_widget_${placement.id.storageKey}"),
     ) {
         when (placement.id) {
-            DashboardWidgetId.LUCY_COMPANION -> LucyCompanionWidget(placement, state)
+            DashboardWidgetId.LUCY_COMPANION -> LucyCompanionWidget(placement, state, callbacks)
             DashboardWidgetId.QUICK_ACTIONS -> QuickActionsWidget(placement, callbacks)
             DashboardWidgetId.GAMIFICATION_PROGRESS -> GamificationProgressWidget(placement, state, callbacks)
             DashboardWidgetId.SAVINGS_GOALS -> SavingsGoalsWidget(placement, state, callbacks)
@@ -146,11 +150,13 @@ fun DashboardWidgetContent(
 private fun LucyCompanionWidget(
     placement: DashboardWidgetPlacement,
     state: MainUiState.Ready,
+    callbacks: DashboardWidgetCallbacks,
 ) {
     val displayName = state.profile?.displayName?.takeIf { it.isNotBlank() }
         ?: state.preferences.preferredName.takeIf { it.isNotBlank() }
         ?: "Friend"
     val effectiveStreak = state.streakEvaluation?.effectiveCurrentStreak?.toInt() ?: 0
+    val brief = state.companionBrief
     val advisorInsight = remember(
         state.hourOfDay,
         displayName,
@@ -177,6 +183,10 @@ private fun LucyCompanionWidget(
     val dateLabel = remember(state.todayIsoDate) {
         DateLabelFormatter.formatReadableDate(state.todayIsoDate)
     }
+    val resolvedGreeting = brief?.greeting ?: advisorInsight.greeting
+    val resolvedExpression = brief?.expression ?: advisorInsight.expression
+    val resolvedSummary = brief?.summaryFact ?: advisorInsight.message
+    val resolvedHeadline = brief?.headline
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (placement.size != DashboardWidgetSize.COMPACT) {
@@ -214,7 +224,7 @@ private fun LucyCompanionWidget(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = advisorInsight.greeting,
+                            text = resolvedGreeting,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -230,7 +240,7 @@ private fun LucyCompanionWidget(
                         )
                     }
                     Text(
-                        text = advisorInsight.message,
+                        text = resolvedHeadline ?: resolvedSummary,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = if (placement.size == DashboardWidgetSize.COMPACT) 2 else 3,
@@ -240,11 +250,26 @@ private fun LucyCompanionWidget(
             }
         } else {
             LucyCompanionPanel(
-                title = advisorInsight.greeting,
-                message = advisorInsight.message,
-                expression = advisorInsight.expression,
+                title = resolvedGreeting,
+                message = resolvedHeadline?.let { "$it · $resolvedSummary" } ?: advisorInsight.message,
+                expression = resolvedExpression,
                 themeId = LocalThemeSpec.current.id,
             )
+            if (brief != null) {
+                FinancialCompanionBriefDetails(
+                    brief = brief,
+                    maxItems = 3,
+                    onAction = { target ->
+                        when (target) {
+                            CompanionNavigationTarget.OpenAnalytics -> callbacks.onOpenAnalyticsTab()
+                            CompanionNavigationTarget.OpenGoals -> callbacks.onOpenGoalsTab()
+                            is CompanionNavigationTarget.OpenGoalDetail -> callbacks.onOpenGoalDetail(target.goalId)
+                            CompanionNavigationTarget.OpenTransactions -> callbacks.onOpenTransactionsTab()
+                            CompanionNavigationTarget.OpenAddTransaction -> callbacks.onOpenAddTransaction()
+                        }
+                    },
+                )
+            }
         }
     }
 }
@@ -842,8 +867,48 @@ private fun SavingsGoalsWidget(
 
         if (placement.size == DashboardWidgetSize.COMPACT) return@Column
 
+        if (placement.size == DashboardWidgetSize.MEDIUM && state.upcomingDeadlineGoals.isNotEmpty()) {
+            val nextDeadline = state.upcomingDeadlineGoals.first()
+            val pace = GoalOrganizer.evaluateDeadlineAndPace(nextDeadline, state.todayIsoDate)
+            val statusLabel = pace.deadlineStatusLabel ?: ""
+            Text(
+                text = "Next deadline: ${nextDeadline.goal.name} ($statusLabel)",
+                style = MaterialTheme.typography.labelMedium,
+                color = if (pace.urgency == GoalDeadlineUrgency.OVERDUE || pace.urgency == GoalDeadlineUrgency.DUE_TODAY) {
+                    semantic.warning
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { callbacks.onOpenGoalDetail(nextDeadline.goal.id) }
+                    .padding(horizontal = 2.dp),
+            )
+        }
+
         if (placement.size == DashboardWidgetSize.EXPANDED && state.upcomingDeadlineGoals.isNotEmpty()) {
-            LucySectionHeader(title = "Upcoming Deadlines")
+            val overdueCount = state.upcomingDeadlineGoals.count {
+                GoalOrganizer.evaluateDeadlineAndPace(it, state.todayIsoDate).urgency == GoalDeadlineUrgency.OVERDUE
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LucySectionHeader(
+                    title = "Upcoming Deadlines (${state.upcomingDeadlineGoals.size})",
+                    modifier = Modifier.weight(1f),
+                )
+                if (overdueCount > 0) {
+                    LucyStatusTag(
+                        text = "$overdueCount overdue",
+                        containerColor = semantic.warning.copy(alpha = 0.16f),
+                        contentColor = semantic.warning,
+                    )
+                }
+            }
             LucyGroupedSection {
                 state.upcomingDeadlineGoals.forEachIndexed { idx, item ->
                     HomeDeadlineRow(

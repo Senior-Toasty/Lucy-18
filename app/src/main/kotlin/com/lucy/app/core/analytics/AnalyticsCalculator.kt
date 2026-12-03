@@ -10,6 +10,8 @@ import com.lucy.app.data.local.TransactionEntity
 import uniffi.lucy_core.Money
 import uniffi.lucy_core.TransactionKind
 import uniffi.lucy_core.TransactionRecord
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -53,6 +55,43 @@ enum class SavingsRateBand {
     OVERSPENDING,
 }
 
+data class CategoryTrendDelta(
+    val categoryId: String?,
+    val name: String,
+    val icon: String,
+    val currentMinor: Long,
+    val previousMinor: Long,
+    val deltaMinor: Long,
+    val changePctBps: Int?,
+)
+
+data class PeriodComparisonSummary(
+    val previousRange: PeriodRange,
+    val previousTransactionCount: Int,
+    val previousIncomeMinor: Long,
+    val previousExpenseMinor: Long,
+    val previousNetMinor: Long,
+    val incomeDeltaMinor: Long,
+    val expenseDeltaMinor: Long,
+    val netDeltaMinor: Long,
+    val incomeChangePctBps: Int?,
+    val expenseChangePctBps: Int?,
+    val hasPriorData: Boolean,
+)
+
+data class SpendingPatternSummary(
+    val activeExpenseDays: Int,
+    val avgSpendPerActiveDayMinor: Long,
+    val weekdayExpenseMinor: Long,
+    val weekendExpenseMinor: Long,
+    val topCategory: CategorySpendSlice?,
+    val topRisingCategory: CategoryTrendDelta?,
+    val largestExpenseAmountMinor: Long?,
+    val largestExpenseDescription: String?,
+    val largestExpenseDate: String?,
+    val largestExpenseCategoryName: String?,
+)
+
 data class AnalyticsSnapshot(
     val period: AnalyticsPeriod,
     val range: PeriodRange,
@@ -68,6 +107,8 @@ data class AnalyticsSnapshot(
     val goalWithdrawnMinor: Long,
     val categorySlices: List<CategorySpendSlice>,
     val last7DaysSeries: List<DailyBarPoint>,
+    val previousPeriodComparison: PeriodComparisonSummary? = null,
+    val spendingPatterns: SpendingPatternSummary? = null,
 )
 
 object AnalyticsCalculator {
@@ -111,6 +152,38 @@ object AnalyticsCalculator {
         }
     }
 
+    fun computePreviousPeriodRange(
+        period: AnalyticsPeriod,
+        currentRange: PeriodRange,
+    ): PeriodRange? {
+        return when (period) {
+            AnalyticsPeriod.ALL_TIME -> null
+            AnalyticsPeriod.LAST_7_DAYS -> {
+                val prevEnd = IsoDateValidator.shiftIsoDate(currentRange.startIso, -1) ?: return null
+                val prevStart = IsoDateValidator.shiftIsoDate(currentRange.startIso, -7) ?: return null
+                PeriodRange(startIso = prevStart, endIso = prevEnd, dayCount = 7)
+            }
+            AnalyticsPeriod.LAST_30_DAYS -> {
+                val prevEnd = IsoDateValidator.shiftIsoDate(currentRange.startIso, -1) ?: return null
+                val prevStart = IsoDateValidator.shiftIsoDate(currentRange.startIso, -30) ?: return null
+                PeriodRange(startIso = prevStart, endIso = prevEnd, dayCount = 30)
+            }
+            AnalyticsPeriod.THIS_MONTH -> {
+                val endNorm = IsoDateValidator.normalizeAndValidate(currentRange.endIso) ?: return null
+                val year = endNorm.substring(0, 4).toIntOrNull() ?: return null
+                val month = endNorm.substring(5, 7).toIntOrNull() ?: return null
+                val dayOfMonth = endNorm.substring(8, 10).toIntOrNull()?.coerceAtLeast(1) ?: 1
+                val (prevYear, prevMonth) = if (month <= 1) (year - 1) to 12 else year to (month - 1)
+                if (prevYear < 1900) return null
+                val maxPrevDay = IsoDateValidator.daysInMonth(prevYear, prevMonth)
+                val cappedDay = dayOfMonth.coerceIn(1, maxPrevDay)
+                val prevStart = String.format(Locale.US, "%04d-%02d-01", prevYear, prevMonth)
+                val prevEnd = String.format(Locale.US, "%04d-%02d-%02d", prevYear, prevMonth, cappedDay)
+                PeriodRange(startIso = prevStart, endIso = prevEnd, dayCount = cappedDay)
+            }
+        }
+    }
+
     fun calculate(
         period: AnalyticsPeriod,
         todayIso: String,
@@ -132,19 +205,31 @@ object AnalyticsCalculator {
             }
         }
         val range = computePeriodRange(period, todayIso, earliestIso)
+        val previousRange = computePreviousPeriodRange(period, range)
         val chartWindowStart = IsoDateValidator.shiftIsoDate(todayIso, -6) ?: todayIso
 
+        val periodEntities = ArrayList<TransactionEntity>()
         val periodRecords = ArrayList<TransactionRecord>()
+        val previousRecords = ArrayList<TransactionRecord>()
         val last7Records = ArrayList<TransactionRecord>()
         for (txn in allTransactions) {
             if (txn.currency != activeCurrency) continue
             val d = txn.localDate
             val inPeriod = d >= range.startIso && d <= range.endIso
+            val inPrevious = previousRange != null && d >= previousRange.startIso && d <= previousRange.endIso
             val inChart = d >= chartWindowStart && d <= todayIso
-            if (inPeriod || inChart) {
+            if (inPeriod || inPrevious || inChart) {
                 val record = txn.toRustRecord()
-                if (inPeriod) periodRecords.add(record)
-                if (inChart) last7Records.add(record)
+                if (inPeriod) {
+                    periodEntities.add(txn)
+                    periodRecords.add(record)
+                }
+                if (inPrevious) {
+                    previousRecords.add(record)
+                }
+                if (inChart) {
+                    last7Records.add(record)
+                }
             }
         }
 
@@ -171,6 +256,54 @@ object AnalyticsCalculator {
         ) {
             is AppResult.Success -> res.data
             is AppResult.Failure -> return res
+        }
+
+        val previousComparison: PeriodComparisonSummary?
+        val previousCategoryById: Map<String?, Long>
+        if (previousRange != null) {
+            val prevTotals = when (
+                val res = lucyCoreClient.calculateTransactionTotals(previousRecords, activeCurrency)
+            ) {
+                is AppResult.Success -> res.data
+                is AppResult.Failure -> return res
+            }
+            val prevCatTotals = when (
+                val res = lucyCoreClient.aggregateByCategory(
+                    previousRecords,
+                    TransactionKind.EXPENSE,
+                    activeCurrency,
+                )
+            ) {
+                is AppResult.Success -> res.data
+                is AppResult.Failure -> return res
+            }
+            val prevCount = prevTotals.count.toInt()
+            val hasPriorData = prevCount > 0
+            previousCategoryById = prevCatTotals.associate { it.categoryId to it.totalMinor }
+            previousComparison = PeriodComparisonSummary(
+                previousRange = previousRange,
+                previousTransactionCount = prevCount,
+                previousIncomeMinor = prevTotals.incomeMinor,
+                previousExpenseMinor = prevTotals.expenseMinor,
+                previousNetMinor = prevTotals.netBalanceMinor,
+                incomeDeltaMinor = totals.incomeMinor - prevTotals.incomeMinor,
+                expenseDeltaMinor = totals.expenseMinor - prevTotals.expenseMinor,
+                netDeltaMinor = totals.netBalanceMinor - prevTotals.netBalanceMinor,
+                incomeChangePctBps = if (hasPriorData) {
+                    percentChangeBps(totals.incomeMinor, prevTotals.incomeMinor)
+                } else {
+                    null
+                },
+                expenseChangePctBps = if (hasPriorData) {
+                    percentChangeBps(totals.expenseMinor, prevTotals.expenseMinor)
+                } else {
+                    null
+                },
+                hasPriorData = hasPriorData,
+            )
+        } else {
+            previousComparison = null
+            previousCategoryById = emptyMap()
         }
 
         val avgDailySpendMinor = if (range.dayCount > 0) {
@@ -242,6 +375,15 @@ object AnalyticsCalculator {
             )
         }
 
+        val spendingPatterns = computeSpendingPatterns(
+            periodEntities = periodEntities,
+            sortedSlices = sortedSlices,
+            previousComparison = previousComparison,
+            previousCategoryById = previousCategoryById,
+            categoryById = categoryById,
+            totalExpenseMinor = totals.expenseMinor,
+        )
+
         val summaryByDate = dailySummaries.associateBy { it.localDate }
         val last7DaysSeries = (6 downTo 0).map { offset ->
             val dateIso = IsoDateValidator.shiftIsoDate(todayIso, -offset) ?: todayIso
@@ -270,8 +412,94 @@ object AnalyticsCalculator {
                 goalWithdrawnMinor = withdrawnMinor,
                 categorySlices = topSlices,
                 last7DaysSeries = last7DaysSeries,
+                previousPeriodComparison = previousComparison,
+                spendingPatterns = spendingPatterns,
             ),
         )
+    }
+
+    private fun computeSpendingPatterns(
+        periodEntities: List<TransactionEntity>,
+        sortedSlices: List<CategorySpendSlice>,
+        previousComparison: PeriodComparisonSummary?,
+        previousCategoryById: Map<String?, Long>,
+        categoryById: Map<String, CategoryEntity>,
+        totalExpenseMinor: Long,
+    ): SpendingPatternSummary {
+        val expenseTxns = periodEntities.filter { it.kind == "expense" }
+        val activeExpenseDays = expenseTxns.map { it.localDate }.toHashSet().size
+        val avgSpendPerActiveDay = if (activeExpenseDays > 0) {
+            totalExpenseMinor / activeExpenseDays
+        } else {
+            0L
+        }
+
+        var weekdayExpenseMinor = 0L
+        var weekendExpenseMinor = 0L
+        var largestTxn: TransactionEntity? = null
+        for (txn in expenseTxns) {
+            if (isWeekendIsoDate(txn.localDate)) {
+                weekendExpenseMinor += txn.amountMinor
+            } else {
+                weekdayExpenseMinor += txn.amountMinor
+            }
+            val currentMax = largestTxn
+            if (currentMax == null ||
+                txn.amountMinor > currentMax.amountMinor ||
+                (txn.amountMinor == currentMax.amountMinor && txn.localDate > currentMax.localDate)
+            ) {
+                largestTxn = txn
+            }
+        }
+
+        val topRisingCategory = if (previousComparison?.hasPriorData == true) {
+            sortedSlices
+                .map { slice ->
+                    val prevMinor = previousCategoryById[slice.categoryId] ?: 0L
+                    val delta = slice.totalMinor - prevMinor
+                    CategoryTrendDelta(
+                        categoryId = slice.categoryId,
+                        name = slice.name,
+                        icon = slice.icon,
+                        currentMinor = slice.totalMinor,
+                        previousMinor = prevMinor,
+                        deltaMinor = delta,
+                        changePctBps = percentChangeBps(slice.totalMinor, prevMinor),
+                    )
+                }
+                .filter { it.deltaMinor > 0L }
+                .maxWithOrNull(
+                    compareBy<CategoryTrendDelta> { it.deltaMinor }.thenBy { it.currentMinor },
+                )
+        } else {
+            null
+        }
+
+        val largestCategoryName = largestTxn?.let { txn ->
+            txn.categoryId?.let { categoryById[it]?.name } ?: "Uncategorized"
+        }
+
+        return SpendingPatternSummary(
+            activeExpenseDays = activeExpenseDays,
+            avgSpendPerActiveDayMinor = avgSpendPerActiveDay,
+            weekdayExpenseMinor = weekdayExpenseMinor,
+            weekendExpenseMinor = weekendExpenseMinor,
+            topCategory = sortedSlices.firstOrNull(),
+            topRisingCategory = topRisingCategory,
+            largestExpenseAmountMinor = largestTxn?.amountMinor,
+            largestExpenseDescription = largestTxn?.description?.takeIf { it.isNotBlank() } ?: largestCategoryName,
+            largestExpenseDate = largestTxn?.localDate,
+            largestExpenseCategoryName = largestCategoryName,
+        )
+    }
+
+    private fun percentChangeBps(currentMinor: Long, previousMinor: Long): Int? {
+        if (previousMinor <= 0L) return null
+        val diff = currentMinor - previousMinor
+        return BigDecimal.valueOf(diff)
+            .multiply(BigDecimal.valueOf(10_000L))
+            .divide(BigDecimal.valueOf(previousMinor), 0, RoundingMode.HALF_UP)
+            .toInt()
     }
 
     fun computeSavingsRate(incomeMinor: Long, expenseMinor: Long): Pair<Int?, SavingsRateBand> {
@@ -283,9 +511,9 @@ object AnalyticsCalculator {
             }
         }
         val net = incomeMinor - expenseMinor
-        val exactBps = ((java.math.BigDecimal.valueOf(net)
-            .multiply(java.math.BigDecimal.valueOf(10_000L)))
-            .divide(java.math.BigDecimal.valueOf(incomeMinor), 0, java.math.RoundingMode.DOWN))
+        val exactBps = ((BigDecimal.valueOf(net)
+            .multiply(BigDecimal.valueOf(10_000L)))
+            .divide(BigDecimal.valueOf(incomeMinor), 0, RoundingMode.DOWN))
             .toInt()
         val band = when {
             exactBps >= 2_000 -> SavingsRateBand.AMAZING
@@ -302,6 +530,18 @@ object AnalyticsCalculator {
     }
     private val threadLocalWeekdayFormatters = object : ThreadLocal<MutableMap<String, SimpleDateFormat>>() {
         override fun initialValue(): MutableMap<String, SimpleDateFormat> = HashMap(2)
+    }
+
+    private fun isWeekendIsoDate(isoDate: String): Boolean {
+        val normalized = IsoDateValidator.normalizeAndValidate(isoDate) ?: return false
+        val year = normalized.substring(0, 4).toInt()
+        val month = normalized.substring(5, 7).toInt()
+        val day = normalized.substring(8, 10).toInt()
+        val cal = threadLocalUtcCalendar.get()!!
+        cal.clear()
+        cal.set(year, month - 1, day, 12, 0, 0)
+        val dow = cal.get(Calendar.DAY_OF_WEEK)
+        return dow == Calendar.SATURDAY || dow == Calendar.SUNDAY
     }
 
     private fun shortWeekdayLabel(isoDate: String): String {

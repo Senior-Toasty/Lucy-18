@@ -2,6 +2,11 @@ package com.lucy.app.ui.goals
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lucy.app.core.analytics.GoalDeadlineUrgency
+import com.lucy.app.core.analytics.GoalOrganizationFilter
+import com.lucy.app.core.analytics.GoalOrganizer
+import com.lucy.app.core.analytics.GoalPaceEstimate
+import com.lucy.app.core.analytics.GoalSortOption
 import com.lucy.app.core.error.AppError
 import com.lucy.app.core.error.AppResult
 import com.lucy.app.core.rust.LucyCoreClient
@@ -15,6 +20,7 @@ import com.lucy.app.data.repository.ProfileRepository
 import com.lucy.app.data.repository.toRustEntry
 import com.lucy.app.data.repository.toRustState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -38,6 +44,14 @@ sealed interface GoalsUiState {
         val completedGoals: List<GoalWithSummary>,
         val archivedGoals: List<GoalWithSummary>,
         val currencies: List<CurrencyInfo>,
+        val searchQuery: String = "",
+        val filter: GoalOrganizationFilter = GoalOrganizationFilter.ALL,
+        val sortOption: GoalSortOption = GoalSortOption.RECENT,
+        val totalGoalsCount: Int = activeGoals.size + completedGoals.size + archivedGoals.size,
+        val upcomingDeadlineGoals: List<GoalWithSummary> = emptyList(),
+        val overdueCount: Int = 0,
+        val dueSoonCount: Int = 0,
+        val paceByGoalId: Map<String, GoalPaceEstimate> = emptyMap(),
     ) : GoalsUiState
 
     data class Error(val error: AppError) : GoalsUiState
@@ -52,11 +66,24 @@ class GoalsViewModel @Inject constructor(
     private val clockProvider: ClockProvider,
 ) : ViewModel() {
 
+    private val searchQuery = MutableStateFlow("")
+    private val filter = MutableStateFlow(GoalOrganizationFilter.ALL)
+    private val sortOption = MutableStateFlow(GoalSortOption.RECENT)
+
+    private val organizationCriteriaFlow = combine(
+        searchQuery,
+        filter,
+        sortOption,
+    ) { query, selectedFilter, selectedSort ->
+        Triple(query, selectedFilter, selectedSort)
+    }
+
     val uiState: StateFlow<GoalsUiState> = combine(
         profileRepository.observeProfile().distinctUntilChanged(),
         goalRepository.observeGoalsWithSummaries().distinctUntilChanged(),
         goalDao.observeAllEntries().distinctUntilChanged(),
-    ) { profile, goalsRes, allEntries ->
+        organizationCriteriaFlow,
+    ) { profile, goalsRes, allEntries, (query, selectedFilter, selectedSort) ->
         val activeCurrency = profile?.currency ?: "USD"
         val currenciesRes = lucyCoreClient.supportedCurrencies()
         if (currenciesRes is AppResult.Failure) {
@@ -68,6 +95,7 @@ class GoalsViewModel @Inject constructor(
             is AppResult.Failure -> GoalsUiState.Error(goalsRes.error)
             is AppResult.Success -> {
                 val allGoals = goalsRes.data
+                val todayIso = clockProvider.todayIsoLocalDate()
                 val entriesByGoal = allEntries.groupBy { it.goalId }
                 val sameCurrencyGoals = allGoals
                     .filter { it.goal.currency == activeCurrency }
@@ -84,14 +112,42 @@ class GoalsViewModel @Inject constructor(
                     is AppResult.Failure -> null
                 }
 
+                val paceByGoalId = allGoals.associate { item ->
+                    item.goal.id to GoalOrganizer.evaluateDeadlineAndPace(item, todayIso)
+                }
+                val upcomingDeadlines = GoalOrganizer.upcomingDeadlineGoals(allGoals, todayIso)
+                val overdueCount = upcomingDeadlines.count {
+                    paceByGoalId[it.goal.id]?.urgency == GoalDeadlineUrgency.OVERDUE
+                }
+                val dueSoonCount = upcomingDeadlines.count { item ->
+                    val u = paceByGoalId[item.goal.id]?.urgency
+                    u == GoalDeadlineUrgency.DUE_TODAY || u == GoalDeadlineUrgency.DUE_SOON
+                }
+
+                val organized = GoalOrganizer.organizeGoals(
+                    goals = allGoals,
+                    query = query,
+                    filter = selectedFilter,
+                    sortOption = selectedSort,
+                    todayIsoDate = todayIso,
+                )
+
                 GoalsUiState.Ready(
                     activeCurrency = activeCurrency,
-                    todayIsoDate = clockProvider.todayIsoLocalDate(),
+                    todayIsoDate = todayIso,
                     overallSavings = overallSummary,
-                    activeGoals = allGoals.filter { it.summary.status == GoalStatus.ACTIVE },
-                    completedGoals = allGoals.filter { it.summary.status == GoalStatus.COMPLETED },
-                    archivedGoals = allGoals.filter { it.summary.status == GoalStatus.ARCHIVED },
+                    activeGoals = organized.filter { it.summary.status == GoalStatus.ACTIVE },
+                    completedGoals = organized.filter { it.summary.status == GoalStatus.COMPLETED },
+                    archivedGoals = organized.filter { it.summary.status == GoalStatus.ARCHIVED },
                     currencies = currencies,
+                    searchQuery = query,
+                    filter = selectedFilter,
+                    sortOption = selectedSort,
+                    totalGoalsCount = allGoals.size,
+                    upcomingDeadlineGoals = upcomingDeadlines,
+                    overdueCount = overdueCount,
+                    dueSoonCount = dueSoonCount,
+                    paceByGoalId = paceByGoalId,
                 )
             }
         }
@@ -104,6 +160,24 @@ class GoalsViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = GoalsUiState.Loading,
         )
+
+    fun setSearchQuery(query: String) {
+        searchQuery.value = query
+    }
+
+    fun setFilter(selected: GoalOrganizationFilter) {
+        filter.value = selected
+    }
+
+    fun setSortOption(selected: GoalSortOption) {
+        sortOption.value = selected
+    }
+
+    fun clearFilters() {
+        searchQuery.value = ""
+        filter.value = GoalOrganizationFilter.ALL
+        sortOption.value = GoalSortOption.RECENT
+    }
 
     suspend fun createGoal(
         id: String,
@@ -151,4 +225,7 @@ class GoalsViewModel @Inject constructor(
 
     suspend fun restoreGoal(goalId: String): AppResult<Unit> =
         goalRepository.restoreGoal(goalId)
+
+    suspend fun deleteGoal(goalId: String): AppResult<Unit> =
+        goalRepository.deleteGoal(goalId)
 }

@@ -581,6 +581,17 @@ class CloudSyncRepository @Inject constructor(
                         categoryDao.deleteById(remote.entityId)
                     }
                 }
+                SyncEntityType.GOAL -> {
+                    goalMilestoneDao.deleteForGoal(remote.entityId)
+                    goalDao.deleteEntriesForGoal(remote.entityId)
+                    goalDao.deleteGoalById(remote.entityId)
+                }
+                SyncEntityType.GOAL_ENTRY -> {
+                    goalDao.deleteEntryById(remote.entityId)
+                }
+                SyncEntityType.GOAL_MILESTONE -> {
+                    goalMilestoneDao.deleteById(remote.entityId)
+                }
                 else -> Unit
             }
             syncDao.upsertMetadata(

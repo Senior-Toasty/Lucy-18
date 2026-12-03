@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.lucy.app.core.analytics.AnalyticsCalculator
 import com.lucy.app.core.analytics.AnalyticsPeriod
 import com.lucy.app.core.analytics.AnalyticsSnapshot
+import com.lucy.app.core.analytics.FinancialCompanionBrief
+import com.lucy.app.core.analytics.FinancialCompanionEngine
+import com.lucy.app.core.analytics.GoalOrganizer
 import com.lucy.app.core.error.AppError
 import com.lucy.app.core.error.AppResult
 import com.lucy.app.core.notifications.ReminderScheduler
@@ -137,6 +140,7 @@ sealed interface MainUiState {
         val featuredMissionSummary: String? = null,
         val activeMascotOwnerUid: String? = null,
         val activeMascotConfig: MascotPreferencesConfig = MascotPreferencesConfig.DEFAULT,
+        val companionBrief: FinancialCompanionBrief? = null,
     ) : MainUiState {
         fun effectiveThemeConfig(): ThemePreferencesConfig =
             if (!activeThemeConfig.isDefault() || activeThemeOwnerUid != null) {
@@ -163,6 +167,7 @@ private data class CoreLedgerSnapshot(
     val recentTransactions: List<TransactionEntity>,
     val transactionCount: Int,
     val windowTransactions: List<TransactionEntity>,
+    val distinctCurrencies: List<String>,
     val totals: CurrencyTransactionSummary,
 )
 
@@ -177,6 +182,7 @@ private data class GoalsAndRewardsSnapshot(
     val unlockedCollectibleIds: Set<String>,
     val claimableMissionsCount: Int,
     val featuredMissionSummary: String?,
+    val otherCurrencies: List<String>,
 )
 
 private data class HeavyLedgerComputed(
@@ -306,9 +312,17 @@ class MainViewModel @Inject constructor(
         .map {
             val today = IsoDateValidator.normalizeAndValidate(clockProvider.todayIsoLocalDate())
                 ?: "2026-01-01"
-            val monthStart = "${today.substring(0, 7)}-01"
-            val sevenDaysAgo = IsoDateValidator.shiftIsoDate(today, -6) ?: monthStart
-            minOf(monthStart, sevenDaysAgo)
+            val monthRange = AnalyticsCalculator.computePeriodRange(
+                period = AnalyticsPeriod.THIS_MONTH,
+                todayIso = today,
+                earliestTxnIso = null,
+            )
+            val prevMonthRange = AnalyticsCalculator.computePreviousPeriodRange(
+                period = AnalyticsPeriod.THIS_MONTH,
+                currentRange = monthRange,
+            )
+            val sevenDaysAgo = IsoDateValidator.shiftIsoDate(today, -6) ?: monthRange.startIso
+            minOf(prevMonthRange?.startIso ?: monthRange.startIso, sevenDaysAgo)
         }
         .distinctUntilChanged()
         .flatMapLatest { startIso ->
@@ -323,15 +337,20 @@ class MainViewModel @Inject constructor(
             transactionRepository.observeRecentTransactions(RECENT_TXN_LIMIT).distinctUntilChanged(),
             transactionRepository.observeTransactionCount().distinctUntilChanged(),
             dashboardWindowTxnsFlow,
-        ) { recent, count, windowTxns -> Triple(recent, count, windowTxns) },
+            transactionRepository.observeDistinctCurrencies().distinctUntilChanged(),
+        ) { recent, count, windowTxns, distinctCurrencies ->
+            listOf(recent, count, windowTxns, distinctCurrencies)
+        },
         totalsFlow,
-    ) { profile, categories, txnTriple, totals ->
+    ) { profile, categories, txnBundle, totals ->
+        @Suppress("UNCHECKED_CAST")
         CoreLedgerSnapshot(
             profile = profile,
             categories = categories,
-            recentTransactions = txnTriple.first,
-            transactionCount = txnTriple.second,
-            windowTransactions = txnTriple.third,
+            recentTransactions = txnBundle[0] as List<TransactionEntity>,
+            transactionCount = txnBundle[1] as Int,
+            windowTransactions = txnBundle[2] as List<TransactionEntity>,
+            distinctCurrencies = txnBundle[3] as List<String>,
             totals = totals,
         )
     }.distinctUntilChanged()
@@ -470,19 +489,13 @@ class MainViewModel @Inject constructor(
             .take(3)
             .toList()
 
-        val upcomingDeadlineGoals = goals
-            .asSequence()
-            .filter {
-                it.goal.archivedAtMs == null &&
-                    it.summary.status == GoalStatus.ACTIVE &&
-                    !it.goal.deadlineDate.isNullOrBlank()
-            }
-            .sortedBy { it.goal.deadlineDate }
-            .take(3)
-            .toList()
-
         val todayIso = clockProvider.todayIsoLocalDate()
         val timezoneId = clockProvider.timezoneId()
+        val upcomingDeadlineGoals = GoalOrganizer.upcomingDeadlineGoals(
+            goals = goals,
+            todayIsoDate = todayIso,
+            limit = 5,
+        )
         val levelInfo = (lucyCoreClient.levelInfo(goalsAndRewards.totalXp) as? AppResult.Success)?.data
         val streakEvaluation = (
             lucyCoreClient.evaluateStreak(
@@ -533,6 +546,7 @@ class MainViewModel @Inject constructor(
                 unlockedCollectibleIds = goalsAndRewards.unlockedCollectibleIds,
                 claimableMissionsCount = goalsAndRewards.claimableMissionsCount,
                 featuredMissionSummary = goalsAndRewards.featuredMissionSummary,
+                otherCurrencies = ledger.distinctCurrencies.filter { it != activeCurrency },
             ),
         )
     }.flowOn(computationDispatcher)
@@ -575,6 +589,21 @@ class MainViewModel @Inject constructor(
                     progression = mascotProgression,
                 )
 
+                val displayName = heavy.profile?.displayName?.takeIf { it.isNotBlank() }
+                    ?: preferences.preferredName.takeIf { it.isNotBlank() }
+                    ?: "Friend"
+                val companionBrief = FinancialCompanionEngine.buildBrief(
+                    hourOfDay = heavy.hourOfDay,
+                    displayName = displayName,
+                    todayIsoDate = heavy.todayIsoDate,
+                    snapshot = heavy.dashboardAnalytics,
+                    goals = heavy.goals,
+                    upcomingDeadlineGoals = heavy.upcomingDeadlineGoals,
+                    currencies = heavy.supportedCurrencies,
+                    otherCurrencies = heavy.otherCurrencies,
+                    effectiveStreak = heavy.streakEvaluation?.effectiveCurrentStreak?.toInt() ?: 0,
+                )
+
                 MainUiState.Ready(
                     preferences = preferences,
                     profile = heavy.profile,
@@ -614,6 +643,7 @@ class MainViewModel @Inject constructor(
                     featuredMissionSummary = heavy.featuredMissionSummary,
                     activeMascotOwnerUid = activeNavOwnerUid,
                     activeMascotConfig = activeMascotConfig,
+                    companionBrief = companionBrief,
                 )
             }
         }
