@@ -1,0 +1,14 @@
+{
+  "name": "lucy-stage0-docs-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only Stage 0 architecture and documentation viewer for the Lucy Android (Kotlin + Rust) rebuild.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "node --check server.mjs && node --check lib/docsServer.mjs",
+    "lint": "node --check server.mjs && node --check lib/docsServer.mjs",
+    "test": "node --test lib/docsServer.test.mjs scripts/grant-owner-entitlement.test.mjs"
+  }
+}

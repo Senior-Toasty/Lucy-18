@@ -1,0 +1,29 @@
+[package]
+name = "lucy-core"
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+description = "Pure deterministic financial and domain core for Lucy (Android)"
+
+[lib]
+name = "lucy_core"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi_bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+default = []
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+uniffi = "0.28.3"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

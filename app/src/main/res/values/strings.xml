@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Lucy</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_transactions">Transactions</string>
+    <string name="nav_goals">Goals</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="nav_rewards">Rewards</string>
+    <string name="nav_add_action">Quick add</string>
+    <string name="nav_add_goal_action">Add savings goal</string>
+
+    <string name="lucy_msg_welcome">Welcome! Add your first savings goal or transaction to start tracking your progress.</string>
+    <string name="lucy_msg_streak_active">Consistent daily check-ins keep your financial momentum strong.</string>
+    <string name="lucy_msg_goal_complete">Savings goal reached! Keep building toward your next milestone.</string>
+    <string name="lucy_msg_overspending">Spending is ahead of income right now. Review recent categories in Analytics.</string>
+    <string name="lucy_msg_level_up">You leveled up! Every intentional saving habit counts.</string>
+    <string name="lucy_msg_achievement">New badge unlocked! Check your collection in Rewards.</string>
+    <string name="lucy_msg_morning">Good morning! Ready to log today\'s wins?</string>
+    <string name="lucy_msg_evening">Good evening! Take a quick moment to check today\'s ledger.</string>
+    <string name="lucy_msg_loading">Preparing your local ledger…</string>
+</resources>

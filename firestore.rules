@@ -1,0 +1,190 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidBackupDoc(userId, backupId, data) {
+      return data.keys().hasAll([
+          'version',
+          'backupId',
+          'uid',
+          'status',
+          'keyMode',
+          'saltB64',
+          'kdfIterations',
+          'ivB64',
+          'ciphertextB64',
+          'aad',
+          'plaintextSha256',
+          'createdAtMs',
+          'appVersion',
+          'schemaVersion',
+          'summaryGoalCount',
+          'summaryTxnCount',
+          'summarySizeBytes'
+        ])
+        && data.keys().hasOnly([
+          'version',
+          'backupId',
+          'uid',
+          'status',
+          'keyMode',
+          'saltB64',
+          'kdfIterations',
+          'ivB64',
+          'ciphertextB64',
+          'wrappedKeyB64',
+          'wrappedKeyIvB64',
+          'aad',
+          'plaintextSha256',
+          'createdAtMs',
+          'appVersion',
+          'schemaVersion',
+          'summaryGoalCount',
+          'summaryTxnCount',
+          'summarySizeBytes'
+        ])
+        && data.uid == userId
+        && data.backupId == backupId
+        && data.backupId is string
+        && data.backupId.size() >= 4
+        && data.backupId.size() <= 128
+        && data.version is int
+        && data.version == 1
+        && data.status in ['staging', 'complete']
+        && data.keyMode in ['PASSPHRASE', 'PASSPHRASE_AND_DEVICE']
+        && data.saltB64 is string
+        && data.saltB64.size() >= 16
+        && data.saltB64.size() <= 64
+        && data.kdfIterations is int
+        && data.kdfIterations >= 100000
+        && data.kdfIterations <= 1000000
+        && data.ivB64 is string
+        && data.ivB64.size() >= 12
+        && data.ivB64.size() <= 64
+        && data.ciphertextB64 is string
+        && data.ciphertextB64.size() >= 16
+        && data.ciphertextB64.size() <= 14000000
+        && (!('wrappedKeyB64' in data) || data.wrappedKeyB64 == null || (data.wrappedKeyB64 is string && data.wrappedKeyB64.size() <= 512))
+        && (!('wrappedKeyIvB64' in data) || data.wrappedKeyIvB64 == null || (data.wrappedKeyIvB64 is string && data.wrappedKeyIvB64.size() <= 128))
+        && data.aad is string
+        && data.aad.size() >= 8
+        && data.aad.size() <= 512
+        && data.plaintextSha256 is string
+        && data.plaintextSha256.size() == 64
+        && data.createdAtMs is int
+        && data.createdAtMs > 0
+        && data.appVersion is string
+        && data.appVersion.size() >= 1
+        && data.appVersion.size() <= 64
+        && data.schemaVersion is int
+        && data.schemaVersion >= 1
+        && data.schemaVersion <= 100
+        && data.summaryGoalCount is int
+        && data.summaryGoalCount >= 0
+        && data.summaryTxnCount is int
+        && data.summaryTxnCount >= 0
+        && data.summarySizeBytes is int
+        && data.summarySizeBytes > 0
+        && data.summarySizeBytes <= 10485760;
+    }
+
+    function isValidSyncDoc(userId, entityKey, data) {
+      return data.keys().hasAll([
+          'uid',
+          'entityKey',
+          'entityType',
+          'entityId',
+          'operation',
+          'payloadJson',
+          'payloadHash',
+          'version',
+          'updatedAtMs'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'entityKey',
+          'entityType',
+          'entityId',
+          'operation',
+          'payloadJson',
+          'payloadHash',
+          'version',
+          'updatedAtMs'
+        ])
+        && data.uid == userId
+        && data.entityKey == entityKey
+        && data.entityType in [
+          'profile',
+          'category',
+          'goal',
+          'goal_entry',
+          'goal_milestone',
+          'txn',
+          'reward_event',
+          'achievement_unlock',
+          'daily_claim',
+          'streak_state',
+          'shop_inventory',
+          'mission_claim',
+          'gamification_action',
+          'collectible_unlock'
+        ]
+        && data.entityId is string
+        && data.entityId.size() >= 1
+        && data.entityId.size() <= 128
+        && data.entityKey == data.entityType + ':' + data.entityId
+        && (data.entityType != 'profile' || data.entityId == '1')
+        && (data.entityType != 'streak_state' || data.entityId == '1')
+        && data.operation in ['UPSERT', 'DELETE']
+        && data.payloadJson is string
+        && data.payloadJson.size() >= 2
+        && data.payloadJson.size() <= 250000
+        && data.payloadHash is string
+        && data.payloadHash.size() == 64
+        && data.version is int
+        && data.version >= 1
+        && data.updatedAtMs is int
+        && data.updatedAtMs >= 0;
+    }
+
+    match /users/{userId}/backups/{backupId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidBackupDoc(userId, backupId, request.resource.data)
+        && request.resource.data.status == 'staging';
+      allow update: if isOwner(userId)
+        && resource.data.status == 'staging'
+        && request.resource.data.status == 'complete'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && isValidBackupDoc(userId, backupId, request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/sync_docs/{entityKey} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidSyncDoc(userId, entityKey, request.resource.data);
+      allow update: if isOwner(userId)
+        && isValidSyncDoc(userId, entityKey, request.resource.data)
+        && request.resource.data.version >= resource.data.version;
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/entitlement/{docId} {
+      allow read: if isOwner(userId);
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "level_vectors": [
+    { "xp": -50, "level": 1, "title": "Coin Collector", "xp_in_level": 0, "xp_for_next_level": 500, "progress_bps": 0, "is_max_level": false },
+    { "xp": 0, "level": 1, "title": "Coin Collector", "xp_in_level": 0, "xp_for_next_level": 500, "progress_bps": 0, "is_max_level": false },
+    { "xp": 4499, "level": 9, "title": "Coin Collector", "xp_in_level": 499, "xp_for_next_level": 500, "progress_bps": 9980, "is_max_level": false },
+    { "xp": 4500, "level": 10, "title": "Coin Collector", "xp_in_level": 0, "xp_for_next_level": 500, "progress_bps": 0, "is_max_level": false },
+    { "xp": 4999, "level": 10, "title": "Coin Collector", "xp_in_level": 499, "xp_for_next_level": 500, "progress_bps": 9980, "is_max_level": false },
+    { "xp": 5000, "level": 11, "title": "Gem Hoarder", "xp_in_level": 0, "xp_for_next_level": 1000, "progress_bps": 0, "is_max_level": false },
+    { "xp": 19999, "level": 25, "title": "Gem Hoarder", "xp_in_level": 999, "xp_for_next_level": 1000, "progress_bps": 9990, "is_max_level": false },
+    { "xp": 20000, "level": 26, "title": "Savings Champion", "xp_in_level": 0, "xp_for_next_level": 2200, "progress_bps": 0, "is_max_level": false },
+    { "xp": 74999, "level": 50, "title": "Savings Champion", "xp_in_level": 2199, "xp_for_next_level": 2200, "progress_bps": 9995, "is_max_level": false },
+    { "xp": 75000, "level": 51, "title": "Wealth Wizard", "xp_in_level": 0, "xp_for_next_level": 3500, "progress_bps": 0, "is_max_level": false },
+    { "xp": 249999, "level": 100, "title": "Wealth Wizard", "xp_in_level": 3499, "xp_for_next_level": 3500, "progress_bps": 9997, "is_max_level": false },
+    { "xp": 250000, "level": 101, "title": "Treasury Warden", "xp_in_level": 0, "xp_for_next_level": 5500, "progress_bps": 0, "is_max_level": false },
+    { "xp": 800000, "level": 201, "title": "Prosperity Tactician", "xp_in_level": 0, "xp_for_next_level": 9000, "progress_bps": 0, "is_max_level": false },
+    { "xp": 2150000, "level": 351, "title": "Fortune Architect", "xp_in_level": 0, "xp_for_next_level": 14000, "progress_bps": 0, "is_max_level": false },
+    { "xp": 4250000, "level": 501, "title": "Ledger Sovereign", "xp_in_level": 0, "xp_for_next_level": 22000, "progress_bps": 0, "is_max_level": false },
+    { "xp": 8650000, "level": 701, "title": "Grand Steward", "xp_in_level": 0, "xp_for_next_level": 35000, "progress_bps": 0, "is_max_level": false },
+    { "xp": 13900000, "level": 851, "title": "Apex Paragon", "xp_in_level": 0, "xp_for_next_level": 50000, "progress_bps": 0, "is_max_level": false },
+    { "xp": 21349999, "level": 999, "title": "Apex Paragon", "xp_in_level": 49999, "xp_for_next_level": 50000, "progress_bps": 9999, "is_max_level": false },
+    { "xp": 21350000, "level": 1000, "title": "Financial Legend", "xp_in_level": 0, "xp_for_next_level": 0, "progress_bps": 10000, "is_max_level": true },
+    { "xp": 30000000, "level": 1000, "title": "Financial Legend", "xp_in_level": 0, "xp_for_next_level": 0, "progress_bps": 10000, "is_max_level": true }
+  ],
+  "streak_day_payouts": [
+    { "day": 1, "base_coins": 10, "base_xp": 25, "milestone_coins": 0, "milestone_xp": 0 },
+    { "day": 2, "base_coins": 15, "base_xp": 30, "milestone_coins": 0, "milestone_xp": 0 },
+    { "day": 3, "base_coins": 20, "base_xp": 35, "milestone_coins": 0, "milestone_xp": 0 },
+    { "day": 4, "base_coins": 25, "base_xp": 40, "milestone_coins": 0, "milestone_xp": 0 },
+    { "day": 5, "base_coins": 30, "base_xp": 45, "milestone_coins": 0, "milestone_xp": 0 },
+    { "day": 6, "base_coins": 50, "base_xp": 50, "milestone_coins": 0, "milestone_xp": 0 },
+    { "day": 7, "base_coins": 50, "base_xp": 50, "milestone_coins": 100, "milestone_xp": 100 },
+    { "day": 8, "base_coins": 50, "base_xp": 50, "milestone_coins": 0, "milestone_xp": 0 },
+    { "day": 14, "base_coins": 50, "base_xp": 50, "milestone_coins": 250, "milestone_xp": 200 },
+    { "day": 30, "base_coins": 50, "base_xp": 50, "milestone_coins": 1000, "milestone_xp": 500 },
+    { "day": 100, "base_coins": 50, "base_xp": 50, "milestone_coins": 5000, "milestone_xp": 2000 }
+  ],
+  "reward_policy": {
+    "onboarding_coins": 100,
+    "onboarding_xp": 0,
+    "txn_xp": 10,
+    "txn_daily_xp_cap": 50,
+    "goal_contrib_xp": 15,
+    "goal_contrib_daily_xp_cap": 45,
+    "goal_completion_xp": 500,
+    "goal_completion_coins": 100
+  },
+  "achievement_invariants": {
+    "total_count": 250,
+    "common": 54,
+    "uncommon": 49,
+    "rare": 49,
+    "epic": 47,
+    "legendary": 51,
+    "total_xp": 223955,
+    "total_coins": 98340,
+    "budget_gated_codes": [
+      "first_budget", "under_budget", "frugal_master",
+      "budget_trio", "budget_five", "budget_ten",
+      "under_budget_2", "under_budget_3", "under_budget_12", "under_budget_24"
+    ],
+    "secret_codes": [
+      "early_bird", "night_owl", "big_spender", "comeback_kid",
+      "dawn_patrol", "morning_brew", "lunch_ledger", "afternoon_focus",
+      "golden_hour", "twilight_tracker", "late_evening", "midnight_auditor",
+      "high_tea_entry", "windfall_hundred", "windfall_five_hundred",
+      "windfall_thousand", "windfall_five_thousand", "windfall_ten_thousand",
+      "windfall_twenty_five_k", "notable_outlay_500", "notable_outlay_2500",
+      "notable_outlay_25000"
+    ]
+  }
+}

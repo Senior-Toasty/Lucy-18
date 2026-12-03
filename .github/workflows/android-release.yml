@@ -1,0 +1,258 @@
+name: Lucy Android Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Release versionName override (e.g. 1.0.0)"
+        required: false
+        default: ""
+      version_code:
+        description: "Release versionCode override (integer)"
+        required: false
+        default: ""
+      run_tests:
+        description: "Run Rust + Android unit tests before building release artifacts (enable post-Stage 10)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  NDK_VERSION: "27.2.12479018"
+
+jobs:
+  release-build:
+    name: Build Release APK & AAB (arm64-v8a, armeabi-v7a, x86_64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android NDK ${{ env.NDK_VERSION }}
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "ndk;${{ env.NDK_VERSION }}"
+          test -d "${ANDROID_HOME}/ndk/${{ env.NDK_VERSION }}"
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${{ env.NDK_VERSION }}" >> "$GITHUB_ENV"
+
+      - name: Set up Rust toolchain & Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android
+
+      - name: Cache Cargo registry and target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            lucy-core/target
+          key: ${{ runner.os }}-cargo-release-${{ hashFiles('lucy-core/Cargo.lock', 'lucy-core/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-release-
+            ${{ runner.os }}-cargo-
+
+      - name: Install cargo-ndk
+        uses: taiki-e/install-action@v2.90.11
+        with:
+          tool: cargo-ndk@4.1.2
+          fallback: cargo-install
+
+      - name: Cache Gradle packages
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      - name: Validate & provision Firebase config
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            TMP_GS="$(mktemp)"
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '[:space:]' | base64 --decode > "$TMP_GS"
+            mv "$TMP_GS" app/google-services.json
+            echo "Using Firebase config supplied by GOOGLE_SERVICES_JSON_BASE64."
+          elif [ ! -s app/google-services.json ] && [ -s public/assets/aistudio/google-services__1__09eb6ea3.json ]; then
+            cp public/assets/aistudio/google-services__1__09eb6ea3.json app/google-services.json
+            echo "Using the repository's public Firebase Android client config fallback."
+          fi
+          if [ ! -s app/google-services.json ]; then
+            echo "::error::Missing Firebase client config. Supply app/google-services.json or GOOGLE_SERVICES_JSON_BASE64."
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          with open("app/google-services.json", "r", encoding="utf-8") as fh:
+              data = json.load(fh)
+          pkgs = [
+              c.get("client_info", {}).get("android_client_info", {}).get("package_name")
+              for c in data.get("client", [])
+          ]
+          project_id = data.get("project_info", {}).get("project_id")
+          assert project_id == "lucy-4a8b8", f"Unexpected Firebase project: {project_id!r}"
+          assert "com.lucy.app" in pkgs, f"google-services.json missing com.lucy.app client entry (found: {pkgs})"
+          print(f"Verified Firebase client config for project '{project_id}' and package 'com.lucy.app'.")
+          PY
+
+      - name: Resolve release version metadata
+        run: |
+          if [ -n "${{ inputs.version_name }}" ]; then
+            echo "LUCY_VERSION_NAME=${{ inputs.version_name }}" >> "$GITHUB_ENV"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG_VER="${GITHUB_REF#refs/tags/v}"
+            echo "LUCY_VERSION_NAME=${TAG_VER}" >> "$GITHUB_ENV"
+          fi
+          if [ -n "${{ inputs.version_code }}" ]; then
+            echo "LUCY_VERSION_CODE=${{ inputs.version_code }}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Decode release keystore from secrets (if configured)
+        env:
+          LUCY_KEYSTORE_BASE64: ${{ secrets.LUCY_KEYSTORE_BASE64 }}
+          LUCY_KEYSTORE_PASSWORD: ${{ secrets.LUCY_KEYSTORE_PASSWORD }}
+          LUCY_KEY_ALIAS: ${{ secrets.LUCY_KEY_ALIAS }}
+          LUCY_KEY_PASSWORD: ${{ secrets.LUCY_KEY_PASSWORD }}
+        run: |
+          if [ -n "$LUCY_KEYSTORE_BASE64" ] && [ -n "$LUCY_KEYSTORE_PASSWORD" ] && [ -n "$LUCY_KEY_ALIAS" ] && [ -n "$LUCY_KEY_PASSWORD" ]; then
+            KEYSTORE_FILE="${RUNNER_TEMP}/lucy-release.jks"
+            printf '%s' "$LUCY_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+            chmod 600 "$KEYSTORE_FILE"
+            echo "LUCY_KEYSTORE_PATH=${KEYSTORE_FILE}" >> "$GITHUB_ENV"
+            echo "LUCY_RELEASE_SIGNED=true" >> "$GITHUB_ENV"
+          else
+            echo "::notice::Release keystore secrets are not all set; Gradle will build an unsigned release APK/AAB."
+            echo "LUCY_RELEASE_SIGNED=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build lucy-core release jniLibs & UniFFI bindings
+        run: |
+          chmod +x gradlew scripts/build-rust.sh scripts/build-rust-release.sh
+          if [ "${{ inputs.run_tests }}" = "true" ]; then
+            ./scripts/build-rust.sh
+          else
+            ./scripts/build-rust-release.sh
+          fi
+
+      - name: Run optional pre-release tests (when run_tests=true)
+        if: ${{ inputs.run_tests }}
+        run: |
+          ./gradlew --stop
+          ./gradlew --no-daemon --max-workers=2 --no-parallel testDebugUnitTest --console=plain
+          ./gradlew --no-daemon --max-workers=2 --no-parallel lintRelease --console=plain
+
+      - name: Build Release APK and AAB sequentially
+        env:
+          LUCY_KEYSTORE_PASSWORD: ${{ secrets.LUCY_KEYSTORE_PASSWORD }}
+          LUCY_KEY_ALIAS: ${{ secrets.LUCY_KEY_ALIAS }}
+          LUCY_KEY_PASSWORD: ${{ secrets.LUCY_KEY_PASSWORD }}
+        run: |
+          ./gradlew --stop
+          ./gradlew --no-daemon --max-workers=2 --no-parallel assembleRelease --console=plain
+          ./gradlew --no-daemon --max-workers=2 --no-parallel bundleRelease --console=plain
+
+      - name: Verify Release APK, AAB, Native ABIs, Signing & SHA-256 Checksums
+        run: |
+          if [ -f "app/build/outputs/apk/release/app-release.apk" ]; then
+            APK_PATH="app/build/outputs/apk/release/app-release.apk"
+          elif [ -f "app/build/outputs/apk/release/app-release-unsigned.apk" ]; then
+            APK_PATH="app/build/outputs/apk/release/app-release-unsigned.apk"
+          else
+            echo "Release APK not found!"
+            exit 1
+          fi
+          AAB_PATH="app/build/outputs/bundle/release/app-release.aab"
+          MAPPING_PATH="app/build/outputs/mapping/release/mapping.txt"
+
+          test -f "$APK_PATH"
+          test -f "$AAB_PATH"
+          unzip -t "$APK_PATH" > /dev/null
+          unzip -t "$AAB_PATH" > /dev/null
+
+          APK_ENTRIES="$(unzip -Z1 "$APK_PATH")"
+          AAB_ENTRIES="$(unzip -Z1 "$AAB_PATH")"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            grep -qx "lib/${abi}/liblucy_core.so" <<< "$APK_ENTRIES" || {
+              echo "Missing lib/${abi}/liblucy_core.so in $APK_PATH"
+              exit 1
+            }
+            grep -qx "base/lib/${abi}/liblucy_core.so" <<< "$AAB_ENTRIES" || {
+              echo "Missing base/lib/${abi}/liblucy_core.so in $AAB_PATH"
+              exit 1
+            }
+          done
+
+          BUILD_TOOLS_DIR="$(ls -1d "${ANDROID_HOME}/build-tools"/* | sort -V | tail -n 1)"
+          "${BUILD_TOOLS_DIR}/aapt2" dump badging "$APK_PATH" | grep -E "^(package:|application-label:|sdkVersion:|targetSdkVersion:|native-code:)"
+
+          if [ "${LUCY_RELEASE_SIGNED}" = "true" ]; then
+            "${BUILD_TOOLS_DIR}/apksigner" verify --verbose "$APK_PATH"
+          fi
+
+          mkdir -p app/build/outputs/release-checksums
+          sha256sum "$APK_PATH" > app/build/outputs/release-checksums/SHA256SUMS.txt
+          sha256sum "$AAB_PATH" >> app/build/outputs/release-checksums/SHA256SUMS.txt
+          if [ -f "$MAPPING_PATH" ]; then
+            sha256sum "$MAPPING_PATH" >> app/build/outputs/release-checksums/SHA256SUMS.txt
+          fi
+          cat app/build/outputs/release-checksums/SHA256SUMS.txt
+
+          APK_SHA256="$(sha256sum "$APK_PATH" | awk '{print $1}')"
+          AAB_SHA256="$(sha256sum "$AAB_PATH" | awk '{print $1}')"
+          {
+            echo "### Lucy Android Release Artifacts"
+            echo ""
+            echo "- **Signed:** \`${LUCY_RELEASE_SIGNED}\`"
+            echo "- **APK:** \`${APK_PATH}\` (SHA-256: \`${APK_SHA256}\`)"
+            echo "- **AAB:** \`${AAB_PATH}\` (SHA-256: \`${AAB_SHA256}\`)"
+            echo "- **ABIs:** \`arm64-v8a\`, \`armeabi-v7a\`, \`x86_64\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean up temporary release keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/lucy-release.jks"
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lucy-release-apk
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/release-checksums/SHA256SUMS.txt
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload Release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lucy-release-aab
+          path: |
+            app/build/outputs/bundle/release/app-release.aab
+            app/build/outputs/release-checksums/SHA256SUMS.txt
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload ProGuard/R8 Mapping File
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lucy-proguard-mapping
+          path: app/build/outputs/mapping/release/mapping.txt
+          retention-days: 30
+          if-no-files-found: warn

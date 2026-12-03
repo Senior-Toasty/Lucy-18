@@ -1,0 +1,204 @@
+name: Lucy Android CI
+
+on:
+  push:
+    branches: [ main, master, "feat/**", "fix/**" ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NDK_VERSION: "27.2.12479018"
+
+jobs:
+  build-and-test:
+    name: Rust Core, Android Lint, Unit Tests & Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android NDK ${{ env.NDK_VERSION }}
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "ndk;${{ env.NDK_VERSION }}"
+          test -d "${ANDROID_HOME}/ndk/${{ env.NDK_VERSION }}"
+          NDK_PATH="${ANDROID_HOME}/ndk/${{ env.NDK_VERSION }}"
+          test -d "$NDK_PATH"
+          {
+            echo "ANDROID_NDK_HOME=$NDK_PATH"
+            echo "ANDROID_NDK_ROOT=$NDK_PATH"
+            echo "ANDROID_NDK=$NDK_PATH"
+          } >> "$GITHUB_ENV"
+          echo "Using Android NDK at $NDK_PATH"
+
+      - name: Set up Rust toolchain & Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android
+
+      - name: Cache Cargo registry and target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            lucy-core/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('lucy-core/Cargo.lock', 'lucy-core/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Install cargo-ndk
+        uses: taiki-e/install-action@v2.90.11
+        with:
+          tool: cargo-ndk@4.1.2
+          fallback: cargo-install
+
+      - name: Cache Gradle packages
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      - name: Validate & provision Firebase config
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            TMP_GS="$(mktemp)"
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '[:space:]' | base64 --decode > "$TMP_GS"
+            mv "$TMP_GS" app/google-services.json
+            echo "Using Firebase config supplied by GOOGLE_SERVICES_JSON_BASE64."
+          elif [ ! -s app/google-services.json ] && [ -s public/assets/aistudio/google-services__1__09eb6ea3.json ]; then
+            cp public/assets/aistudio/google-services__1__09eb6ea3.json app/google-services.json
+            echo "Using the repository's public Firebase Android client config fallback."
+          fi
+          if [ ! -s app/google-services.json ]; then
+            echo "::error::Missing Firebase client config. Supply app/google-services.json or GOOGLE_SERVICES_JSON_BASE64."
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          with open("app/google-services.json", "r", encoding="utf-8") as fh:
+              data = json.load(fh)
+          pkgs = [
+              c.get("client_info", {}).get("android_client_info", {}).get("package_name")
+              for c in data.get("client", [])
+          ]
+          project_id = data.get("project_info", {}).get("project_id")
+          assert project_id == "lucy-4a8b8", f"Unexpected Firebase project: {project_id!r}"
+          assert "com.lucy.app" in pkgs, f"google-services.json missing com.lucy.app client entry (found: {pkgs})"
+          print(f"Verified Firebase client config for project '{project_id}' and package 'com.lucy.app'.")
+          PY
+
+      - name: Build & test lucy-core + generate UniFFI & jniLibs
+        run: |
+          chmod +x gradlew scripts/build-rust.sh
+          ./scripts/build-rust.sh
+          test -s lucy-core/target/debug/liblucy_core.so
+
+      - name: Run Android unit tests, lint, and assembleDebug sequentially
+        run: |
+          ./gradlew --no-daemon --max-workers=2 --no-parallel testDebugUnitTest --console=plain
+          ./gradlew --no-daemon --max-workers=2 --no-parallel lintDebug --console=plain
+          ./gradlew --no-daemon --max-workers=2 --no-parallel assembleDebug --console=plain
+
+      - name: Verify all Rust/JNA and Robolectric unit test suites executed cleanly
+        run: |
+          python3 - <<'PY'
+          import glob, sys, xml.etree.ElementTree as ET
+          results_dir = "app/build/test-results/testDebugUnitTest"
+          xml_files = sorted(glob.glob(f"{results_dir}/TEST-*.xml"))
+          assert xml_files, f"No test result XML files found under {results_dir}"
+          required_jna_suites = {
+              "com.lucy.app.core.rust.LucyCoreFfiTest": 6,
+              "com.lucy.app.data.repository.GoalRepositoryTest": 1,
+              "com.lucy.app.data.repository.ProfileAndCategoryRepositoryTest": 2,
+              "com.lucy.app.data.repository.TransactionRepositoryTest": 2,
+          }
+          seen = {}
+          total = failures = skipped = 0
+          for p in xml_files:
+              root = ET.parse(p).getroot()
+              name = root.attrib["name"]
+              t = int(root.attrib["tests"])
+              f = int(root.attrib["failures"]) + int(root.attrib["errors"])
+              s = int(root.attrib["skipped"])
+              seen[name] = (t, f, s)
+              total += t; failures += f; skipped += s
+          for suite, min_count in required_jna_suites.items():
+              assert suite in seen, f"Missing Rust/JNA test suite report: {suite}"
+              t, f, s = seen[suite]
+              assert t >= min_count and f == 0 and s == 0, f"JNA suite {suite} failed/skipped: tests={t}, failures={f}, skipped={s}"
+          assert total > 0 and failures == 0 and skipped == 0, f"Test verification failed: total={total}, failures={failures}, skipped={skipped}"
+          print(f"Verified {len(seen)} Android test suites ({total} tests passed, 0 failed, 0 skipped), including all 11 Rust/JNA tests.")
+          PY
+
+      - name: Run supporting admin script unit tests
+        run: npm test
+
+      - name: Verify debug APK, native ABIs, and write SHA-256 summary
+        run: |
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK_PATH"
+          unzip -t "$APK_PATH" > /dev/null
+
+          APK_ENTRIES="$(unzip -Z1 "$APK_PATH")"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            grep -qx "lib/${abi}/liblucy_core.so" <<< "$APK_ENTRIES" || {
+              echo "Missing lib/${abi}/liblucy_core.so in $APK_PATH"
+              exit 1
+            }
+          done
+
+          BUILD_TOOLS_DIR="$(ls -1d "${ANDROID_HOME}/build-tools"/* | sort -V | tail -n 1)"
+          BADGING="$("${BUILD_TOOLS_DIR}/aapt2" dump badging "$APK_PATH")"
+          echo "$BADGING" | grep -E "^(package:|application-label:|sdkVersion:|targetSdkVersion:|native-code:)"
+          "${BUILD_TOOLS_DIR}/apksigner" verify --verbose "$APK_PATH"
+
+          APK_SHA256="$(sha256sum "$APK_PATH" | awk '{print $1}')"
+          APK_SIZE="$(stat -c '%s' "$APK_PATH")"
+
+          {
+            echo "### Lucy Debug APK"
+            echo ""
+            echo "- **Artifact:** \`Lucy-debug-apk\`"
+            echo "- **File:** \`${APK_PATH}\`"
+            echo "- **Size:** \`${APK_SIZE}\` bytes"
+            echo "- **SHA-256:** \`${APK_SHA256}\`"
+            echo "- **ABIs:** \`arm64-v8a\`, \`armeabi-v7a\`, \`x86_64\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lucy-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload Test & Lint Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lucy-verification-reports
+          path: |
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/reports/lint-results-debug.html
+            app/build/reports/lint-results-debug.xml
+          retention-days: 14
+          if-no-files-found: warn

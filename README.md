@@ -1,11 +1,24 @@
-<div align="center">
+# Lucy
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Lucy is an Android application project. This repository is the clean working home for Lucy's documentation and future implementation.
 
-  <h1>Built with AI Studio</h2>
+## Project documentation
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+The original project reference material is preserved under `docs/`:
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+| Area | Document | Purpose |
+|---|---|---|
+| Product reference | [Project Bible](docs/project/LUCY_PROJECT_BIBLE.pdf) | Original product vision and requirements |
+| Architecture | [Rebuild Architecture](docs/architecture/LUCY_REBUILD_ARCHITECTURE.md) | Proposed technical direction |
+| Audit | [Audit Report](docs/audits/LUCY_AUDIT_REPORT.md) | Findings from the previous project |
+| Planning | [Feature Inventory](docs/planning/LUCY_FEATURE_INVENTORY.md) | Catalog of planned and existing features |
+| Planning | [Migration Checklist](docs/planning/LUCY_MIGRATION_CHECKLIST.md) | Rebuild and migration tracking |
+| Planning | [Lucy 2.0 Roadmap](docs/LUCY_2_0_ROADMAP.md) | Lucy 2.0 phased development roadmap (Phases 1–13) |
 
-</div>
+## Current status
+
+This repository is being reset as the clean home for Lucy. The documents above are reference material, not proof that any feature has been implemented. Review them before making implementation decisions.
+
+## Development
+
+Read [GEMINI.md](GEMINI.md) before using Gemini to work in this repository. The project name and app name are **Lucy**.

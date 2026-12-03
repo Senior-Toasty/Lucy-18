@@ -1,0 +1,1786 @@
+package com.lucy.app.ui.rewards
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lucy.app.core.analytics.LucyDashboardAdvisor
+import com.lucy.app.core.error.AppError
+import com.lucy.app.core.error.AppResult
+import com.lucy.app.core.time.DateLabelFormatter
+import com.lucy.app.data.local.RewardEventEntity
+import com.lucy.app.ui.components.CoinBalanceChip
+import com.lucy.app.ui.components.LucyAnimatedProgressBar
+import com.lucy.app.ui.components.LucyDimens
+import com.lucy.app.ui.components.LucyErrorState
+import com.lucy.app.ui.components.LucyGroupedSection
+import com.lucy.app.ui.components.LucyHairlineDivider
+import com.lucy.app.ui.components.LucyHeroSurface
+import com.lucy.app.ui.components.LucyLoadingState
+import com.lucy.app.ui.components.LucyCustomizedMascot
+import com.lucy.app.ui.components.LucyMetricTile
+import com.lucy.app.ui.components.LucySectionHeader
+import com.lucy.app.ui.components.LucyStatusTag
+import com.lucy.app.ui.components.StreakFlameBadge
+import com.lucy.app.ui.components.XpProgressCard
+import com.lucy.app.ui.components.formatWholeNumber
+import com.lucy.app.ui.theme.LocalDarkTheme
+import com.lucy.app.ui.theme.LocalLucySemanticColors
+import com.lucy.app.ui.theme.LocalThemeSpec
+import com.lucy.app.ui.theme.RarityColors
+import com.lucy.app.ui.theme.tabular
+import kotlinx.coroutines.launch
+import uniffi.lucy_core.AchievementRarity
+import uniffi.lucy_core.CollectibleRarity
+import uniffi.lucy_core.ConceptLessonDefinition
+import uniffi.lucy_core.LessonCompletionPlan
+import uniffi.lucy_core.MissionCadence
+import uniffi.lucy_core.MissionDefinition
+import uniffi.lucy_core.MissionStatus
+
+@Composable
+fun RewardsScreen(
+    onOpenDailyClaim: () -> Unit,
+    onOpenMascotStudio: (() -> Unit)? = null,
+    viewModel: RewardsViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    when (val state = uiState) {
+        RewardsUiState.Loading -> {
+            LucyLoadingState(message = "Loading rewards & badges…")
+        }
+
+        is RewardsUiState.Error -> {
+            LucyErrorState(
+                message = state.error.userMessage,
+                actionLabel = null,
+            )
+        }
+
+        is RewardsUiState.Ready -> {
+            RewardsContent(
+                state = state,
+                onSelectTab = viewModel::selectTab,
+                onSelectFilter = viewModel::selectFilter,
+                onSearchQueryChange = viewModel::setSearchQuery,
+                onSelectCategory = viewModel::selectCategory,
+                onSelectRarity = viewModel::selectRarity,
+                onResetFilters = viewModel::resetBadgeFilters,
+                onOpenDailyClaim = onOpenDailyClaim,
+                onOpenMascotStudio = onOpenMascotStudio,
+                onSelectCollectibleFilter = viewModel::selectCollectibleFilter,
+                onClaimMission = viewModel::claimMission,
+                onCompleteLesson = viewModel::completeLesson,
+                onDismissActionMessages = viewModel::dismissActionMessages,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+internal fun RewardsContent(
+    state: RewardsUiState.Ready,
+    onSelectTab: (RewardsTab) -> Unit,
+    onSelectFilter: (BadgeFilter) -> Unit,
+    onSearchQueryChange: (String) -> Unit,
+    onSelectCategory: (BadgeCategory?) -> Unit,
+    onSelectRarity: (AchievementRarity?) -> Unit,
+    onResetFilters: () -> Unit,
+    onOpenDailyClaim: () -> Unit,
+    onOpenMascotStudio: (() -> Unit)? = null,
+    onSelectCollectibleFilter: (CollectibleFilter) -> Unit = {},
+    onClaimMission: (String) -> Unit = {},
+    onCompleteLesson: suspend (lessonId: String, selectedOptionIndex: Int) -> AppResult<LessonCompletionPlan> = { _, _ ->
+        AppResult.Failure(AppError.Validation("Lesson handler unavailable"))
+    },
+    onDismissActionMessages: () -> Unit = {},
+) {
+    val streak = state.streakEvaluation
+    val semantic = LocalLucySemanticColors.current
+    var inspectedBadge by remember { mutableStateOf<BadgeDisplayItem?>(null) }
+    var activeLesson by remember { mutableStateOf<ConceptLessonDefinition?>(null) }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("rewards_list"),
+        contentPadding = PaddingValues(
+            horizontal = LucyDimens.ScreenHorizontal,
+            vertical = LucyDimens.ScreenVertical,
+        ),
+        verticalArrangement = Arrangement.spacedBy(LucyDimens.SectionGap),
+    ) {
+        item(key = "rewards_header") {
+            val activeThemeId = LocalThemeSpec.current.id
+            val headerExpression = remember(streak.effectiveCurrentStreak, streak.canClaimToday, state.unlockedCount) {
+                LucyDashboardAdvisor.expressionForRewardsHeader(
+                    streakDays = streak.effectiveCurrentStreak.toInt(),
+                    canClaimToday = streak.canClaimToday,
+                    unlockedCount = state.unlockedCount,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    LucyCustomizedMascot(
+                        expression = headerExpression,
+                        themeId = activeThemeId,
+                        size = 48.dp,
+                        allowPreferredMoodOverride = true,
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = "Progression & Rewards",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = "${state.unlockedCount} of ${state.totalBadgesCount} badges unlocked",
+                            style = MaterialTheme.typography.bodySmall.tabular(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                CoinBalanceChip(coins = state.totalCoins)
+            }
+        }
+
+        if (onOpenMascotStudio != null) {
+            item {
+                LucyGroupedSection(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(1.dp),
+                        ) {
+                            Text(
+                                text = "Mascot Cosmetics",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "Preview styles, unlock rewards & spend coins on new looks.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = onOpenMascotStudio,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                .testTag("rewards_open_mascot_studio_button"),
+                        ) {
+                            Text("Mascot Studio")
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            XpProgressCard(levelInfo = state.levelInfo, compact = true)
+        }
+
+        // Streak & Daily Check-In Hero Surface
+        item {
+            LucyHeroSurface(
+                accentColor = semantic.xp,
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Daily Check-In & Streak",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    LucyStatusTag(
+                        text = "Best: ${streak.longestStreak}d",
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                StreakFlameBadge(
+                    streakDays = streak.effectiveCurrentStreak.toInt(),
+                    freezeAvailable = streak.effectiveFreezeAvailable,
+                    freezeRefillsOn = streak.freezeRefillsOn,
+                    showFreezeStatus = true,
+                )
+
+                if (streak.canClaimToday) {
+                    val previewTotalCoins = streak.previewCoins + streak.previewMilestoneCoins
+                    val previewTotalXp = streak.previewXp + streak.previewMilestoneXp
+                    Text(
+                        text = "Day ${streak.previewStreakDay} ready: +${formatWholeNumber(previewTotalCoins)} coins · +${formatWholeNumber(previewTotalXp)} XP",
+                        style = MaterialTheme.typography.bodyMedium.tabular(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Button(
+                        onClick = onOpenDailyClaim,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                    ) {
+                        Text("Claim Daily Reward")
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = onOpenDailyClaim,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                    ) {
+                        Text("Claimed Today · View Streak")
+                    }
+                }
+            }
+        }
+
+        // Tabs: Badges / Missions / Collections / Stats
+        item {
+            val selectedIndex = RewardsTab.entries.indexOf(state.selectedTab).coerceAtLeast(0)
+            Column {
+                PrimaryTabRow(
+                    selectedTabIndex = selectedIndex,
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                ) {
+                    Tab(
+                        selected = state.selectedTab == RewardsTab.BADGES,
+                        onClick = { onSelectTab(RewardsTab.BADGES) },
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                            .testTag("rewards_tab_badges"),
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "Badges (${state.unlockedCount}/${state.totalBadgesCount})",
+                                style = MaterialTheme.typography.labelMedium.tabular(),
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                            )
+                        }
+                    }
+                    Tab(
+                        selected = state.selectedTab == RewardsTab.MISSIONS,
+                        onClick = { onSelectTab(RewardsTab.MISSIONS) },
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                            .testTag("rewards_tab_missions"),
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            val missionLabel = if (state.claimableMissionsCount > 0) {
+                                "Missions (${state.claimableMissionsCount})"
+                            } else {
+                                "Missions"
+                            }
+                            Text(
+                                text = missionLabel,
+                                style = MaterialTheme.typography.labelMedium.tabular(),
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                            )
+                        }
+                    }
+                    Tab(
+                        selected = state.selectedTab == RewardsTab.COLLECTIONS,
+                        onClick = { onSelectTab(RewardsTab.COLLECTIONS) },
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                            .testTag("rewards_tab_collections"),
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "Collections",
+                                style = MaterialTheme.typography.labelSmall,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    Tab(
+                        selected = state.selectedTab == RewardsTab.STATS,
+                        onClick = { onSelectTab(RewardsTab.STATS) },
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                            .testTag("rewards_tab_stats"),
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "Stats",
+                                style = MaterialTheme.typography.labelMedium,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+                LucyHairlineDivider()
+            }
+        }
+
+        val actionFeedback = state.actionFeedbackMessage
+        val actionError = state.actionErrorMessage
+        if (!actionFeedback.isNullOrBlank() || !actionError.isNullOrBlank()) {
+            item(key = "rewards_action_banner") {
+                val isError = !actionError.isNullOrBlank()
+                LucyGroupedSection(
+                    containerColor = if (isError) {
+                        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f)
+                    } else {
+                        semantic.income.copy(alpha = 0.14f)
+                    },
+                    borderColor = if (isError) MaterialTheme.colorScheme.error else semantic.income,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = actionError ?: actionFeedback.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp),
+                        )
+                        TextButton(
+                            onClick = onDismissActionMessages,
+                            modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                        ) {
+                            Text("Dismiss")
+                        }
+                    }
+                }
+            }
+        }
+
+        when (state.selectedTab) {
+            RewardsTab.BADGES -> {
+            item(key = "badge_filter_panel") {
+                val hasActiveBadgeFilters = state.searchQuery.isNotBlank() ||
+                    state.selectedFilter != BadgeFilter.ALL ||
+                    state.selectedCategory != null ||
+                    state.selectedRarity != null
+                LucyGroupedSection(contentPadding = PaddingValues(10.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedTextField(
+                            value = state.searchQuery,
+                            onValueChange = onSearchQueryChange,
+                            placeholder = { Text("Search ${state.totalBadgesCount} badges by name or milestone") },
+                            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                            trailingIcon = {
+                                if (state.searchQuery.isNotEmpty()) {
+                                    IconButton(
+                                        onClick = { onSearchQueryChange("") },
+                                        modifier = Modifier.defaultMinSize(
+                                            minWidth = LucyDimens.MinTouchTarget,
+                                            minHeight = LucyDimens.MinTouchTarget,
+                                        ),
+                                    ) {
+                                        Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("badges_search_input"),
+                        )
+
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(BadgeFilter.entries, key = { it.name }) { filter ->
+                                FilterChip(
+                                    selected = state.selectedFilter == filter,
+                                    onClick = { onSelectFilter(filter) },
+                                    label = { Text(filter.label) },
+                                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                                )
+                            }
+                        }
+
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            item(key = "cat_all") {
+                                FilterChip(
+                                    selected = state.selectedCategory == null,
+                                    onClick = { onSelectCategory(null) },
+                                    label = { Text("All Categories") },
+                                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                                )
+                            }
+                            items(BadgeCategory.entries, key = { it.name }) { category ->
+                                val counts = state.categoryCounts[category]
+                                val suffix = if (counts != null) " (${counts.first}/${counts.second})" else ""
+                                FilterChip(
+                                    selected = state.selectedCategory == category,
+                                    onClick = {
+                                        onSelectCategory(if (state.selectedCategory == category) null else category)
+                                    },
+                                    label = {
+                                        Text(
+                                            text = "${category.label}$suffix",
+                                            style = MaterialTheme.typography.labelLarge.tabular(),
+                                        )
+                                    },
+                                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                                )
+                            }
+                        }
+
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            item(key = "rarity_all") {
+                                FilterChip(
+                                    selected = state.selectedRarity == null,
+                                    onClick = { onSelectRarity(null) },
+                                    label = { Text("All Rarities") },
+                                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                                )
+                            }
+                            items(AchievementRarity.entries, key = { it.name }) { rarity ->
+                                val label = rarity.name.lowercase().replaceFirstChar { it.uppercase() }
+                                FilterChip(
+                                    selected = state.selectedRarity == rarity,
+                                    onClick = {
+                                        onSelectRarity(if (state.selectedRarity == rarity) null else rarity)
+                                    },
+                                    label = { Text(label) },
+                                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                                )
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "Showing ${state.badges.size} of ${state.totalBadgesCount} badges",
+                                style = MaterialTheme.typography.labelSmall.tabular(),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (hasActiveBadgeFilters) {
+                                TextButton(
+                                    onClick = onResetFilters,
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                                ) {
+                                    Text("Reset")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (state.badges.isEmpty()) {
+                item {
+                    LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(
+                                text = "No badges match these filters yet.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            OutlinedButton(
+                                onClick = onResetFilters,
+                                modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                            ) {
+                                Text("Reset Filters")
+                            }
+                        }
+                    }
+                }
+            } else {
+                items(state.badges, key = { it.definition.code }) { badge ->
+                    BadgeCard(
+                        item = badge,
+                        timezoneId = state.timezoneId,
+                        onClick = { inspectedBadge = badge },
+                    )
+                }
+            }
+        }
+
+            RewardsTab.MISSIONS -> {
+                item(key = "missions_no_penalty_note") {
+                    LucyGroupedSection(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f),
+                        contentPadding = PaddingValues(12.dp),
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = "Go at your own pace",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "No punishment for missed days or breaks — your streaks can pause safely, and earned XP, coins, and milestones stay yours forever.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+
+                val missionSections = listOf(
+                    MissionCadence.INTRO to "Beginner Missions",
+                    MissionCadence.DAILY to "Daily Missions",
+                    MissionCadence.WEEKLY to "Weekly Missions",
+                    MissionCadence.CHALLENGE to "Multi-Step Challenges",
+                )
+
+                if (state.missions.isEmpty()) {
+                    item(key = "missions_empty") {
+                        LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
+                            Text(
+                                text = "No missions loaded yet. Keep logging transactions and goals to build momentum!",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                } else {
+                    missionSections.forEach { (cadence, sectionTitle) ->
+                        val cadenceMissions = state.missions.filter { it.cadence == cadence }
+                        if (cadenceMissions.isNotEmpty()) {
+                            item(key = "mission_header_${cadence.name}") {
+                                val doneCount = cadenceMissions.count { it.allStepsClaimed }
+                                LucySectionHeader(
+                                    title = sectionTitle,
+                                    subtitle = "$doneCount / ${cadenceMissions.size} completed",
+                                )
+                            }
+                            items(cadenceMissions, key = { it.id }) { status ->
+                                MissionCard(
+                                    status = status,
+                                    definition = state.missionDefinitionsById[status.id],
+                                    isBusy = state.busyMissionId == status.id,
+                                    onClaim = { onClaimMission(status.id) },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (state.lessons.isNotEmpty()) {
+                    item(key = "lessons_header") {
+                        LucySectionHeader(
+                            title = "Financial Concept Lessons",
+                            subtitle = "${state.completedLessonIds.size} / ${state.lessons.size} completed",
+                        )
+                    }
+                    items(state.lessons, key = { it.id }) { lesson ->
+                        ConceptLessonCard(
+                            lesson = lesson,
+                            isCompleted = lesson.id in state.completedLessonIds,
+                            onOpen = { activeLesson = lesson },
+                        )
+                    }
+                }
+            }
+
+            RewardsTab.COLLECTIONS -> {
+                item(key = "collections_overview") {
+                    LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = "Collections & Collectibles",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    text = "${state.unlockedCollectiblesCount} of ${state.totalCollectiblesCount} collectibles unlocked",
+                                    style = MaterialTheme.typography.bodySmall.tabular(),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            val completedCols = state.collections.count { it.isCompleted }
+                            LucyStatusTag(
+                                text = "$completedCols / ${state.collections.size} sets",
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
+                    }
+                }
+
+                if (state.collections.isNotEmpty()) {
+                    item(key = "collections_header") {
+                        LucySectionHeader(
+                            title = "Milestone Collections",
+                            subtitle = "Complete badge sets to unlock exclusive collectibles & rewards",
+                        )
+                    }
+                    items(state.collections, key = { it.definition.id }) { col ->
+                        MilestoneCollectionCard(item = col)
+                    }
+                }
+
+                item(key = "collectibles_header") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LucySectionHeader(
+                            title = "Collectible Showcase",
+                            subtitle = "${state.unlockedCollectiblesCount} / ${state.totalCollectiblesCount} collected",
+                        )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(CollectibleFilter.entries, key = { it.name }) { filter ->
+                                FilterChip(
+                                    selected = state.selectedCollectibleFilter == filter,
+                                    onClick = { onSelectCollectibleFilter(filter) },
+                                    label = { Text(filter.label) },
+                                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (state.collectibles.isEmpty()) {
+                    item(key = "collectibles_empty") {
+                        LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
+                            Text(
+                                text = "No collectibles match this filter yet.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                } else {
+                    items(state.collectibles, key = { it.definition.id }) { collectible ->
+                        CollectibleShowcaseCard(
+                            item = collectible,
+                            timezoneId = state.timezoneId,
+                        )
+                    }
+                }
+            }
+
+            RewardsTab.STATS -> {
+            // Stats Tab
+            item {
+                LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Coin Economy",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            LucyMetricTile(
+                                label = "Current",
+                                value = "${formatWholeNumber(state.totalCoins)} coins",
+                                valueColor = semantic.coins,
+                                modifier = Modifier.weight(1f),
+                            )
+                            LucyMetricTile(
+                                label = "Earned",
+                                value = "+${formatWholeNumber(state.coinsEarned)}",
+                                valueColor = semantic.income,
+                                modifier = Modifier.weight(1f),
+                            )
+                            LucyMetricTile(
+                                label = "Spent",
+                                value = formatWholeNumber(state.coinsSpent),
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
+                LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Daily XP Caps (${state.todayIsoDate})",
+                            style = MaterialTheme.typography.titleMedium.tabular(),
+                            fontWeight = FontWeight.Bold,
+                        )
+                        DailyCapRow(
+                            label = "Transaction XP today",
+                            earned = state.todayTxnXp,
+                            cap = state.todayTxnXpCap,
+                        )
+                        DailyCapRow(
+                            label = "Goal contribution XP today",
+                            earned = state.todayGoalXp,
+                            cap = state.todayGoalXpCap,
+                        )
+                    }
+                }
+            }
+
+            item {
+                LucySectionHeader(
+                    title = "Recent Reward History",
+                    subtitle = if (state.recentEvents.isNotEmpty()) "${state.recentEvents.size} recent events" else null,
+                )
+            }
+
+            if (state.recentEvents.isEmpty()) {
+                item {
+                    LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
+                        Text(
+                            text = "No rewards recorded yet. Claim your daily reward or add a transaction to earn XP!",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            } else {
+                item {
+                    LucyGroupedSection {
+                        state.recentEvents.forEachIndexed { index, event ->
+                            RewardEventRow(event = event, timezoneId = state.timezoneId)
+                            if (index < state.recentEvents.lastIndex) {
+                                LucyHairlineDivider(insetStart = 14.dp)
+                            }
+                        }
+                    }
+                }
+            }
+            }
+        }
+    }
+
+    val badgeDialogTarget = inspectedBadge
+    if (badgeDialogTarget != null) {
+        BadgeDetailDialog(
+            item = badgeDialogTarget,
+            timezoneId = state.timezoneId,
+            onDismiss = { inspectedBadge = null },
+        )
+    }
+
+    val lessonTarget = activeLesson
+    if (lessonTarget != null) {
+        ConceptLessonQuizDialog(
+            lesson = lessonTarget,
+            isCompleted = lessonTarget.id in state.completedLessonIds,
+            isBusy = state.busyLessonId == lessonTarget.id,
+            onCompleteLesson = onCompleteLesson,
+            onDismiss = { activeLesson = null },
+        )
+    }
+}
+
+@Composable
+private fun BadgeCard(
+    item: BadgeDisplayItem,
+    timezoneId: String,
+    onClick: () -> Unit,
+) {
+    val palette = RarityColors.palette(item.definition.rarity, darkTheme = LocalDarkTheme.current)
+    val contentAlpha = if (item.isUnlocked) 1f else 0.80f
+    val semantic = LocalLucySemanticColors.current
+
+    LucyGroupedSection(
+        modifier = Modifier.alpha(contentAlpha),
+        borderColor = if (item.isUnlocked) palette.container.copy(alpha = 0.85f) else null,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(palette.container, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(text = item.displayIcon, fontSize = 20.sp)
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = item.displayName,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    LucyStatusTag(
+                        text = palette.label,
+                        containerColor = palette.container,
+                        contentColor = palette.onContainer,
+                    )
+                }
+                Text(
+                    text = "${item.category.label} · ${item.displayDescription}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (!item.isUnlocked && !item.isMaskedSecret && !item.requiresBudgetsNotice && item.progress.target > 1L) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        LucyAnimatedProgressBar(
+                            progress = item.progress.fraction,
+                            color = MaterialTheme.colorScheme.primary,
+                            height = 6.dp,
+                        )
+                        Text(
+                            text = item.progress.label,
+                            style = MaterialTheme.typography.labelSmall.tabular(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "+${formatWholeNumber(item.definition.xpReward)} XP · +${formatWholeNumber(item.definition.coinReward)} coins",
+                        style = MaterialTheme.typography.labelMedium.tabular(),
+                        color = semantic.xp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    if (item.unlockedAtMs != null) {
+                        Text(
+                            text = "· Unlocked ${DateLabelFormatter.formatTimestamp(item.unlockedAtMs, timezoneId)}",
+                            style = MaterialTheme.typography.labelMedium.tabular(),
+                            color = semantic.income,
+                        )
+                    } else if (item.requiresBudgetsNotice) {
+                        Text(
+                            text = "· Requires Budgets (upcoming)",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BadgeDetailDialog(
+    item: BadgeDisplayItem,
+    timezoneId: String,
+    onDismiss: () -> Unit,
+) {
+    val palette = RarityColors.palette(item.definition.rarity, darkTheme = LocalDarkTheme.current)
+    val semantic = LocalLucySemanticColors.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(palette.container, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = item.displayIcon, fontSize = 22.sp)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(text = item.displayName, style = MaterialTheme.typography.titleLarge)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = item.category.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        LucyStatusTag(
+                            text = palette.label,
+                            containerColor = palette.container,
+                            contentColor = palette.onContainer,
+                        )
+                    }
+                }
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(text = item.displayDescription, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = "Reward: +${formatWholeNumber(item.definition.xpReward)} XP · +${formatWholeNumber(item.definition.coinReward)} coins",
+                    style = MaterialTheme.typography.bodyMedium.tabular(),
+                    fontWeight = FontWeight.SemiBold,
+                    color = semantic.xp,
+                )
+                if (item.unlockedAtMs != null) {
+                    Text(
+                        text = "Unlocked ${DateLabelFormatter.formatTimestamp(item.unlockedAtMs, timezoneId)}",
+                        style = MaterialTheme.typography.bodyMedium.tabular(),
+                        color = semantic.income,
+                    )
+                } else {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    LucyAnimatedProgressBar(
+                        progress = item.progress.fraction,
+                        height = 8.dp,
+                    )
+                    Text(
+                        text = "Progress: ${item.progress.label}",
+                        style = MaterialTheme.typography.labelMedium.tabular(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+            ) {
+                Text("Done")
+            }
+        },
+    )
+}
+
+@Composable
+private fun DailyCapRow(label: String, earned: Long, cap: Long) {
+    val progress = if (cap > 0L) (earned.toFloat() / cap.toFloat()).coerceIn(0f, 1f) else 0f
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(text = label, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = "$earned / $cap XP",
+                style = MaterialTheme.typography.labelMedium.tabular(),
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+        LucyAnimatedProgressBar(
+            progress = progress,
+            height = 7.dp,
+        )
+    }
+}
+
+@Composable
+private fun RewardEventRow(
+    event: RewardEventEntity,
+    timezoneId: String,
+) {
+    val semantic = LocalLucySemanticColors.current
+    val label = when (event.kind) {
+        "onboarding_bonus" -> "Welcome Starting Bonus"
+        "daily_claim" -> "Daily Check-In"
+        "streak_milestone" -> "Streak Milestone (${event.sourceId}d)"
+        "transaction_logged" -> "Transaction Logged"
+        "goal_contribution" -> "Goal Contribution"
+        "goal_milestone" -> {
+            val pct = event.sourceId.substringAfterLast(':', "")
+            if (pct.isNotEmpty()) "Goal Milestone ($pct%)" else "Goal Milestone"
+        }
+        "goal_completed" -> "Goal Completed"
+        "level_up" -> "Level ${event.sourceId} Bonus"
+        "achievement_unlocked" -> "Badge Unlocked (${event.sourceId})"
+        "mission_claim" -> "Mission Reward"
+        "lesson_completed" -> "Concept Lesson Mastered"
+        "collectible_unlocked" -> "Collectible Unlocked"
+        "shop_purchase" -> {
+            val itemName = com.lucy.app.ui.mascot.MascotCatalog.shopItemOrNull(event.sourceId)?.name
+            if (itemName != null) "Mascot Shop · $itemName" else "Mascot Shop Purchase"
+        }
+        else -> event.kind
+    }
+    val parts = buildList {
+        if (event.xp != 0L) add("+${formatWholeNumber(event.xp)} XP")
+        if (event.coins != 0L) {
+            val prefix = if (event.coins > 0L) "+" else ""
+            add("$prefix${formatWholeNumber(event.coins)} coins")
+        }
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(text = label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(
+                text = DateLabelFormatter.formatTimestamp(event.createdAtMs, timezoneId),
+                style = MaterialTheme.typography.labelMedium.tabular(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            text = parts.joinToString(" · "),
+            style = MaterialTheme.typography.labelMedium.tabular(),
+            fontWeight = FontWeight.SemiBold,
+            color = semantic.xp,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MissionCard(
+    status: MissionStatus,
+    definition: MissionDefinition?,
+    isBusy: Boolean,
+    onClaim: () -> Unit,
+) {
+    val semantic = LocalLucySemanticColors.current
+    val current = status.currentValue.toLong().coerceAtLeast(0L)
+    val target = status.targetValue.toLong().coerceAtLeast(1L)
+    val fraction = (current.toFloat() / target.toFloat()).coerceIn(0f, 1f)
+    val totalSteps = status.totalSteps.toInt().coerceAtLeast(1)
+    val claimedSteps = status.claimedStepsCount.toInt().coerceIn(0, totalSteps)
+
+    LucyGroupedSection(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("mission_card_${status.id}"),
+        borderColor = if (status.isClaimable) semantic.income else null,
+        contentPadding = PaddingValues(LucyDimens.CardPadding),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(
+                            if (status.allStepsClaimed) {
+                                semantic.income.copy(alpha = 0.16f)
+                            } else {
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                            },
+                            CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = status.icon, fontSize = 20.sp)
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = status.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = status.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                if (totalSteps > 1) {
+                    LucyStatusTag(
+                        text = if (status.allStepsClaimed) {
+                            "$totalSteps/$totalSteps"
+                        } else {
+                            "Step ${(status.currentStepIndex.toInt() + 1).coerceAtMost(totalSteps)}/$totalSteps"
+                        },
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            if (totalSteps > 1 && definition != null && definition.steps.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    definition.steps.forEachIndexed { idx, step ->
+                        val stepClaimed = idx < claimedSteps
+                        val stepReady = status.nextClaimStepIndex?.toInt() == idx
+                        val chipColor = when {
+                            stepClaimed -> semantic.income.copy(alpha = 0.16f)
+                            stepReady -> MaterialTheme.colorScheme.primaryContainer
+                            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                        }
+                        val textColor = when {
+                            stepClaimed -> semantic.income
+                            stepReady -> MaterialTheme.colorScheme.onPrimaryContainer
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                        val prefix = when {
+                            stepClaimed -> "✓ "
+                            stepReady -> "★ "
+                            else -> ""
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(LucyDimens.TagRadius),
+                            color = chipColor,
+                        ) {
+                            Text(
+                                text = "$prefix${step.target}",
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                style = MaterialTheme.typography.labelSmall.tabular(),
+                                fontWeight = FontWeight.SemiBold,
+                                color = textColor,
+                            )
+                        }
+                    }
+                }
+            }
+
+            LucyAnimatedProgressBar(
+                progress = fraction,
+                color = if (status.allStepsClaimed || status.isClaimable) {
+                    semantic.income
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+                height = 7.dp,
+            )
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = "${formatWholeNumber(current)} / ${formatWholeNumber(target)}",
+                        style = MaterialTheme.typography.labelMedium.tabular(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (!status.allStepsClaimed && (status.nextRewardXp > 0L || status.nextRewardCoins > 0L)) {
+                        val rewardParts = buildList {
+                            if (status.nextRewardXp > 0L) add("+${formatWholeNumber(status.nextRewardXp)} XP")
+                            if (status.nextRewardCoins > 0L) add("+${formatWholeNumber(status.nextRewardCoins)} coins")
+                        }.joinToString(" · ")
+                        Text(
+                            text = "Reward: $rewardParts",
+                            style = MaterialTheme.typography.labelMedium.tabular(),
+                            fontWeight = FontWeight.SemiBold,
+                            color = semantic.xp,
+                        )
+                    }
+                }
+
+                when {
+                    status.isClaimable -> Button(
+                        onClick = onClaim,
+                        enabled = !isBusy,
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                            .testTag("mission_claim_${status.id}"),
+                    ) {
+                        if (isBusy) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                            )
+                        } else {
+                            Text("Claim Reward")
+                        }
+                    }
+
+                    status.allStepsClaimed -> LucyStatusTag(
+                        text = "Completed",
+                        containerColor = semantic.income.copy(alpha = 0.16f),
+                        contentColor = semantic.income,
+                    )
+
+                    else -> LucyStatusTag(
+                        text = "In Progress",
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ConceptLessonCard(
+    lesson: ConceptLessonDefinition,
+    isCompleted: Boolean,
+    onOpen: () -> Unit,
+) {
+    val semantic = LocalLucySemanticColors.current
+    LucyGroupedSection(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("lesson_card_${lesson.id}"),
+        borderColor = if (isCompleted) semantic.income.copy(alpha = 0.45f) else null,
+        contentPadding = PaddingValues(LucyDimens.CardPadding),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LucyStatusTag(
+                    text = lesson.topic,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+                if (isCompleted) {
+                    LucyStatusTag(
+                        text = "Completed ✓",
+                        containerColor = semantic.income.copy(alpha = 0.16f),
+                        contentColor = semantic.income,
+                    )
+                } else {
+                    Text(
+                        text = "+${formatWholeNumber(lesson.xpReward)} XP · +${formatWholeNumber(lesson.coinReward)} coins",
+                        style = MaterialTheme.typography.labelMedium.tabular(),
+                        fontWeight = FontWeight.SemiBold,
+                        color = semantic.xp,
+                    )
+                }
+            }
+
+            Text(
+                text = lesson.title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = lesson.keyTakeaway,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                OutlinedButton(
+                    onClick = onOpen,
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                        .testTag("lesson_open_${lesson.id}"),
+                ) {
+                    Text(if (isCompleted) "Review Concept" else "Learn & Quiz")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConceptLessonQuizDialog(
+    lesson: ConceptLessonDefinition,
+    isCompleted: Boolean,
+    isBusy: Boolean,
+    onCompleteLesson: suspend (lessonId: String, selectedOptionIndex: Int) -> AppResult<LessonCompletionPlan>,
+    onDismiss: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var selectedOption by remember(lesson.id) {
+        mutableIntStateOf(if (isCompleted) lesson.correctOptionIndex.toInt() else -1)
+    }
+    var quizError by remember(lesson.id) { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = { if (!isBusy) onDismiss() },
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                LucyStatusTag(
+                    text = lesson.topic,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+                Text(
+                    text = lesson.title,
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = lesson.summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                LucyGroupedSection(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                    contentPadding = PaddingValues(10.dp),
+                ) {
+                    Text(
+                        text = "Key takeaway: ${lesson.keyTakeaway}",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                if (!isCompleted) {
+                    Text(
+                        text = lesson.quizQuestion,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        lesson.options.forEachIndexed { idx, optionText ->
+                            val isSelected = selectedOption == idx
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                    .clickable(enabled = !isBusy) {
+                                        selectedOption = idx
+                                        quizError = null
+                                    }
+                                    .testTag("lesson_option_${lesson.id}_$idx"),
+                                shape = RoundedCornerShape(LucyDimens.TileRadius),
+                                color = if (isSelected) {
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                                } else {
+                                    MaterialTheme.colorScheme.surface
+                                },
+                                border = BorderStroke(
+                                    width = if (isSelected) 1.5.dp else 1.dp,
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.outlineVariant
+                                    },
+                                ),
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    RadioButton(
+                                        selected = isSelected,
+                                        onClick = null,
+                                    )
+                                    Text(
+                                        text = optionText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    if (!quizError.isNullOrBlank()) {
+                        Text(
+                            text = quizError.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                } else {
+                    Text(
+                        text = "You already completed this lesson and earned +${formatWholeNumber(lesson.xpReward)} XP · +${formatWholeNumber(lesson.coinReward)} coins.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LocalLucySemanticColors.current.income,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            if (isCompleted) {
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                ) {
+                    Text("Done")
+                }
+            } else {
+                Button(
+                    onClick = {
+                        scope.launch {
+                            when (val res = onCompleteLesson(lesson.id, selectedOption)) {
+                                is AppResult.Success -> onDismiss()
+                                is AppResult.Failure -> quizError = res.error.userMessage
+                            }
+                        }
+                    },
+                    enabled = selectedOption >= 0 && !isBusy,
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                        .testTag("lesson_submit_${lesson.id}"),
+                ) {
+                    if (isBusy) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                        )
+                    } else {
+                        Text("Submit Answer")
+                    }
+                }
+            }
+        },
+        dismissButton = {
+            if (!isCompleted) {
+                TextButton(
+                    onClick = onDismiss,
+                    enabled = !isBusy,
+                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                ) {
+                    Text("Cancel")
+                }
+            }
+        },
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MilestoneCollectionCard(item: CollectionDisplayItem) {
+    val semantic = LocalLucySemanticColors.current
+    val def = item.definition
+    val total = item.totalBadgeCount.coerceAtLeast(1)
+    val fraction = (item.unlockedBadgeCount.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+
+    LucyGroupedSection(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("collection_card_${def.id}"),
+        borderColor = if (item.isCompleted) semantic.income else null,
+        contentPadding = PaddingValues(LucyDimens.CardPadding),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(
+                            if (item.isCompleted) {
+                                semantic.income.copy(alpha = 0.16f)
+                            } else {
+                                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+                            },
+                            CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = def.icon, fontSize = 20.sp)
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = def.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = def.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                LucyStatusTag(
+                    text = "${item.unlockedBadgeCount}/${item.totalBadgeCount}",
+                    containerColor = if (item.isCompleted) {
+                        semantic.income.copy(alpha = 0.16f)
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
+                    contentColor = if (item.isCompleted) {
+                        semantic.income
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
+
+            LucyAnimatedProgressBar(
+                progress = fraction,
+                color = if (item.isCompleted) semantic.income else MaterialTheme.colorScheme.primary,
+                height = 7.dp,
+            )
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                item.memberBadges.forEach { member ->
+                    Surface(
+                        shape = RoundedCornerShape(LucyDimens.TagRadius),
+                        color = if (member.isUnlocked) {
+                            semantic.income.copy(alpha = 0.15f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                        },
+                    ) {
+                        Text(
+                            text = if (member.isUnlocked) {
+                                "✓ ${member.icon} ${member.name}"
+                            } else {
+                                "${member.icon} ${member.name}"
+                            },
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (member.isUnlocked) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            fontWeight = if (member.isUnlocked) FontWeight.SemiBold else FontWeight.Normal,
+                        )
+                    }
+                }
+            }
+
+            item.rewardCollectible?.let { reward ->
+                Text(
+                    text = "Set Reward: ${reward.icon} ${reward.name} (+${formatWholeNumber(reward.xpReward)} XP · +${formatWholeNumber(reward.coinReward)} coins)",
+                    style = MaterialTheme.typography.labelMedium.tabular(),
+                    fontWeight = FontWeight.SemiBold,
+                    color = semantic.xp,
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CollectibleShowcaseCard(
+    item: CollectibleDisplayItem,
+    timezoneId: String,
+) {
+    val def = item.definition
+    val badgeRarity = when (def.rarity) {
+        CollectibleRarity.COMMON -> AchievementRarity.COMMON
+        CollectibleRarity.UNCOMMON -> AchievementRarity.UNCOMMON
+        CollectibleRarity.RARE -> AchievementRarity.RARE
+        CollectibleRarity.EPIC -> AchievementRarity.EPIC
+        CollectibleRarity.LEGENDARY -> AchievementRarity.LEGENDARY
+    }
+    val palette = RarityColors.palette(badgeRarity, darkTheme = LocalDarkTheme.current)
+    val semantic = LocalLucySemanticColors.current
+
+    LucyGroupedSection(
+        modifier = Modifier
+            .fillMaxWidth()
+            .alpha(if (item.isUnlocked) 1f else 0.78f)
+            .testTag("collectible_card_${def.id}"),
+        borderColor = if (item.isUnlocked) palette.container.copy(alpha = 0.9f) else null,
+        contentPadding = PaddingValues(LucyDimens.CardPadding),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(palette.container, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = def.icon, fontSize = 22.sp)
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = def.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        LucyStatusTag(
+                            text = palette.label,
+                            containerColor = palette.container,
+                            contentColor = palette.onContainer,
+                        )
+                    }
+                    Text(
+                        text = def.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            Text(
+                text = def.lore,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (item.unlockedAtMs != null) {
+                    LucyStatusTag(
+                        text = "Unlocked ${DateLabelFormatter.formatTimestamp(item.unlockedAtMs, timezoneId)}",
+                        containerColor = semantic.income.copy(alpha = 0.15f),
+                        contentColor = semantic.income,
+                    )
+                } else {
+                    LucyStatusTag(
+                        text = "Locked",
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                if (def.xpReward > 0L || def.coinReward > 0L) {
+                    LucyStatusTag(
+                        text = "+${formatWholeNumber(def.xpReward)} XP · +${formatWholeNumber(def.coinReward)} coins",
+                        containerColor = semantic.xp.copy(alpha = 0.14f),
+                        contentColor = semantic.xp,
+                    )
+                }
+
+                if (!item.cosmeticName.isNullOrBlank()) {
+                    LucyStatusTag(
+                        text = "Wardrobe: ${item.cosmeticName}",
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+
+                val worldName = def.worldAreaName
+                if (!worldName.isNullOrBlank()) {
+                    LucyStatusTag(
+                        text = "Lucy World: $worldName",
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                }
+            }
+        }
+    }
+}
+
