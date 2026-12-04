@@ -45,6 +45,18 @@ android {
         !releaseKeyPassword.isNullOrBlank()
 
     signingConfigs {
+        // Fixed debug key so every debug APK (local or CI) has the same SHA fingerprints,
+        // which Firebase / Google Sign-In requires. Debug-only, not a secret.
+        val fixedDebugKeystore = file("lucy-debug.p12")
+        if (fixedDebugKeystore.exists()) {
+            getByName("debug") {
+                storeFile = fixedDebugKeystore
+                storeType = "pkcs12"
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
         if (hasReleaseSigning) {
             create("release") {
                 storeFile = file(releaseKeystorePath!!)
