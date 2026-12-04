@@ -1096,6 +1096,7 @@ private fun LucyMainShell(
                             navigateTopLevel(target)
                             onStartTutorial(false)
                         },
+                        showHeader = false,
                     )
                 }
                 composable<MascotStudioRoute>(
@@ -1184,7 +1185,7 @@ private fun LucyMainShell(
                     if (destinationSlots.cloudAccount != null) {
                         destinationSlots.cloudAccount.invoke()
                     } else {
-                        CloudAccountScreen()
+                        CloudAccountScreen(showHeader = false)
                     }
                 }
                 composable<CurrencyExchangeRoute>(

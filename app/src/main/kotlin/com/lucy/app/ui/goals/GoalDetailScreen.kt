@@ -50,7 +50,9 @@ import com.lucy.app.core.analytics.GoalPaceEstimate
 import com.lucy.app.core.error.AppResult
 import com.lucy.app.core.money.CurrencyFormatter
 import com.lucy.app.core.time.DateLabelFormatter
+import com.lucy.app.data.local.GoalEntity
 import com.lucy.app.data.local.GoalEntryEntity
+import com.lucy.app.data.repository.GoalMutationOutcome
 import com.lucy.app.ui.components.CircularProgressRing
 import com.lucy.app.ui.components.ContributeWithdrawGoalSheet
 import com.lucy.app.ui.components.CreateEditGoalSheet
@@ -79,16 +81,6 @@ fun GoalDetailScreen(
     viewModel: GoalDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
-
-    var showEditGoal by rememberSaveable { mutableStateOf(false) }
-    var showContribute by rememberSaveable { mutableStateOf(false) }
-    var showWithdraw by rememberSaveable { mutableStateOf(false) }
-    var showDeleteGoalDialog by rememberSaveable { mutableStateOf(false) }
-    var isDeletingGoal by remember { mutableStateOf(false) }
-    var editingEntry by remember { mutableStateOf<GoalEntryEntity?>(null) }
-    var deletingEntry by remember { mutableStateOf<GoalEntryEntity?>(null) }
-    var bannerError by rememberSaveable { mutableStateOf<String?>(null) }
 
     when (val state = uiState) {
         GoalDetailUiState.Loading -> {
@@ -113,29 +105,80 @@ fun GoalDetailScreen(
         }
 
         is GoalDetailUiState.Ready -> {
-            val detail = state.detail
-            val goal = detail.goal
-            LaunchedEffect(goal.id) {
-                viewModel.recordGoalReview()
-            }
-            val summary = detail.summary
-            val isArchived = summary.status == GoalStatus.ARCHIVED
-            val semanticColors = LocalLucySemanticColors.current
-            val tonal = LocalLucyTonalColors.current
-            val isDark = LocalDarkTheme.current
-            val accent = GoalStyleCatalog.parseHexColor(goal.color)
-            val iconOption = GoalStyleCatalog.iconFor(goal.icon)
+            GoalDetailContent(
+                state = state,
+                onNavigateBack = onNavigateBack,
+                onRecordGoalReview = viewModel::recordGoalReview,
+                onUpdateGoal = viewModel::updateGoal,
+                onContribute = viewModel::contribute,
+                onWithdraw = viewModel::withdraw,
+                onEditEntry = viewModel::editEntry,
+                onDeleteEntry = viewModel::deleteEntry,
+                onArchiveGoal = viewModel::archiveGoal,
+                onRestoreGoal = viewModel::restoreGoal,
+                onDeleteGoal = viewModel::deleteGoal,
+            )
+        }
+    }
+}
 
-            val savedText = CurrencyFormatter.formatMinor(summary.balanceMinor, goal.currency, state.currencies)
-            val targetText = CurrencyFormatter.formatMinor(summary.targetMinor, goal.currency, state.currencies)
-            val remainingText = CurrencyFormatter.formatMinor(summary.remainingMinor, goal.currency, state.currencies)
+@Composable
+fun GoalDetailContent(
+    state: GoalDetailUiState.Ready,
+    onNavigateBack: () -> Unit,
+    onRecordGoalReview: suspend () -> Unit = {},
+    onUpdateGoal: suspend (
+        name: String,
+        description: String?,
+        targetInput: String,
+        deadlineDate: String?,
+        icon: String,
+        colorHex: String,
+    ) -> AppResult<GoalEntity>,
+    onContribute: suspend (entryId: String, amountInput: String, note: String?) -> AppResult<GoalMutationOutcome>,
+    onWithdraw: suspend (entryId: String, amountInput: String, note: String?) -> AppResult<GoalMutationOutcome>,
+    onEditEntry: suspend (entryId: String, newAmountInput: String, newNote: String?) -> AppResult<GoalMutationOutcome>,
+    onDeleteEntry: suspend (entryId: String) -> AppResult<GoalMutationOutcome>,
+    onArchiveGoal: suspend () -> AppResult<Unit>,
+    onRestoreGoal: suspend () -> AppResult<Unit>,
+    onDeleteGoal: suspend () -> AppResult<Unit>,
+) {
+    val scope = rememberCoroutineScope()
 
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    horizontal = LucyDimens.ScreenHorizontal,
-                    vertical = LucyDimens.ScreenVertical,
-                ),
+    var showEditGoal by rememberSaveable { mutableStateOf(false) }
+    var showContribute by rememberSaveable { mutableStateOf(false) }
+    var showWithdraw by rememberSaveable { mutableStateOf(false) }
+    var showDeleteGoalDialog by rememberSaveable { mutableStateOf(false) }
+    var isDeletingGoal by remember { mutableStateOf(false) }
+    var editingEntry by remember { mutableStateOf<GoalEntryEntity?>(null) }
+    var deletingEntry by remember { mutableStateOf<GoalEntryEntity?>(null) }
+    var bannerError by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val detail = state.detail
+    val goal = detail.goal
+    LaunchedEffect(goal.id) {
+        onRecordGoalReview()
+    }
+    val summary = detail.summary
+    val isArchived = summary.status == GoalStatus.ARCHIVED
+    val semanticColors = LocalLucySemanticColors.current
+    val tonal = LocalLucyTonalColors.current
+    val isDark = LocalDarkTheme.current
+    val accent = GoalStyleCatalog.parseHexColor(goal.color)
+    val iconOption = GoalStyleCatalog.iconFor(goal.icon)
+
+    val savedText = CurrencyFormatter.formatMinor(summary.balanceMinor, goal.currency, state.currencies)
+    val targetText = CurrencyFormatter.formatMinor(summary.targetMinor, goal.currency, state.currencies)
+    val remainingText = CurrencyFormatter.formatMinor(summary.remainingMinor, goal.currency, state.currencies)
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("goal_detail_list"),
+        contentPadding = PaddingValues(
+            horizontal = LucyDimens.ScreenHorizontal,
+            vertical = LucyDimens.ScreenVertical,
+        ),
                 verticalArrangement = Arrangement.spacedBy(LucyDimens.SectionGap),
             ) {
                 item {
@@ -269,9 +312,9 @@ fun GoalDetailScreen(
                                 onClick = {
                                     scope.launch {
                                         val res = if (isArchived) {
-                                            viewModel.restoreGoal()
+                                            onRestoreGoal()
                                         } else {
-                                            viewModel.archiveGoal()
+                                            onArchiveGoal()
                                         }
                                         when (res) {
                                             is AppResult.Success -> bannerError = null
@@ -295,29 +338,6 @@ fun GoalDetailScreen(
                                     modifier = Modifier.padding(start = 6.dp),
                                 )
                             }
-                        }
-
-                        OutlinedButton(
-                            onClick = {
-                                bannerError = null
-                                showDeleteGoalDialog = true
-                            },
-                            shape = RoundedCornerShape(LucyDimens.InputRadius),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.error,
-                            ),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                .testTag("goal_detail_delete_button"),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.DeleteOutline,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Text("Delete Goal", modifier = Modifier.padding(start = 6.dp))
                         }
                     }
                 }
@@ -499,6 +519,32 @@ fun GoalDetailScreen(
                         }
                     }
                 }
+
+                item(key = "goal_detail_delete_footer") {
+                    OutlinedButton(
+                        onClick = {
+                            bannerError = null
+                            showDeleteGoalDialog = true
+                        },
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp)
+                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                            .testTag("goal_detail_delete_button"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.DeleteOutline,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text("Delete Goal", modifier = Modifier.padding(start = 6.dp))
+                    }
+                }
             }
 
             if (showEditGoal) {
@@ -508,7 +554,7 @@ fun GoalDetailScreen(
                     todayIsoDate = state.todayIsoDate,
                     currencies = state.currencies,
                     onSave = { _, name, desc, targetInput, _, deadline, icon, color ->
-                        viewModel.updateGoal(name, desc, targetInput, deadline, icon, color)
+                        onUpdateGoal(name, desc, targetInput, deadline, icon, color)
                     },
                     onDismiss = { showEditGoal = false },
                 )
@@ -522,7 +568,7 @@ fun GoalDetailScreen(
                     availableOrRemainingMinor = summary.remainingMinor,
                     currencies = state.currencies,
                     onSubmit = { entryId, amountInput, note ->
-                        viewModel.contribute(entryId, amountInput, note)
+                        onContribute(entryId, amountInput, note)
                     },
                     onDismiss = { showContribute = false },
                 )
@@ -536,7 +582,7 @@ fun GoalDetailScreen(
                     availableOrRemainingMinor = summary.balanceMinor,
                     currencies = state.currencies,
                     onSubmit = { entryId, amountInput, note ->
-                        viewModel.withdraw(entryId, amountInput, note)
+                        onWithdraw(entryId, amountInput, note)
                     },
                     onDismiss = { showWithdraw = false },
                 )
@@ -548,7 +594,7 @@ fun GoalDetailScreen(
                     currency = goal.currency,
                     currencies = state.currencies,
                     onSave = { entryId, newAmountInput, newNote ->
-                        viewModel.editEntry(entryId, newAmountInput, newNote)
+                        onEditEntry(entryId, newAmountInput, newNote)
                     },
                     onDismiss = { editingEntry = null },
                 )
@@ -557,6 +603,8 @@ fun GoalDetailScreen(
             if (showDeleteGoalDialog) {
                 AlertDialog(
                     onDismissRequest = { if (!isDeletingGoal) showDeleteGoalDialog = false },
+                    containerColor = tonal.cardElevated,
+                    shape = RoundedCornerShape(24.dp),
                     title = { Text("Delete \"${goal.name}\"?") },
                     text = {
                         Text(
@@ -570,7 +618,7 @@ fun GoalDetailScreen(
                                 if (isDeletingGoal) return@Button
                                 isDeletingGoal = true
                                 scope.launch {
-                                    when (val res = viewModel.deleteGoal()) {
+                                    when (val res = onDeleteGoal()) {
                                         is AppResult.Success -> {
                                             isDeletingGoal = false
                                             showDeleteGoalDialog = false
@@ -584,6 +632,7 @@ fun GoalDetailScreen(
                                     }
                                 }
                             },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.error,
                             ),
@@ -610,6 +659,8 @@ fun GoalDetailScreen(
                 val targetEntry = deletingEntry!!
                 AlertDialog(
                     onDismissRequest = { deletingEntry = null },
+                    containerColor = tonal.cardElevated,
+                    shape = RoundedCornerShape(24.dp),
                     title = { Text("Delete ledger entry?") },
                     text = {
                         Text("This entry will be removed from the goal balance if historical balances remain non-negative.")
@@ -618,13 +669,14 @@ fun GoalDetailScreen(
                         Button(
                             onClick = {
                                 scope.launch {
-                                    when (val res = viewModel.deleteEntry(targetEntry.id)) {
+                                    when (val res = onDeleteEntry(targetEntry.id)) {
                                         is AppResult.Success -> bannerError = null
                                         is AppResult.Failure -> bannerError = res.error.userMessage
                                     }
                                     deletingEntry = null
                                 }
                             },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.error,
                             ),
@@ -643,8 +695,6 @@ fun GoalDetailScreen(
                     },
                 )
             }
-        }
-    }
 }
 
 @Composable

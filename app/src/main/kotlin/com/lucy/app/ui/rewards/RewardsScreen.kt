@@ -35,10 +35,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,7 +49,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,6 +90,7 @@ import com.lucy.app.ui.theme.LocalLucySemanticColors
 import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.LocalThemeSpec
 import com.lucy.app.ui.theme.RarityColors
+import com.lucy.app.ui.theme.ThemePaletteBuilder
 import com.lucy.app.ui.theme.tabular
 import kotlinx.coroutines.launch
 import uniffi.lucy_core.AchievementRarity
@@ -329,97 +334,93 @@ internal fun RewardsContent(
 
         // Tabs: Badges / Missions / Collections / Stats
         item {
-            val selectedIndex = RewardsTab.entries.indexOf(state.selectedTab).coerceAtLeast(0)
+            val missionLabel = if (state.claimableMissionsCount > 0) {
+                "Missions (${state.claimableMissionsCount})"
+            } else {
+                "Missions"
+            }
+            val selectedTabColor = ThemePaletteBuilder.ensureContrast(
+                MaterialTheme.colorScheme.primary,
+                tonal.cardElevated,
+                preferLight = isDark,
+                minRatio = 4.5,
+            )
             Surface(
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(LucyDimens.InputRadius),
-                color = tonal.cardElevated,
-                shadowElevation = if (isDark) 0.dp else 1.5.dp,
+                color = tonal.containerLow,
             ) {
-                PrimaryTabRow(
-                    selectedTabIndex = selectedIndex,
-                    containerColor = tonal.cardElevated,
-                    divider = {},
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    Tab(
-                        selected = state.selectedTab == RewardsTab.BADGES,
-                        onClick = { onSelectTab(RewardsTab.BADGES) },
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                            .testTag("rewards_tab_badges"),
-                    ) {
-                        Box(
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
-                            contentAlignment = Alignment.Center,
+                    val tabSpecs = listOf(
+                        Triple(
+                            RewardsTab.BADGES,
+                            "rewards_tab_badges",
+                            Pair("Badges (${state.unlockedCount}/${state.totalBadgesCount})", 1.05f),
+                        ),
+                        Triple(
+                            RewardsTab.MISSIONS,
+                            "rewards_tab_missions",
+                            Pair(missionLabel, 0.95f),
+                        ),
+                        Triple(
+                            RewardsTab.COLLECTIONS,
+                            "rewards_tab_collections",
+                            Pair("Collections", 1.15f),
+                        ),
+                        Triple(
+                            RewardsTab.STATS,
+                            "rewards_tab_stats",
+                            Pair("Stats", 0.85f),
+                        ),
+                    )
+                    tabSpecs.forEach { (tab, tag, labelAndWeight) ->
+                        val (label, weight) = labelAndWeight
+                        val isSelected = state.selectedTab == tab
+                        Surface(
+                            modifier = Modifier
+                                .weight(weight)
+                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                .clip(RoundedCornerShape(LucyDimens.TileRadius))
+                                .semantics {
+                                    role = Role.Tab
+                                    selected = isSelected
+                                }
+                                .testTag(tag)
+                                .clickable { onSelectTab(tab) },
+                            shape = RoundedCornerShape(LucyDimens.TileRadius),
+                            color = if (isSelected) tonal.cardElevated else Color.Transparent,
+                            shadowElevation = if (isSelected && !isDark) 1.5.dp else 0.dp,
                         ) {
-                            Text(
-                                text = "Badges (${state.unlockedCount}/${state.totalBadgesCount})",
-                                style = MaterialTheme.typography.labelMedium.tabular(),
-                                textAlign = TextAlign.Center,
-                                maxLines = 2,
-                            )
-                        }
-                    }
-                    Tab(
-                        selected = state.selectedTab == RewardsTab.MISSIONS,
-                        onClick = { onSelectTab(RewardsTab.MISSIONS) },
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                            .testTag("rewards_tab_missions"),
-                    ) {
-                        Box(
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            val missionLabel = if (state.claimableMissionsCount > 0) {
-                                "Missions (${state.claimableMissionsCount})"
-                            } else {
-                                "Missions"
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                    .padding(horizontal = 4.dp, vertical = 6.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = if (tab == RewardsTab.COLLECTIONS) {
+                                        MaterialTheme.typography.labelSmall
+                                    } else {
+                                        MaterialTheme.typography.labelMedium.tabular()
+                                    },
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelected) {
+                                        selectedTabColor
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                    textAlign = TextAlign.Center,
+                                    maxLines = if (tab == RewardsTab.COLLECTIONS || tab == RewardsTab.STATS) 1 else 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                             }
-                            Text(
-                                text = missionLabel,
-                                style = MaterialTheme.typography.labelMedium.tabular(),
-                                textAlign = TextAlign.Center,
-                                maxLines = 2,
-                            )
-                        }
-                    }
-                    Tab(
-                        selected = state.selectedTab == RewardsTab.COLLECTIONS,
-                        onClick = { onSelectTab(RewardsTab.COLLECTIONS) },
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                            .testTag("rewards_tab_collections"),
-                    ) {
-                        Box(
-                            modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = "Collections",
-                                style = MaterialTheme.typography.labelSmall,
-                                textAlign = TextAlign.Center,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                    Tab(
-                        selected = state.selectedTab == RewardsTab.STATS,
-                        onClick = { onSelectTab(RewardsTab.STATS) },
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                            .testTag("rewards_tab_stats"),
-                    ) {
-                        Box(
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = "Stats",
-                                style = MaterialTheme.typography.labelMedium,
-                                textAlign = TextAlign.Center,
-                                maxLines = 1,
-                            )
                         }
                     }
                 }
@@ -1011,8 +1012,11 @@ private fun BadgeDetailDialog(
 ) {
     val palette = RarityColors.palette(item.definition.rarity, darkTheme = LocalDarkTheme.current)
     val semantic = LocalLucySemanticColors.current
+    val tonal = LocalLucyTonalColors.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = tonal.cardElevated,
+        shape = RoundedCornerShape(24.dp),
         title = {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -1435,8 +1439,11 @@ private fun ConceptLessonQuizDialog(
     }
     var quizError by remember(lesson.id) { mutableStateOf<String?>(null) }
 
+    val tonal = LocalLucyTonalColors.current
     AlertDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
+        containerColor = tonal.cardElevated,
+        shape = RoundedCornerShape(24.dp),
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 LucyStatusTag(
@@ -1537,6 +1544,7 @@ private fun ConceptLessonQuizDialog(
             if (isCompleted) {
                 Button(
                     onClick = onDismiss,
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                 ) {
                     Text("Done")
@@ -1552,6 +1560,7 @@ private fun ConceptLessonQuizDialog(
                         }
                     },
                     enabled = selectedOption >= 0 && !isBusy,
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     modifier = Modifier
                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                         .testTag("lesson_submit_${lesson.id}"),

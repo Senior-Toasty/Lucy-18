@@ -117,6 +117,7 @@ fun Modifier.lucyAnimateSize(): Modifier {
 @Composable
 fun LucyHeroSurface(
     modifier: Modifier = Modifier,
+    @Suppress("UNUSED_PARAMETER")
     accentColor: Color = MaterialTheme.colorScheme.primary,
     containerColor: Color? = null,
     contentPadding: PaddingValues = PaddingValues(LucyDimens.CardPadding),
@@ -134,21 +135,13 @@ fun LucyHeroSurface(
         shadowElevation = shadowDp,
         tonalElevation = if (isDark) 2.dp else 0.dp,
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(3.dp)
-                    .background(accentColor),
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(contentPadding),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                content = content,
-            )
-        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(contentPadding),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            content = content,
+        )
     }
 }
 
@@ -615,6 +608,7 @@ fun LucyInfoNotice(
                 text = message,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
             )
         }
     }

@@ -120,9 +120,12 @@ fun CreateEditGoalSheet(
     var isSubmitting by remember { mutableStateOf(false) }
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
+    val tonal = LocalLucyTonalColors.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = tonal.cardElevated,
     ) {
         Column(
             modifier = Modifier
@@ -132,7 +135,6 @@ fun CreateEditGoalSheet(
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            val tonal = LocalLucyTonalColors.current
             Text(
                 text = if (existing == null) "New Savings Goal" else "Edit Savings Goal",
                 style = MaterialTheme.typography.headlineSmall,
@@ -397,9 +399,12 @@ fun ContributeWithdrawGoalSheet(
     var isSubmitting by remember { mutableStateOf(false) }
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
+    val tonal = LocalLucyTonalColors.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = tonal.cardElevated,
     ) {
         Column(
             modifier = Modifier
@@ -510,9 +515,12 @@ fun EditGoalEntrySheet(
     var isSubmitting by remember { mutableStateOf(false) }
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
+    val tonal = LocalLucyTonalColors.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = tonal.cardElevated,
     ) {
         Column(
             modifier = Modifier

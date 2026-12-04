@@ -89,12 +89,14 @@ import com.lucy.app.ui.theme.tabular
 @Composable
 fun CloudAccountScreen(
     viewModel: CloudAccountViewModel = hiltViewModel(),
+    showHeader: Boolean = true,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
     CloudAccountContent(
         state = state,
+        showHeader = showHeader,
         onSignIn = viewModel::signIn,
         onSignUp = viewModel::signUp,
         onSendPasswordReset = viewModel::sendPasswordReset,
@@ -214,6 +216,7 @@ fun CloudAccountContent(
     onConfirmKeepLocalData: () -> Unit = {},
     onConfirmSwitchCleanLedger: () -> Unit = {},
     onCancelAccountSwitch: () -> Unit = {},
+    showHeader: Boolean = true,
 ) {
     val feedback = LocalLucyFeedback.current
     val semanticColors = LocalLucySemanticColors.current
@@ -243,14 +246,23 @@ fun CloudAccountContent(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
-            LucyScreenHeader(
-                title = "Cloud Account & Sync",
-                subtitle = if (signedInUser != null) {
-                    "Encrypted backups & optional multi-device sync"
-                } else {
-                    "Offline-first guest mode — local device ledger stays primary"
-                },
-            )
+            val subtitle = if (signedInUser != null) {
+                "Encrypted backups & optional multi-device sync"
+            } else {
+                "Offline-first guest mode — local device ledger stays primary"
+            }
+            if (showHeader) {
+                LucyScreenHeader(
+                    title = "Cloud Account & Sync",
+                    subtitle = subtitle,
+                )
+            } else {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         if (!state.statusMessage.isNullOrBlank()) {

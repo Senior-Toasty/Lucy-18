@@ -92,9 +92,12 @@ fun CurrencyPickerSheet(
         filterCurrencies(availableCurrencies, searchQuery)
     }
 
+    val tonal = LocalLucyTonalColors.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = tonal.cardElevated,
     ) {
         Column(
             modifier = Modifier
@@ -208,7 +211,6 @@ fun CurrencyPickerSheet(
                 ) {
                     items(filtered, key = { it.code }) { info ->
                         val isSelected = info.code.equals(selectedCode, ignoreCase = true)
-                        val tonal = LocalLucyTonalColors.current
                         Surface(
                             onClick = { onSelect(info) },
                             modifier = Modifier

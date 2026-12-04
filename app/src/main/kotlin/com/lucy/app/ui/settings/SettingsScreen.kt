@@ -161,6 +161,7 @@ fun SettingsScreen(
     onResetDefaultTheme: (() -> Unit)? = null,
     onReplayTutorial: () -> Unit = {},
     onResumeTutorial: () -> Unit = {},
+    showHeader: Boolean = true,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -338,10 +339,18 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(LucyDimens.SectionGap),
     ) {
         item {
-            LucyScreenHeader(
-                title = "Settings",
-                subtitle = "Profile, appearance, customization & data",
-            )
+            if (showHeader) {
+                LucyScreenHeader(
+                    title = "Settings",
+                    subtitle = "Profile, appearance, customization & data",
+                )
+            } else {
+                Text(
+                    text = "Profile, appearance, customization & data",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         item {
@@ -1241,8 +1250,11 @@ fun RestoreBackupConfirmationDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val tonal = LocalLucyTonalColors.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = tonal.cardElevated,
+        shape = RoundedCornerShape(24.dp),
         title = { Text("Restore local backup?") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1283,6 +1295,7 @@ fun RestoreBackupConfirmationDialog(
             Button(
                 onClick = onConfirm,
                 enabled = !isBusy,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
             ) {
                 Text(if (isBusy) "Restoring…" else "Replace & Restore")

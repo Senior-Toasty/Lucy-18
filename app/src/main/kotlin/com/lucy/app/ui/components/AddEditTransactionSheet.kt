@@ -131,11 +131,13 @@ fun AddEditTransactionSheet(
     var isSubmitting by remember { mutableStateOf(false) }
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
+    val tonal = LocalLucyTonalColors.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = tonal.cardElevated,
     ) {
-        val tonal = LocalLucyTonalColors.current
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -439,6 +441,8 @@ fun AddEditTransactionSheet(
     if (showDeleteConfirm && existing != null && onDelete != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
+            containerColor = tonal.cardElevated,
+            shape = RoundedCornerShape(24.dp),
             title = { Text("Delete transaction?") },
             text = {
                 Text("This will permanently remove this transaction and update your balances.")

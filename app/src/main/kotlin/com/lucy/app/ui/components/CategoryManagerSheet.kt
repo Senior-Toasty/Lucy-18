@@ -22,6 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
@@ -48,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -73,10 +76,23 @@ fun CategoryManagerSheet(
     var showForm by rememberSaveable { mutableStateOf(false) }
     var deleteCandidate by remember { mutableStateOf<CategoryEntity?>(null) }
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    val tonal = LocalLucyTonalColors.current
+
+    val filteredCategories = remember(categories, searchQuery) {
+        val needle = searchQuery.trim()
+        if (needle.isEmpty()) {
+            categories
+        } else {
+            categories.filter { it.name.contains(needle, ignoreCase = true) }
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = tonal.cardElevated,
     ) {
         Column(
             modifier = Modifier
@@ -151,13 +167,87 @@ fun CategoryManagerSheet(
                 )
             }
 
-            LucyGroupedSection(modifier = Modifier.fillMaxWidth()) {
-                LazyColumn(
+            if (categories.size > 5) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    label = { Text("Filter categories") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.Search,
+                            contentDescription = null,
+                        )
+                    },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(
+                                onClick = { searchQuery = "" },
+                                modifier = Modifier.defaultMinSize(
+                                    minWidth = LucyDimens.MinTouchTarget,
+                                    minHeight = LucyDimens.MinTouchTarget,
+                                ),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Close,
+                                    contentDescription = "Clear category filter",
+                                )
+                            }
+                        }
+                    },
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
+                    colors = lucyTonalFieldColors(),
+                    singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 360.dp),
+                        .testTag("category_manager_search"),
+                )
+            }
+
+            if (filteredCategories.isEmpty()) {
+                LucyGroupedSection(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (categories.size > 5) Modifier.height(320.dp) else Modifier,
+                        ),
+                    containerColor = tonal.containerLow,
+                    contentPadding = PaddingValues(18.dp),
                 ) {
-                    itemsIndexed(categories, key = { _, cat -> cat.id }) { index, category ->
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = if (searchQuery.isNotBlank()) {
+                                "No categories match \"${searchQuery.trim()}\"."
+                            } else {
+                                "No categories yet."
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (searchQuery.isNotBlank()) {
+                            OutlinedButton(
+                                onClick = { searchQuery = "" },
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                                modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                            ) {
+                                Text("Clear Filter")
+                            }
+                        }
+                    }
+                }
+            } else {
+                LucyGroupedSection(modifier = Modifier.fillMaxWidth()) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (categories.size > 5) Modifier.height(320.dp) else Modifier.heightIn(max = 360.dp),
+                            ),
+                    ) {
+                        itemsIndexed(filteredCategories, key = { _, cat -> cat.id }) { index, category ->
                         val swatch = GoalStyleCatalog.parseHexColor(category.color)
                         Row(
                             modifier = Modifier
@@ -228,11 +318,12 @@ fun CategoryManagerSheet(
                                 }
                             }
                         }
-                        if (index < categories.lastIndex) {
+                        if (index < filteredCategories.lastIndex) {
                             LucyHairlineDivider(insetStart = 62.dp)
                         }
                     }
                 }
+            }
             }
         }
     }
@@ -241,6 +332,8 @@ fun CategoryManagerSheet(
         val target = deleteCandidate!!
         AlertDialog(
             onDismissRequest = { deleteCandidate = null },
+            containerColor = tonal.cardElevated,
+            shape = RoundedCornerShape(24.dp),
             title = { Text("Delete category?") },
             text = {
                 Text("\"${target.name}\" will be removed. Existing transactions in this category will remain preserved as Uncategorized.")
@@ -256,6 +349,7 @@ fun CategoryManagerSheet(
                             deleteCandidate = null
                         }
                     },
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                 ) {
                     Text("Delete")

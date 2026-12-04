@@ -6,9 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -17,6 +19,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import com.lucy.app.MainUiState
 import com.lucy.app.core.analytics.LucyExpression
@@ -40,10 +44,13 @@ import com.lucy.app.data.prefs.NavigationPreferencesConfig
 import com.lucy.app.data.prefs.ThemePreferencesConfig
 import com.lucy.app.data.prefs.UserPreferences
 import com.lucy.app.data.repository.CurrencyTransactionSummary
+import com.lucy.app.data.repository.GoalDetailModel
+import com.lucy.app.data.repository.GoalMutationOutcome
 import com.lucy.app.testutil.FakeGamificationCoreClient
 import com.lucy.app.ui.cloud.CloudAccountContent
 import com.lucy.app.ui.cloud.CloudAccountUiState
 import com.lucy.app.ui.components.AddEditTransactionSheet
+import com.lucy.app.ui.components.CategoryManagerSheet
 import com.lucy.app.ui.components.ContributeWithdrawGoalSheet
 import com.lucy.app.ui.components.CreateEditGoalSheet
 import com.lucy.app.ui.components.EditGoalEntrySheet
@@ -58,9 +65,15 @@ import com.lucy.app.ui.currency.CurrencyExchangeUiState
 import com.lucy.app.ui.currency.CurrencyHistorySectionState
 import com.lucy.app.ui.currency.CurrencyRateRowUi
 import com.lucy.app.ui.currency.CurrencyRatesSectionState
+import com.lucy.app.ui.goals.GoalDetailContent
+import com.lucy.app.ui.goals.GoalDetailUiState
 import com.lucy.app.ui.home.HomeScreen
 import com.lucy.app.ui.mascot.MascotCustomizationScreen
 import com.lucy.app.ui.mascot.MascotProgressionContext
+import com.lucy.app.ui.rewards.BadgeFilter
+import com.lucy.app.ui.rewards.RewardsContent
+import com.lucy.app.ui.rewards.RewardsTab
+import com.lucy.app.ui.rewards.RewardsUiState
 import com.lucy.app.ui.settings.NavigationCustomizationScreen
 import com.lucy.app.ui.settings.SettingsScreen
 import com.lucy.app.ui.theme.LocalLucyTonalColors
@@ -78,6 +91,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import uniffi.lucy_core.CurrencyInfo
+import uniffi.lucy_core.GoalStatus
+import uniffi.lucy_core.GoalSummary
+import uniffi.lucy_core.StreakState
 import uniffi.lucy_core.TransactionKind
 
 @RunWith(RobolectricTestRunner::class)
@@ -608,6 +624,238 @@ class StitchRedesignUiTest {
         surfaceStep = 6
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Settings").assertIsDisplayed()
+        assertNoForbiddenUiStrings()
+    }
+
+    @Test
+    fun hostedSubScreensHideDuplicateHeadlineWhenShowHeaderFalse() {
+        var slot by mutableStateOf(0)
+
+        composeRule.setContent {
+            LucyTheme(themeId = "classic-lucy", appearanceMode = AppearanceMode.LIGHT, reducedMotion = true) {
+                if (slot == 0) {
+                    SettingsScreen(
+                        state = sampleReadyState(AppearanceMode.LIGHT),
+                        onUpdateProfile = { _, _ -> error("unused") },
+                        onOpenCategoryManager = {},
+                        onSelectTheme = {},
+                        onSetMotionPreference = {},
+                        showHeader = false,
+                    )
+                } else {
+                    CloudAccountContent(
+                        state = CloudAccountUiState(authState = CloudAuthState.SignedOut),
+                        onSignIn = { _, _ -> },
+                        onSignUp = { _, _ -> },
+                        onSendPasswordReset = {},
+                        onSignOut = {},
+                        onDeleteAccount = {},
+                        onReauthDelete = { _, _ -> },
+                        onDismissReauthDelete = {},
+                        onOpenConsentDialog = {},
+                        onAcceptConsent = {},
+                        onDismissConsent = {},
+                        onRevokeConsent = {},
+                        onSetCloudSyncEnabled = {},
+                        onSetCloudBackupEnabled = {},
+                        onSyncNow = {},
+                        onResolveConflict = { _, _ -> },
+                        onCreateBackup = { _, _ -> },
+                        onRefreshBackups = {},
+                        onInspectBackupForRestore = { _, _ -> },
+                        onConfirmRestoreBackup = {},
+                        onDismissRestorePreview = {},
+                        onDeleteBackup = {},
+                        onDeleteAllBackups = {},
+                        showHeader = false,
+                    )
+                }
+            }
+        }
+
+        composeRule.onAllNodesWithText("Settings").assertCountEquals(0)
+        composeRule.onNodeWithText("Profile, appearance, customization & data").assertIsDisplayed()
+        assertNoForbiddenUiStrings()
+
+        slot = 1
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithText("Cloud Account & Sync").assertCountEquals(0)
+        composeRule.onNodeWithText("Offline-first guest mode — local device ledger stays primary").assertIsDisplayed()
+        assertNoForbiddenUiStrings()
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w320dp-h568dp")
+    fun rewardsTonalPillTabsRemainCompactVisibleAndSwitchCleanlyOn320dp() {
+        val levelInfo = (coreClient.levelInfo(320L) as AppResult.Success).data
+        val streakEvaluation = (
+            coreClient.evaluateStreak(
+                StreakState(
+                    current = 2u,
+                    longest = 4u,
+                    lastClaimDate = "2026-11-30",
+                    freezeAvailable = true,
+                    freezeRefilledOn = null,
+                ),
+                "2026-12-01",
+            ) as AppResult.Success
+        ).data
+
+        var selectedTab by mutableStateOf(RewardsTab.BADGES)
+        val baseState = RewardsUiState.Ready(
+            totalXp = 320L,
+            totalCoins = 140L,
+            coinsEarned = 170L,
+            coinsSpent = 30L,
+            todayTxnXp = 20L,
+            todayTxnXpCap = 100L,
+            todayGoalXp = 15L,
+            todayGoalXpCap = 100L,
+            levelInfo = levelInfo,
+            streakEvaluation = streakEvaluation,
+            badges = emptyList(),
+            unlockedCount = 1,
+            totalBadgesCount = 250,
+            selectedTab = RewardsTab.BADGES,
+            selectedFilter = BadgeFilter.ALL,
+            recentEvents = emptyList(),
+            todayIsoDate = "2026-12-01",
+            timezoneId = "UTC",
+        )
+
+        composeRule.setContent {
+            LucyTheme(themeId = "classic-lucy", appearanceMode = AppearanceMode.LIGHT, reducedMotion = true) {
+                RewardsContent(
+                    state = baseState.copy(selectedTab = selectedTab),
+                    onSelectTab = { selectedTab = it },
+                    onSelectFilter = {},
+                    onSearchQueryChange = {},
+                    onSelectCategory = {},
+                    onSelectRarity = {},
+                    onResetFilters = {},
+                    onOpenDailyClaim = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("rewards_tab_badges").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithTag("rewards_tab_missions").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithTag("rewards_tab_collections").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithTag("rewards_tab_stats").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText("Badges (1/250)").assertIsDisplayed()
+        composeRule.onNodeWithText("Collections").assertIsDisplayed().performClick()
+        assertEquals(RewardsTab.COLLECTIONS, selectedTab)
+        assertNoForbiddenUiStrings()
+    }
+
+    @Test
+    fun categoryManagerSheetFiltersLargeCategoryListAndRecoversFromEmptyMatch() {
+        val manyCategories = listOf(
+            CategoryEntity("c1", "Salary", "💼", "#22c55e", isDefault = true, sortOrder = 0),
+            CategoryEntity("c2", "Food & Dining", "🍔", "#f97316", isDefault = true, sortOrder = 1),
+            CategoryEntity("c3", "Housing", "🏠", "#3b82f6", isDefault = true, sortOrder = 2),
+            CategoryEntity("c4", "Transport", "🚌", "#06b6d4", isDefault = true, sortOrder = 3),
+            CategoryEntity("c5", "Utilities", "💡", "#eab308", isDefault = true, sortOrder = 4),
+            CategoryEntity("c6", "Pet Care", "🐾", "#ec4899", isDefault = false, sortOrder = 5),
+        )
+
+        composeRule.setContent {
+            LucyTheme(themeId = "classic-lucy", appearanceMode = AppearanceMode.LIGHT, reducedMotion = true) {
+                CategoryManagerSheet(
+                    categories = manyCategories,
+                    onCreateCategory = { _, _, _ -> error("unused") },
+                    onUpdateCategory = { _, _, _, _ -> error("unused") },
+                    onDeleteCategory = { AppResult.Success(Unit) },
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("category_manager_search").assertIsDisplayed()
+        composeRule.onNodeWithTag("category_manager_search").performTextInput("Pet")
+        composeRule.onNodeWithText("Pet Care").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Salary").assertCountEquals(0)
+
+        composeRule.onNodeWithTag("category_manager_search").performTextInput("zzz")
+        composeRule.onNodeWithText("No categories match \"Petzzz\".").assertIsDisplayed()
+        composeRule.onNodeWithText("Clear Filter")
+            .assertHeightIsAtLeast(48.dp)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Salary").assertIsDisplayed()
+        assertNoForbiddenUiStrings()
+    }
+
+    @Test
+    fun goalDetailPlacesDeleteButtonInLedgerFooterAndConfirmsSafely() {
+        val goal = GoalEntity(
+            id = "goal_detail_1",
+            name = "Emergency Reserve",
+            description = "6 months runway",
+            targetMinor = 100_000L,
+            currency = "USD",
+            deadlineDate = "2027-06-01",
+            icon = "target",
+            color = "#004349",
+            archivedAtMs = null,
+            completedAtMs = null,
+            rewardGranted = false,
+            createdAtMs = 1_764_500_000_000L,
+        )
+        val summary = GoalSummary(
+            balanceMinor = 25_000L,
+            targetMinor = 100_000L,
+            remainingMinor = 75_000L,
+            progressPercent = 25u,
+            progressBps = 2_500u,
+            status = GoalStatus.ACTIVE,
+            isOverfunded = false,
+            overfundedMinor = 0L,
+        )
+        val entry = GoalEntryEntity(
+            id = "ge_detail_1",
+            goalId = goal.id,
+            kind = "contribution",
+            amountMinor = 25_000L,
+            note = "Initial deposit",
+            occurredAtMs = 1_764_550_000_000L,
+            deletedAtMs = null,
+        )
+        val readyState = GoalDetailUiState.Ready(
+            detail = GoalDetailModel(goal = goal, summary = summary, entries = listOf(entry)),
+            todayIsoDate = "2026-12-01",
+            timezoneId = "UTC",
+            currencies = fiftyCurrencies,
+            paceEstimate = null,
+        )
+
+        composeRule.setContent {
+            LucyTheme(themeId = "classic-lucy", appearanceMode = AppearanceMode.LIGHT, reducedMotion = true) {
+                GoalDetailContent(
+                    state = readyState,
+                    onNavigateBack = {},
+                    onUpdateGoal = { _, _, _, _, _, _ -> AppResult.Success(goal) },
+                    onContribute = { _, _, _ -> AppResult.Success(GoalMutationOutcome(summary, false)) },
+                    onWithdraw = { _, _, _ -> AppResult.Success(GoalMutationOutcome(summary, false)) },
+                    onEditEntry = { _, _, _ -> AppResult.Success(GoalMutationOutcome(summary, false)) },
+                    onDeleteEntry = { AppResult.Success(GoalMutationOutcome(summary, false)) },
+                    onArchiveGoal = { AppResult.Success(Unit) },
+                    onRestoreGoal = { AppResult.Success(Unit) },
+                    onDeleteGoal = { AppResult.Success(Unit) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Contribute").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText("Withdraw").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithTag("goal_detail_list")
+            .performScrollToNode(hasTestTag("goal_detail_delete_button"))
+        composeRule.onNodeWithTag("goal_detail_delete_button")
+            .assertIsDisplayed()
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+        composeRule.onNodeWithText("Delete \"Emergency Reserve\"?").assertIsDisplayed()
+        composeRule.onNodeWithTag("confirm_delete_goal_button").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         assertNoForbiddenUiStrings()
     }
 }

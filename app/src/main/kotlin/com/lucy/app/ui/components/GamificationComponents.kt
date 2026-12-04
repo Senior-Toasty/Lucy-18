@@ -52,6 +52,7 @@ import com.lucy.app.data.repository.GamificationCelebration
 import com.lucy.app.ui.mascot.MascotCatalog
 import com.lucy.app.ui.theme.LocalDarkTheme
 import com.lucy.app.ui.theme.LocalLucySemanticColors
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.LocalReducedMotion
 import com.lucy.app.ui.theme.RarityColors
 import com.lucy.app.ui.theme.tabular
@@ -238,6 +239,8 @@ fun DailyRewardDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isClaiming) onDismiss() },
+        containerColor = LocalLucyTonalColors.current.cardElevated,
+        shape = RoundedCornerShape(24.dp),
         title = {
             Text(
                 text = if (evaluation.canClaimToday) {
@@ -330,6 +333,7 @@ fun DailyRewardDialog(
                 Button(
                     onClick = onClaim,
                     enabled = !isClaiming,
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                 ) {
                     if (isClaiming) {
@@ -344,6 +348,7 @@ fun DailyRewardDialog(
             } else {
                 Button(
                     onClick = onDismiss,
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                 ) {
                     Text("Done")
@@ -374,6 +379,8 @@ fun DailyClaimSummaryDialog(
     val totalXp = celebration.baseXp + celebration.milestoneXp
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = LocalLucyTonalColors.current.cardElevated,
+        shape = RoundedCornerShape(24.dp),
         title = {
             Text("Day ${celebration.streakDay} Claimed!")
         },
@@ -416,6 +423,7 @@ fun DailyClaimSummaryDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
             ) {
                 Text("Awesome!")
@@ -432,6 +440,8 @@ fun LevelUpCelebrationDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = LocalLucyTonalColors.current.cardElevated,
+        shape = RoundedCornerShape(24.dp),
         title = { Text("Level Up!") },
         text = {
             Column(
@@ -471,6 +481,7 @@ fun LevelUpCelebrationDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
             ) {
                 Text("Continue")
@@ -488,6 +499,8 @@ fun AchievementUnlockDialog(
     val palette = RarityColors.palette(badge.rarity, darkTheme = LocalDarkTheme.current)
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = LocalLucyTonalColors.current.cardElevated,
+        shape = RoundedCornerShape(24.dp),
         title = { Text("Achievement Unlocked!") },
         text = {
             Column(
@@ -538,6 +551,7 @@ fun AchievementUnlockDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
             ) {
                 Text("Nice!")
@@ -565,6 +579,8 @@ fun GoalMilestoneCelebrationDialog(
     )
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = LocalLucyTonalColors.current.cardElevated,
+        shape = RoundedCornerShape(24.dp),
         title = { Text("${celebration.milestonePercent}% Goal Milestone!") },
         text = {
             Column(
@@ -616,6 +632,7 @@ fun GoalMilestoneCelebrationDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
             ) {
                 Text("Keep Saving!")
@@ -644,6 +661,8 @@ fun MissionClaimCelebrationDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = LocalLucyTonalColors.current.cardElevated,
+        shape = RoundedCornerShape(24.dp),
         title = { Text("Mission Complete!") },
         text = {
             Column(
@@ -684,6 +703,7 @@ fun MissionClaimCelebrationDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
             ) {
                 Text("Awesome!")
@@ -701,6 +721,8 @@ fun LessonCompletedCelebrationDialog(
     val semantic = LocalLucySemanticColors.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = LocalLucyTonalColors.current.cardElevated,
+        shape = RoundedCornerShape(24.dp),
         title = { Text("Concept Mastered!") },
         text = {
             Column(
@@ -737,6 +759,7 @@ fun LessonCompletedCelebrationDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
             ) {
                 Text("Nice!")
@@ -763,6 +786,8 @@ fun CollectibleUnlockDialog(
     val semantic = LocalLucySemanticColors.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = LocalLucyTonalColors.current.cardElevated,
+        shape = RoundedCornerShape(24.dp),
         title = { Text("Collectible Unlocked!") },
         text = {
             Column(
@@ -830,6 +855,7 @@ fun CollectibleUnlockDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
             ) {
                 Text("Awesome!")
