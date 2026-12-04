@@ -596,6 +596,38 @@
 
 ---
 
+## Lucy 2.0 — Phase 12: Goals and Practical Financial Intelligence — **Verified Locally (`205/205` Tests Across 51 Non-JNA Suites, `lintDebug`, `assembleDebug`, `16/16` Firestore Rules, and `9/9` Admin Script Tests Passed; Rust/JNA Queued for CI)**
+
+### What Was Done
+1. **Stage 1 — Goals Management, Safe Deletion, Deadlines & Pace (`Daos.kt`, `GoalRepository.kt`, `CloudSyncRepository.kt`, `GoalIntelligenceCalculator.kt`, `GoalsViewModel.kt`, `GoalsScreen.kt`, `GoalDetailViewModel.kt`, `GoalDetailScreen.kt`, `GoalSheets.kt`, `MainViewModel.kt`):**
+   - Implemented atomic goal deletion across `goal`, `goal_entry`, and `goal_milestone` tables (`ForeignKey.RESTRICT`-safe) while preserving ledger transactions and earned XP/coins, requiring explicit user confirmation dialogs before deletion.
+   - Wired `SyncOutboxRecorder` and `CloudSyncRepository` `DELETE` tombstone propagation (`SyncCodec.deletePayload`) and verified guest vs signed-in account isolation on switch.
+   - Built `GoalOrganizer` (`evaluateDeadlineAndPace`, `upcomingDeadlineGoals`, `organizeGoals`) using exact `BigDecimal` (`RoundingMode.CEILING`) daily/weekly pace estimates, deadline urgency badges, upcoming deadline cards on Goals/Home, search/filter/sort controls, and `.testTag("goals_lazy_column")`.
+2. **Stage 2 — Financial Organization, Currency-Safe Summaries & Spending Trends (`TransactionOrganizer.kt`, `TransactionsViewModel.kt`, `TransactionsScreen.kt`, `AnalyticsCalculator.kt`, `AnalyticsViewModel.kt`, `AnalyticsScreen.kt`):**
+   - Built `TransactionOrganizer` for sorting, period/currency/category/type/search filtering (with `clearFilters()`), currency-safe grouping (`BY_DAY`, `BY_CATEGORY`, `BY_MONTH`, `BY_CURRENCY`, `NONE`) that avoids mixed-currency totals, and per-currency summary cards.
+   - Added `AnalyticsCalculator.computePreviousPeriodRange`, `PeriodComparisonSummary`, and `SpendingPatternSummary` (`activeExpenseDays`, `avgSpendPerActiveDayMinor`, weekday vs weekend split, `topRisingCategory`, `largestExpense*`), rendered in Analytics `TrendsAndPatternsSection` with honest notes when prior-period or expense data is absent.
+3. **Stage 3 — Intelligent Financial Companion (`FinancialCompanionEngine.kt`, `CompanionBriefSection.kt`, `MainViewModel.kt`, `AnalyticsViewModel.kt`, `DashboardWidgets.kt`, `AnalyticsScreen.kt`, `LucyNav.kt`):**
+   - Built deterministic local `FinancialCompanionEngine` without external AI calls or fabricated data, tagging statements explicitly as `Recorded fact`, `Estimate`, or `Suggestion`, disclosing `dataGapsNote` when income/prior-period/goal data is missing, and routing CTA buttons strictly through safe non-mutating navigation targets (`Home` companion widget + `Analytics` brief).
+   - Fixed `MainViewModel.kt` (`GoalsAndRewardsSnapshot` / `HeavyLedgerComputed`) so `otherCurrencies` flows cleanly from `ledgerSnapshotFlow` into `FinancialCompanionEngine.buildBrief`.
+
+### Verification Commands & Actual Results
+- **Full Non-JNA Kotlin/Robolectric Suite (`51` suites, `205/205` passed, `0` failed, `0` errors, `0` skipped):**
+  - Command: `./gradlew --no-daemon --max-workers=2 --no-parallel testDebugUnitTest --tests "com.lucy.app.MainViewModelTest" --tests "com.lucy.app.core.analytics.*" --tests "com.lucy.app.core.money.*" --tests "com.lucy.app.core.notifications.*" --tests "com.lucy.app.core.time.*" --tests "com.lucy.app.data.backup.*" --tests "com.lucy.app.data.cloud.*" --tests "com.lucy.app.data.currency.*" --tests "com.lucy.app.data.local.*" --tests "com.lucy.app.data.prefs.*" --tests "com.lucy.app.data.repository.GamificationRepositoryTest" --tests "com.lucy.app.data.repository.GoalDeleteAndSyncTest" --tests "com.lucy.app.data.repository.GoalMilestoneRepositoryTest" --tests "com.lucy.app.data.repository.MissionAndCollectionRepositoryTest" --tests "com.lucy.app.data.repository.ShopRepositoryTest" --tests "com.lucy.app.gamification.*" --tests "com.lucy.app.performance.*" --tests "com.lucy.app.ui.*" -Drobolectric.offline=true -Drobolectric.dependency.dir=/home/appuser/.m2/repository --console=plain`
+  - Includes all 5 Phase 12 suites: `GoalDeleteAndSyncTest` (`2/2`), `GoalIntelligenceCalculatorTest` (`3/3`), `TransactionOrganizerAndViewModelTest` (`2/2`), `AnalyticsComparisonAndCompanionTest` (`2/2`), and `Phase12GoalsAndIntelligenceUiTest` (`3/3`).
+- **Compile, Lint & Debug APK Build:**
+  - Command: `./gradlew --no-daemon --max-workers=2 --no-parallel compileDebugUnitTestKotlin lintDebug assembleDebug --console=plain`
+  - **`lintDebug`:** **Passed (`0` errors, `106` warnings)**.
+  - **`assembleDebug` + `unzip -tq app/build/outputs/apk/debug/app-debug.apk`:** **Passed** (`26,587,865` bytes; omits `liblucy_core.so` locally because Rust/NDK are absent).
+- **Supporting Checks:**
+  - `python3 scripts/verify-firestore-rules.py` — **Passed (`16/16` assertions)**.
+  - `npm test` — **Passed (`9/9` tests)**.
+  - `wc -l app/src/main/kotlin/com/lucy/app/ui/components/LucyMascot.kt` — `526` lines untouched.
+  - `grep -rnE '"[^"]*(Full Unlock|Entitlement|Owner|Money Adventure)[^"]*"' app/src/main/kotlin/com/lucy/app/ui/` — `ZERO_DISALLOWED_UI_STRINGS`.
+- **Blocked / CI-Only (`cargo`, `rustc`, `cargo-ndk`, Android NDK, `.git` absent locally):**
+  - `./scripts/build-rust.sh` (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets`, UniFFI `lucy_core.kt` checksum regeneration, 3-ABI `liblucy_core.so` build) and native JNA suites (`LucyCoreFfiTest`, `GoalRepositoryTest`, `ProfileAndCategoryRepositoryTest`, `TransactionRepositoryTest`) must execute in CI / Rust+NDK workstation.
+
+---
+
 ## Next Task
-1. Run `./scripts/build-rust.sh` and full `./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug` in GitHub Actions (`android-ci.yml`) or a Rust/JDK/Android NDK workstation to verify `lucy-core` Rust tests (`missions.rs`, `collections.rs`, `levels.rs`, `rewards.rs`, `achieve.rs`, `milestones.rs`), regenerate/package 3-ABI `liblucy_core.so`, and run all JNA/Android suites; proceed to **Phase 11** only after CI/workstation verification when ready.
+1. Run `./scripts/build-rust.sh` and full `./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug` in GitHub Actions (`android-ci.yml`) or a Rust/JDK/Android NDK workstation to verify `lucy-core` Rust tests, package 3-ABI `liblucy_core.so`, and run all 4 JNA suites (`LucyCoreFfiTest`, `GoalRepositoryTest`, `ProfileAndCategoryRepositoryTest`, `TransactionRepositoryTest`) alongside the full Android suite, plus test on a physical Android device.
 

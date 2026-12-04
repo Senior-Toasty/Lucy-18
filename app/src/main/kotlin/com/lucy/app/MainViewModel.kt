@@ -182,7 +182,6 @@ private data class GoalsAndRewardsSnapshot(
     val unlockedCollectibleIds: Set<String>,
     val claimableMissionsCount: Int,
     val featuredMissionSummary: String?,
-    val otherCurrencies: List<String>,
 )
 
 private data class HeavyLedgerComputed(
@@ -212,6 +211,7 @@ private data class HeavyLedgerComputed(
     val unlockedCollectibleIds: Set<String>,
     val claimableMissionsCount: Int,
     val featuredMissionSummary: String?,
+    val otherCurrencies: List<String>,
 )
 
 private sealed interface HeavyLedgerResult {
