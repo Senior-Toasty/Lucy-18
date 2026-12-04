@@ -1,11 +1,15 @@
 package com.lucy.app.ui.onboarding
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -25,24 +29,41 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CloudDone
+import androidx.compose.material.icons.outlined.CurrencyExchange
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Mood
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,8 +77,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -70,10 +91,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lucy.app.R
@@ -94,12 +129,14 @@ import com.lucy.app.ui.components.LucyFeedbackBanner
 import com.lucy.app.ui.components.LucyGroupedSection
 import com.lucy.app.ui.components.LucyHairlineDivider
 import com.lucy.app.ui.components.LucyHeroSurface
+import com.lucy.app.ui.components.LucyInfoNotice
 import com.lucy.app.ui.components.LucyMascot
 import com.lucy.app.ui.components.LucyMotion
 import com.lucy.app.ui.components.LucySectionHeader
 import com.lucy.app.ui.components.LucyStatusTag
 import com.lucy.app.ui.components.ThemeBackground
 import com.lucy.app.ui.components.ThemePreviewMiniCanvas
+import com.lucy.app.ui.components.decimalPrecisionLabel
 import com.lucy.app.ui.components.filterCurrencies
 import com.lucy.app.ui.feedback.LocalLucyFeedback
 import com.lucy.app.ui.theme.AppearanceModeSelectorCard
@@ -114,6 +151,11 @@ import com.lucy.app.ui.theme.ThemeSpec
 import com.lucy.app.ui.theme.tabular
 import kotlinx.coroutines.launch
 import uniffi.lucy_core.CurrencyInfo
+
+private enum class PersonalizeSubstep {
+    NAME,
+    CURRENCY,
+}
 
 private val ONBOARDING_QUICK_SHADE_LABELS = setOf(
     "Soft pink",
@@ -136,46 +178,72 @@ private val ONBOARDING_CUSTOM_PRESETS = listOf(
 )
 
 private data class OnboardingGuideStop(
+    val shortTitle: String,
     val title: String,
     val summary: String,
+    val icon: ImageVector,
+    val expression: LucyExpression,
 )
 
 private val ONBOARDING_GUIDE_STOPS = listOf(
     OnboardingGuideStop(
+        shortTitle = "1. Dashboard",
         title = "Dashboard & Companion",
         summary = "Your Home view greets you by time of day, surfaces your active-goal progress, and tracks your daily streak and XP.",
+        icon = Icons.Outlined.Home,
+        expression = LucyExpression.WAVING,
     ),
     OnboardingGuideStop(
+        shortTitle = "2. Custom Nav",
         title = "Bottom Navigation & Settings",
         summary = "Jump between Home, Transactions, Goals, Insights, and Rewards in one tap. Settings is always available in the top bar.",
+        icon = Icons.Outlined.Tune,
+        expression = LucyExpression.HAPPY,
     ),
     OnboardingGuideStop(
+        shortTitle = "3. Quick Ledger",
         title = "Quick + Entry & Ledger",
         summary = "Tap + on any main tab to log income or expenses with categories, notes, and timestamps—saved immediately on-device.",
+        icon = Icons.AutoMirrored.Outlined.ReceiptLong,
+        expression = LucyExpression.PROUD,
     ),
     OnboardingGuideStop(
+        shortTitle = "4. Currencies",
         title = "Multi-Currency Precision",
         summary = "Every entry and savings goal keeps its exact native currency using decimal-safe calculations.",
+        icon = Icons.Outlined.CurrencyExchange,
+        expression = LucyExpression.THINKING,
     ),
     OnboardingGuideStop(
+        shortTitle = "5. Goals",
         title = "Savings Goals & Milestones",
         summary = "Organize dedicated savings goals, record deposits or withdrawals separately, and celebrate 25%, 50%, 75%, and 100% milestones.",
+        icon = Icons.Outlined.Flag,
+        expression = LucyExpression.DETERMINED,
     ),
     OnboardingGuideStop(
+        shortTitle = "6. Themes",
         title = "225 Themes & Custom Colours",
         summary = "Open Settings -> Theme Studio anytime to search colours, switch Light/Dark/System mode, or fine-tune a custom accent.",
+        icon = Icons.Outlined.Palette,
+        expression = LucyExpression.LOVING,
     ),
     OnboardingGuideStop(
+        shortTitle = "7. Expressions",
         title = "Lucy Mascot Expressions",
         summary = "Lucy reacts across 15 expressions as your momentum, streaks, and savings milestones evolve.",
+        icon = Icons.Outlined.Mood,
+        expression = LucyExpression.COOL,
     ),
     OnboardingGuideStop(
+        shortTitle = "8. XP & Coins",
         title = "Game World: Streaks, XP, Coins & Badges",
         summary = "Claim daily check-ins, level up with XP, earn virtual coins (separate from real money), and unlock 250 achievement badges.",
+        icon = Icons.Outlined.AutoAwesome,
+        expression = LucyExpression.CELEBRATING,
     ),
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingScreen(
     initialName: String,
@@ -223,12 +291,15 @@ fun OnboardingScreen(
 ) {
     val scope = rememberCoroutineScope()
     val feedback = LocalLucyFeedback.current
+    val focusManager = LocalFocusManager.current
     val systemDark = isSystemInDarkTheme()
     val reducedMotion = LocalReducedMotion.current
 
     var step by rememberSaveable { mutableIntStateOf(initialStep.coerceIn(0, UserPreferences.MAX_ONBOARDING_STEP)) }
+    var personalizeSubstep by rememberSaveable { mutableStateOf(PersonalizeSubstep.NAME) }
     var displayName by rememberSaveable { mutableStateOf(initialName) }
     var selectedCurrency by rememberSaveable { mutableStateOf(initialCurrency) }
+    var currencySearchQuery by rememberSaveable { mutableStateOf("") }
     var selectedTheme by rememberSaveable { mutableStateOf(ThemeCatalog.findOrDefault(initialThemeId).id) }
     var selectedAppearanceName by rememberSaveable { mutableStateOf(initialAppearanceMode.name) }
     var customColorHex by rememberSaveable { mutableStateOf(UserPreferences.normalizeHexOrNull(initialCustomColorHex)) }
@@ -277,18 +348,76 @@ fun OnboardingScreen(
         )
     }
 
-    fun moveToStep(nextStep: Int) {
+    val scrollState = rememberScrollState()
+    LaunchedEffect(step, personalizeSubstep) {
+        scrollState.scrollTo(0)
+    }
+
+    fun moveToStep(
+        nextStep: Int,
+        substepOverride: PersonalizeSubstep? = null,
+    ) {
         val clamped = nextStep.coerceIn(0, UserPreferences.MAX_ONBOARDING_STEP)
+        if (clamped == 1) {
+            personalizeSubstep = substepOverride ?: if (step > 1) {
+                PersonalizeSubstep.CURRENCY
+            } else {
+                PersonalizeSubstep.NAME
+            }
+        }
         step = clamped
         onStepChanged(clamped)
     }
 
+    fun handleBackAction() {
+        if (isSubmitting || (step == 3 && isAuthBusy)) return
+        focusManager.clearFocus()
+        errorMessage = null
+        feedback.playTap()
+        when {
+            step == 1 && personalizeSubstep == PersonalizeSubstep.CURRENCY -> {
+                personalizeSubstep = PersonalizeSubstep.NAME
+            }
+            step == 2 -> {
+                moveToStep(1, substepOverride = PersonalizeSubstep.CURRENCY)
+            }
+            step > 0 -> {
+                moveToStep(step - 1)
+            }
+        }
+    }
+
+    fun advanceFromNameStep(skipIfBlankOrInvalid: Boolean = false) {
+        val trimmed = displayName.trim()
+        if (!skipIfBlankOrInvalid && trimmed.length > 50) {
+            feedback.playWarning()
+            errorMessage = "Name must be at most 50 characters."
+            return
+        }
+        if (skipIfBlankOrInvalid && trimmed.length > 50) {
+            displayName = ""
+            onPreferredNameChanged("")
+        } else {
+            onPreferredNameChanged(trimmed)
+        }
+        focusManager.clearFocus()
+        feedback.playTap()
+        errorMessage = null
+        personalizeSubstep = PersonalizeSubstep.CURRENCY
+    }
+
+    BackHandler(enabled = step > 0) {
+        handleBackAction()
+    }
+
     fun submitSkip() {
         if (isSubmitting) return
+        focusManager.clearFocus()
         isSubmitting = true
         errorMessage = null
         scope.launch {
-            val res = onSkip(displayName.trim(), selectedCurrency, selectedTheme)
+            val safeName = displayName.trim().takeIf { it.length <= 50 }.orEmpty()
+            val res = onSkip(safeName, selectedCurrency, selectedTheme)
             isSubmitting = false
             when (res) {
                 is AppResult.Success -> feedback.playSuccess()
@@ -309,6 +438,7 @@ fun OnboardingScreen(
             return
         }
         val effectiveName = trimmedName.ifEmpty { "Friend" }
+        focusManager.clearFocus()
         isSubmitting = true
         errorMessage = null
         scope.launch {
@@ -326,6 +456,24 @@ fun OnboardingScreen(
                 }
             }
         }
+    }
+
+    val stageSubtitle = when {
+        step == 0 -> "Welcome"
+        step == 1 && personalizeSubstep == PersonalizeSubstep.NAME -> "Your Name"
+        step == 1 && personalizeSubstep == PersonalizeSubstep.CURRENCY -> "Currency"
+        step == 2 -> "Appearance"
+        step == 3 -> "Optional"
+        else -> "Ready"
+    }
+
+    val progressFraction = when {
+        step == 0 -> 0.20f
+        step == 1 && personalizeSubstep == PersonalizeSubstep.NAME -> 0.30f
+        step == 1 && personalizeSubstep == PersonalizeSubstep.CURRENCY -> 0.45f
+        step == 2 -> 0.60f
+        step == 3 -> 0.80f
+        else -> 1.00f
     }
 
     LucyTheme(
@@ -359,202 +507,202 @@ fun OnboardingScreen(
                 containerColor = Color.Transparent,
                 contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
                 topBar = {
-                    Column {
-                        CenterAlignedTopAppBar(
-                            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                            ),
-                            title = {
-                                Text(
-                                    text = stringResource(R.string.app_name),
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            },
-                            actions = {
-                                TextButton(
-                                    onClick = {
-                                        feedback.playTap()
-                                        submitSkip()
-                                    },
-                                    enabled = !isSubmitting,
-                                    colors = textBtnColors,
-                                    modifier = Modifier
-                                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                        .testTag("onboarding_skip_button"),
-                                ) {
-                                    Text("Skip")
-                                }
-                            },
-                        )
-                        LucyHairlineDivider()
-                    }
+                    OnboardingTopHeader(
+                        step = step,
+                        stageSubtitle = stageSubtitle,
+                        progressFraction = progressFraction,
+                        isBusy = isSubmitting || (step == 3 && isAuthBusy),
+                        textBtnColors = textBtnColors,
+                        onBack = ::handleBackAction,
+                        onSkipSetup = {
+                            feedback.playTap()
+                            submitSkip()
+                        },
+                    )
                 },
             ) { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .imePadding()
-                    .padding(horizontal = LucyDimens.ScreenHorizontal, vertical = 12.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
                 Column(
                     modifier = Modifier
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .imePadding()
+                        .padding(horizontal = LucyDimens.ScreenHorizontal, vertical = 12.dp),
+                    verticalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            text = "Step ${step + 1} of 5",
-                            style = MaterialTheme.typography.labelMedium.tabular(),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        LucyAnimatedProgressBar(
-                            progress = (step + 1) / 5f,
-                            height = 7.dp,
-                        )
-                    }
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .verticalScroll(scrollState),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        val stepAnimMs = LucyMotion.duration(LucyMotion.FAST_MS)
+                        AnimatedContent(
+                            targetState = step,
+                            transitionSpec = {
+                                if (stepAnimMs == 0) {
+                                    EnterTransition.None togetherWith ExitTransition.None
+                                } else {
+                                    fadeIn(tween(stepAnimMs)) togetherWith fadeOut(tween(stepAnimMs))
+                                }
+                            },
+                            label = "onboardingStepTransition",
+                        ) { activeStep ->
+                            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                when (activeStep) {
+                                    0 -> OnboardingWelcomeStep(
+                                        themeId = selectedTheme,
+                                        currencyCount = currencies.size,
+                                        categoryCount = categoryCount,
+                                    )
 
-                    val stepAnimMs = LucyMotion.duration(LucyMotion.FAST_MS)
-                    AnimatedContent(
-                        targetState = step,
-                        transitionSpec = {
-                            if (stepAnimMs == 0) {
-                                EnterTransition.None togetherWith ExitTransition.None
-                            } else {
-                                fadeIn(tween(stepAnimMs)) togetherWith fadeOut(tween(stepAnimMs))
-                            }
-                        },
-                        label = "onboardingStepTransition",
-                    ) { activeStep ->
-                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            when (activeStep) {
-                                0 -> OnboardingWelcomeStep(
-                                    themeId = selectedTheme,
-                                    currencyCount = currencies.size,
-                                    categoryCount = categoryCount,
-                                )
+                                    1 -> OnboardingPersonalizeStep(
+                                        substep = personalizeSubstep,
+                                        displayName = displayName,
+                                        onDisplayNameChange = {
+                                            displayName = it
+                                            errorMessage = null
+                                            onPreferredNameChanged(it)
+                                        },
+                                        onAdvanceFromName = { advanceFromNameStep(skipIfBlankOrInvalid = false) },
+                                        onSkipName = { advanceFromNameStep(skipIfBlankOrInvalid = true) },
+                                        themeId = selectedTheme,
+                                        currencies = currencies,
+                                        selectedCurrency = selectedCurrency,
+                                        currencySearchQuery = currencySearchQuery,
+                                        onCurrencySearchChange = { currencySearchQuery = it },
+                                        onSelectCurrency = { code ->
+                                            feedback.playTap()
+                                            selectedCurrency = code
+                                        },
+                                        soundEnabled = soundEnabled,
+                                        onToggleSound = {
+                                            soundEnabled = it
+                                            onSetSoundEnabled(it)
+                                        },
+                                        hapticsEnabled = hapticsEnabled,
+                                        onToggleHaptics = {
+                                            hapticsEnabled = it
+                                            onSetHapticsEnabled(it)
+                                        },
+                                        particlesEnabled = localParticlesEnabled,
+                                        onToggleParticles = {
+                                            localParticlesEnabled = it
+                                            onSetParticlesEnabled(it)
+                                        },
+                                        textBtnColors = textBtnColors,
+                                    )
 
-                                1 -> OnboardingPersonalizeStep(
-                                    displayName = displayName,
-                                    onDisplayNameChange = {
-                                        displayName = it
-                                        errorMessage = null
-                                        onPreferredNameChanged(it)
-                                    },
-                                    currencies = currencies,
-                                    selectedCurrency = selectedCurrency,
-                                    onSelectCurrency = { code ->
-                                        feedback.playTap()
-                                        selectedCurrency = code
-                                    },
-                                    soundEnabled = soundEnabled,
-                                    onToggleSound = {
-                                        soundEnabled = it
-                                        onSetSoundEnabled(it)
-                                    },
-                                    hapticsEnabled = hapticsEnabled,
-                                    onToggleHaptics = {
-                                        hapticsEnabled = it
-                                        onSetHapticsEnabled(it)
-                                    },
-                                    particlesEnabled = localParticlesEnabled,
-                                    onToggleParticles = {
-                                        localParticlesEnabled = it
-                                        onSetParticlesEnabled(it)
-                                    },
-                                )
+                                    2 -> OnboardingThemeAndAppearanceStep(
+                                        selectedThemeId = selectedTheme,
+                                        selectedAppearanceMode = selectedAppearanceMode,
+                                        systemDark = systemDark,
+                                        customColorHex = customColorHex,
+                                        colorSearchQuery = colorSearchQuery,
+                                        matchingThemes = matchingThemes,
+                                        previewSpec = previewSpec,
+                                        reducedMotion = reducedMotion,
+                                        onQueryChange = { colorSearchQuery = it },
+                                        onSelectAppearance = { mode ->
+                                            feedback.playTap()
+                                            selectedAppearanceName = mode.name
+                                            onSelectAppearanceMode(mode)
+                                        },
+                                        onSelectCustomColor = { hex ->
+                                            customColorHex = UserPreferences.normalizeHexOrNull(hex)
+                                            onSelectCustomColor(customColorHex)
+                                        },
+                                        onSelectTheme = { spec ->
+                                            feedback.playTap()
+                                            selectedTheme = spec.id
+                                            customColorHex = null
+                                            onSelectCustomColor(null)
+                                            onSelectThemePreview(spec.id)
+                                        },
+                                    )
 
-                                2 -> OnboardingThemeAndAppearanceStep(
-                                    selectedThemeId = selectedTheme,
-                                    selectedAppearanceMode = selectedAppearanceMode,
-                                    systemDark = systemDark,
-                                    customColorHex = customColorHex,
-                                    colorSearchQuery = colorSearchQuery,
-                                    matchingThemes = matchingThemes,
-                                    previewSpec = previewSpec,
-                                    reducedMotion = reducedMotion,
-                                    onQueryChange = { colorSearchQuery = it },
-                                    onSelectAppearance = { mode ->
-                                        feedback.playTap()
-                                        selectedAppearanceName = mode.name
-                                        onSelectAppearanceMode(mode)
-                                    },
-                                    onSelectCustomColor = { hex ->
-                                        customColorHex = UserPreferences.normalizeHexOrNull(hex)
-                                        onSelectCustomColor(customColorHex)
-                                    },
-                                    onSelectTheme = { spec ->
-                                        feedback.playTap()
-                                        selectedTheme = spec.id
-                                        customColorHex = null
-                                        onSelectCustomColor(null)
-                                        onSelectThemePreview(spec.id)
-                                    },
-                                )
-
-                                3 -> OnboardingOptionalAccountStep(
-                                    signedInUser = signedInUser,
-                                    pendingTransition = pendingAccountTransition,
-                                    isCreateAccountMode = isCreateAccountMode,
-                                    emailInput = emailInput,
-                                    emailValidationVisible = emailValidationVisible,
-                                    passwordInput = passwordInput,
-                                    isAuthBusy = isAuthBusy,
-                                    statusMessage = accountStatusMessage,
-                                    errorMessage = accountErrorMessage,
-                                    onToggleMode = { createMode ->
-                                        feedback.playTap()
-                                        isCreateAccountMode = createMode
-                                        accountErrorMessage = null
-                                        accountStatusMessage = null
-                                    },
-                                    onEmailChange = { next ->
-                                        emailInput = next
-                                        emailValidationVisible = false
-                                        accountErrorMessage = null
-                                    },
-                                    onEmailFocusChanged = { focused ->
-                                        if (focused) {
-                                            emailWasFocused = true
-                                        } else if (emailWasFocused) {
-                                            emailWasFocused = false
-                                            if (AuthEmailValidator.normalize(emailInput).isNotEmpty()) {
-                                                emailValidationVisible = true
+                                    3 -> OnboardingOptionalAccountStep(
+                                        signedInUser = signedInUser,
+                                        pendingTransition = pendingAccountTransition,
+                                        isCreateAccountMode = isCreateAccountMode,
+                                        emailInput = emailInput,
+                                        emailValidationVisible = emailValidationVisible,
+                                        passwordInput = passwordInput,
+                                        isAuthBusy = isAuthBusy,
+                                        statusMessage = accountStatusMessage,
+                                        errorMessage = accountErrorMessage,
+                                        onToggleMode = { createMode ->
+                                            feedback.playTap()
+                                            isCreateAccountMode = createMode
+                                            accountErrorMessage = null
+                                            accountStatusMessage = null
+                                        },
+                                        onEmailChange = { next ->
+                                            emailInput = next
+                                            emailValidationVisible = false
+                                            accountErrorMessage = null
+                                        },
+                                        onEmailFocusChanged = { focused ->
+                                            if (focused) {
+                                                emailWasFocused = true
+                                            } else if (emailWasFocused) {
+                                                emailWasFocused = false
+                                                if (AuthEmailValidator.normalize(emailInput).isNotEmpty()) {
+                                                    emailValidationVisible = true
+                                                }
                                             }
-                                        }
-                                    },
-                                    onPasswordChange = { next ->
-                                        passwordInput = next
-                                        accountErrorMessage = null
-                                    },
-                                    onSubmitEmailAuth = {
-                                        emailValidationVisible = true
-                                        val cleanEmail = AuthEmailValidator.normalize(emailInput)
-                                        val emailErr = AuthEmailValidator.validationErrorOrNull(cleanEmail)
-                                        if (emailErr != null) {
-                                            feedback.playWarning()
-                                            accountErrorMessage = emailErr
-                                        } else {
+                                        },
+                                        onPasswordChange = { next ->
+                                            passwordInput = next
+                                            accountErrorMessage = null
+                                        },
+                                        onSubmitEmailAuth = {
+                                            emailValidationVisible = true
+                                            val cleanEmail = AuthEmailValidator.normalize(emailInput)
+                                            val emailErr = AuthEmailValidator.validationErrorOrNull(cleanEmail)
+                                            if (emailErr != null) {
+                                                feedback.playWarning()
+                                                accountErrorMessage = emailErr
+                                            } else {
+                                                scope.launch {
+                                                    isAuthBusy = true
+                                                    accountErrorMessage = null
+                                                    accountStatusMessage = null
+                                                    val res = if (isCreateAccountMode) {
+                                                        onSignUpWithEmail(cleanEmail, passwordInput)
+                                                    } else {
+                                                        onSignInWithEmail(cleanEmail, passwordInput)
+                                                    }
+                                                    isAuthBusy = false
+                                                    when (res) {
+                                                        is AppResult.Success -> {
+                                                            feedback.playSuccess()
+                                                            passwordInput = ""
+                                                            accountStatusMessage = if (res.data.isNewUser || isCreateAccountMode) {
+                                                                "Account created for ${res.data.email ?: "your account"}."
+                                                            } else {
+                                                                "Signed in as ${res.data.email ?: "your account"}."
+                                                            }
+                                                        }
+                                                        is AppResult.Failure -> {
+                                                            feedback.playWarning()
+                                                            accountErrorMessage = res.error.userMessage
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        onGoogleSignIn = {
                                             scope.launch {
                                                 isAuthBusy = true
                                                 accountErrorMessage = null
                                                 accountStatusMessage = null
-                                                val res = if (isCreateAccountMode) {
-                                                    onSignUpWithEmail(cleanEmail, passwordInput)
-                                                } else {
-                                                    onSignInWithEmail(cleanEmail, passwordInput)
-                                                }
-                                                isAuthBusy = false
-                                                when (res) {
+                                                when (val res = onSignInWithGoogle()) {
                                                     is AppResult.Success -> {
                                                         feedback.playSuccess()
-                                                        passwordInput = ""
-                                                        accountStatusMessage = if (res.data.isNewUser || isCreateAccountMode) {
-                                                            "Account created for ${res.data.email ?: "your account"}."
+                                                        accountStatusMessage = if (res.data.isNewUser) {
+                                                            "Google account registered (${res.data.email ?: res.data.displayName ?: "connected"})."
                                                         } else {
-                                                            "Signed in as ${res.data.email ?: "your account"}."
+                                                            "Signed in with Google (${res.data.email ?: res.data.displayName ?: "connected"})."
                                                         }
                                                     }
                                                     is AppResult.Failure -> {
@@ -562,47 +710,44 @@ fun OnboardingScreen(
                                                         accountErrorMessage = res.error.userMessage
                                                     }
                                                 }
+                                                isAuthBusy = false
                                             }
-                                        }
-                                    },
-                                    onGoogleSignIn = {
-                                        scope.launch {
-                                            isAuthBusy = true
-                                            accountErrorMessage = null
-                                            accountStatusMessage = null
-                                            when (val res = onSignInWithGoogle()) {
-                                                is AppResult.Success -> {
-                                                    feedback.playSuccess()
-                                                    accountStatusMessage = if (res.data.isNewUser) {
-                                                        "Google account registered (${res.data.email ?: res.data.displayName ?: "connected"})."
-                                                    } else {
-                                                        "Signed in with Google (${res.data.email ?: res.data.displayName ?: "connected"})."
+                                        },
+                                        onSendPasswordReset = {
+                                            emailValidationVisible = true
+                                            val cleanEmail = AuthEmailValidator.normalize(emailInput)
+                                            val emailErr = AuthEmailValidator.validationErrorOrNull(cleanEmail)
+                                            if (emailErr != null) {
+                                                feedback.playWarning()
+                                                accountErrorMessage = emailErr
+                                            } else {
+                                                scope.launch {
+                                                    isAuthBusy = true
+                                                    accountErrorMessage = null
+                                                    accountStatusMessage = null
+                                                    when (val res = onSendPasswordReset(cleanEmail)) {
+                                                        is AppResult.Success -> {
+                                                            feedback.playSuccess()
+                                                            accountStatusMessage = "Password reset instructions sent if an account exists for that email."
+                                                        }
+                                                        is AppResult.Failure -> {
+                                                            feedback.playWarning()
+                                                            accountErrorMessage = res.error.userMessage
+                                                        }
                                                     }
-                                                }
-                                                is AppResult.Failure -> {
-                                                    feedback.playWarning()
-                                                    accountErrorMessage = res.error.userMessage
+                                                    isAuthBusy = false
                                                 }
                                             }
-                                            isAuthBusy = false
-                                        }
-                                    },
-                                    onSendPasswordReset = {
-                                        emailValidationVisible = true
-                                        val cleanEmail = AuthEmailValidator.normalize(emailInput)
-                                        val emailErr = AuthEmailValidator.validationErrorOrNull(cleanEmail)
-                                        if (emailErr != null) {
-                                            feedback.playWarning()
-                                            accountErrorMessage = emailErr
-                                        } else {
+                                        },
+                                        onSignOut = {
                                             scope.launch {
                                                 isAuthBusy = true
                                                 accountErrorMessage = null
                                                 accountStatusMessage = null
-                                                when (val res = onSendPasswordReset(cleanEmail)) {
+                                                when (val res = onSignOutAccount()) {
                                                     is AppResult.Success -> {
-                                                        feedback.playSuccess()
-                                                        accountStatusMessage = "Password reset instructions sent if an account exists for that email."
+                                                        feedback.playTap()
+                                                        accountStatusMessage = "Switched back to Guest mode (local only)."
                                                     }
                                                     is AppResult.Failure -> {
                                                         feedback.playWarning()
@@ -611,276 +756,461 @@ fun OnboardingScreen(
                                                 }
                                                 isAuthBusy = false
                                             }
-                                        }
-                                    },
-                                    onSignOut = {
-                                        scope.launch {
-                                            isAuthBusy = true
-                                            accountErrorMessage = null
-                                            accountStatusMessage = null
-                                            when (val res = onSignOutAccount()) {
-                                                is AppResult.Success -> {
-                                                    feedback.playTap()
-                                                    accountStatusMessage = "Switched back to Guest mode (local only)."
+                                        },
+                                        onKeepLocalData = {
+                                            scope.launch {
+                                                isAuthBusy = true
+                                                when (val res = onConfirmKeepLocalDataForAccount()) {
+                                                    is AppResult.Success -> {
+                                                        feedback.playSuccess()
+                                                        accountStatusMessage = "Local setup linked to your signed-in account."
+                                                    }
+                                                    is AppResult.Failure -> {
+                                                        feedback.playWarning()
+                                                        accountErrorMessage = res.error.userMessage
+                                                    }
                                                 }
-                                                is AppResult.Failure -> {
-                                                    feedback.playWarning()
-                                                    accountErrorMessage = res.error.userMessage
-                                                }
+                                                isAuthBusy = false
                                             }
-                                            isAuthBusy = false
-                                        }
-                                    },
-                                    onKeepLocalData = {
-                                        scope.launch {
-                                            isAuthBusy = true
-                                            when (val res = onConfirmKeepLocalDataForAccount()) {
-                                                is AppResult.Success -> {
-                                                    feedback.playSuccess()
-                                                    accountStatusMessage = "Local setup linked to your signed-in account."
+                                        },
+                                        onUseCleanLedger = {
+                                            scope.launch {
+                                                isAuthBusy = true
+                                                when (val res = onConfirmSwitchToCleanAccountLedger()) {
+                                                    is AppResult.Success -> {
+                                                        feedback.playSuccess()
+                                                        accountStatusMessage = "Started with a clean ledger for this account."
+                                                    }
+                                                    is AppResult.Failure -> {
+                                                        feedback.playWarning()
+                                                        accountErrorMessage = res.error.userMessage
+                                                    }
                                                 }
-                                                is AppResult.Failure -> {
-                                                    feedback.playWarning()
-                                                    accountErrorMessage = res.error.userMessage
-                                                }
+                                                isAuthBusy = false
                                             }
-                                            isAuthBusy = false
-                                        }
-                                    },
-                                    onUseCleanLedger = {
-                                        scope.launch {
-                                            isAuthBusy = true
-                                            when (val res = onConfirmSwitchToCleanAccountLedger()) {
-                                                is AppResult.Success -> {
-                                                    feedback.playSuccess()
-                                                    accountStatusMessage = "Started with a clean ledger for this account."
-                                                }
-                                                is AppResult.Failure -> {
-                                                    feedback.playWarning()
-                                                    accountErrorMessage = res.error.userMessage
-                                                }
+                                        },
+                                        onCancelTransition = {
+                                            scope.launch {
+                                                isAuthBusy = true
+                                                onCancelAccountSwitchAndSignOut()
+                                                isAuthBusy = false
+                                                accountStatusMessage = "Continuing in Guest mode (local only)."
                                             }
-                                            isAuthBusy = false
-                                        }
-                                    },
-                                    onCancelTransition = {
-                                        scope.launch {
-                                            isAuthBusy = true
-                                            onCancelAccountSwitchAndSignOut()
-                                            isAuthBusy = false
-                                            accountStatusMessage = "Continuing in Guest mode (local only)."
-                                        }
-                                    },
-                                )
+                                        },
+                                    )
 
-                                else -> OnboardingGuideOverviewStep(
-                                    displayName = displayName.trim().ifEmpty { "Friend" },
-                                    selectedCurrency = selectedCurrency,
-                                    previewSpec = previewSpec,
-                                    customColorHex = customColorHex,
-                                    signedInEmail = signedInUser?.email ?: signedInUser?.displayName,
-                                    isSignedIn = signedInUser != null,
-                                    guideIndex = guideStopIndex,
-                                    onSelectGuideIndex = {
-                                        feedback.playTap()
-                                        guideStopIndex = it.coerceIn(0, ONBOARDING_GUIDE_STOPS.lastIndex)
-                                    },
-                                )
+                                    else -> OnboardingGuideOverviewStep(
+                                        displayName = displayName.trim().ifEmpty { "Friend" },
+                                        selectedCurrency = selectedCurrency,
+                                        currencies = currencies,
+                                        previewSpec = previewSpec,
+                                        customColorHex = customColorHex,
+                                        signedInEmail = signedInUser?.email ?: signedInUser?.displayName,
+                                        isSignedIn = signedInUser != null,
+                                        guideIndex = guideStopIndex,
+                                        onSelectGuideIndex = {
+                                            feedback.playTap()
+                                            guideStopIndex = it.coerceIn(0, ONBOARDING_GUIDE_STOPS.lastIndex)
+                                        },
+                                    )
+                                }
                             }
+                        }
+
+                        if (errorMessage != null) {
+                            LucyFeedbackBanner(
+                                message = errorMessage!!,
+                                isError = true,
+                            )
                         }
                     }
 
-                    if (errorMessage != null) {
-                        LucyFeedbackBanner(
-                            message = errorMessage!!,
-                            isError = true,
-                        )
-                    }
-                }
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                Spacer(modifier = Modifier.height(10.dp))
-
-                when (step) {
-                    0 -> {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            OutlinedButton(
-                                onClick = {
-                                    feedback.playTap()
-                                    submitSkip()
-                                },
-                                enabled = !isSubmitting,
-                                colors = outlinedBtnColors,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(52.dp)
-                                    .testTag("onboarding_skip_setup_button"),
-                            ) {
-                                Text("Skip Setup")
-                            }
-                            Button(
-                                onClick = {
-                                    feedback.playTap()
-                                    errorMessage = null
-                                    moveToStep(1)
-                                },
-                                enabled = !isSubmitting,
-                                modifier = Modifier
-                                    .weight(1.4f)
-                                    .height(52.dp)
-                                    .testTag("onboarding_get_started_button"),
-                            ) {
-                                Text("Get Started")
-                            }
-                        }
-                    }
-
-                    1, 2 -> {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            OutlinedButton(
-                                onClick = {
-                                    feedback.playTap()
-                                    errorMessage = null
-                                    moveToStep(step - 1)
-                                },
-                                enabled = !isSubmitting,
-                                colors = outlinedBtnColors,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(52.dp),
-                            ) {
-                                Text("Back")
-                            }
-                            Button(
-                                onClick = {
-                                    if (step == 1 && displayName.trim().length > 50) {
-                                        feedback.playWarning()
-                                        errorMessage = "Name must be at most 50 characters."
-                                    } else {
-                                        if (step == 1) {
-                                            onPreferredNameChanged(displayName.trim())
-                                        }
-                                        feedback.playTap()
-                                        errorMessage = null
-                                        moveToStep(step + 1)
-                                    }
-                                },
-                                enabled = !isSubmitting,
-                                modifier = Modifier
-                                    .weight(1.4f)
-                                    .height(52.dp)
-                                    .testTag("onboarding_next_button"),
-                            ) {
-                                Text("Next")
-                            }
-                        }
-                    }
-
-                    3 -> {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            OutlinedButton(
-                                onClick = {
+                    OnboardingBottomDock(
+                        step = step,
+                        personalizeSubstep = personalizeSubstep,
+                        isSubmitting = isSubmitting,
+                        isAuthBusy = isAuthBusy,
+                        isSignedInReady = signedInUser != null && pendingAccountTransition == null,
+                        outlinedBtnColors = outlinedBtnColors,
+                        onSkipSetup = {
+                            feedback.playTap()
+                            submitSkip()
+                        },
+                        onGetStarted = {
+                            feedback.playTap()
+                            errorMessage = null
+                            moveToStep(1, substepOverride = PersonalizeSubstep.NAME)
+                        },
+                        onBack = ::handleBackAction,
+                        onNext = {
+                            when {
+                                step == 1 && personalizeSubstep == PersonalizeSubstep.NAME -> {
+                                    advanceFromNameStep(skipIfBlankOrInvalid = false)
+                                }
+                                step == 1 && personalizeSubstep == PersonalizeSubstep.CURRENCY -> {
+                                    focusManager.clearFocus()
                                     feedback.playTap()
                                     errorMessage = null
                                     moveToStep(2)
-                                },
-                                enabled = !isSubmitting && !isAuthBusy,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(52.dp),
-                            ) {
-                                Text("Back")
+                                }
+                                step == 2 -> {
+                                    focusManager.clearFocus()
+                                    feedback.playTap()
+                                    errorMessage = null
+                                    moveToStep(3)
+                                }
+                                step == 3 -> {
+                                    focusManager.clearFocus()
+                                    feedback.playTap()
+                                    errorMessage = null
+                                    accountErrorMessage = null
+                                    moveToStep(4)
+                                }
                             }
-                            if (signedInUser != null && pendingAccountTransition == null) {
-                                Button(
-                                    onClick = {
-                                        feedback.playTap()
-                                        errorMessage = null
-                                        moveToStep(4)
-                                    },
-                                    enabled = !isSubmitting && !isAuthBusy,
-                                    modifier = Modifier
-                                        .weight(1.4f)
-                                        .height(52.dp)
-                                        .testTag("onboarding_next_button"),
-                                ) {
-                                    Text("Next")
-                                }
-                            } else {
-                                Button(
-                                    onClick = {
-                                        feedback.playTap()
-                                        errorMessage = null
-                                        accountErrorMessage = null
-                                        moveToStep(4)
-                                    },
-                                    enabled = !isSubmitting && !isAuthBusy,
-                                    modifier = Modifier
-                                        .weight(1.4f)
-                                        .height(52.dp)
-                                        .testTag("onboarding_account_skip_button"),
-                                ) {
-                                    Text("Continue as Guest")
-                                }
+                        },
+                        onContinueAsGuest = {
+                            focusManager.clearFocus()
+                            feedback.playTap()
+                            errorMessage = null
+                            accountErrorMessage = null
+                            moveToStep(4)
+                        },
+                        onFinish = { launchTutorial ->
+                            submitComplete(launchLiveTutorial = launchTutorial)
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OnboardingTopHeader(
+    step: Int,
+    stageSubtitle: String,
+    progressFraction: Float,
+    isBusy: Boolean,
+    textBtnColors: androidx.compose.material3.ButtonColors,
+    onBack: () -> Unit,
+    onSkipSetup: () -> Unit,
+) {
+    val isDark = LocalDarkTheme.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = LucyDimens.ScreenHorizontal, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    if (step == 0) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(38.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Savings,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                    } else {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (isDark) 0.55f else 0.72f),
+                        ) {
+                            IconButton(
+                                onClick = onBack,
+                                enabled = !isBusy,
+                                modifier = Modifier
+                                    .defaultMinSize(
+                                        minWidth = LucyDimens.MinTouchTarget,
+                                        minHeight = LucyDimens.MinTouchTarget,
+                                    )
+                                    .testTag("onboarding_top_back_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Previous step",
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                )
                             }
                         }
                     }
 
-                    else -> {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Button(
-                                onClick = { submitComplete(launchLiveTutorial = false) },
-                                enabled = !isSubmitting,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(52.dp)
-                                    .testTag("onboarding_finish_button"),
-                            ) {
-                                Text("Start Using Lucy")
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                OutlinedButton(
-                                    onClick = {
-                                        feedback.playTap()
-                                        moveToStep(3)
-                                    },
-                                    enabled = !isSubmitting,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                                ) {
-                                    Text("Back")
-                                }
-                                OutlinedButton(
-                                    onClick = { submitComplete(launchLiveTutorial = true) },
-                                    enabled = !isSubmitting,
-                                    modifier = Modifier
-                                        .weight(1.6f)
-                                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                        .testTag("onboarding_start_tutorial_button"),
-                                ) {
-                                    Text("Finish & Open Live App Tour")
-                                }
-                            }
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        if (step == 0) {
+                            Text(
+                                text = stringResource(R.string.app_name),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
                         }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = "Step ${step + 1} of 5",
+                                style = MaterialTheme.typography.labelMedium.tabular(),
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                text = "· $stageSubtitle",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+
+                if (step < 4) {
+                    TextButton(
+                        onClick = onSkipSetup,
+                        enabled = !isBusy,
+                        colors = textBtnColors,
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                            .testTag("onboarding_skip_button"),
+                    ) {
+                        Text("Skip")
+                    }
+                }
+            }
+
+            val percentInt = (progressFraction * 100f).toInt()
+            LucyAnimatedProgressBar(
+                progress = progressFraction,
+                height = 6.dp,
+                modifier = Modifier
+                    .semantics {
+                        contentDescription = "Onboarding progress $percentInt percent"
+                    }
+                    .testTag("onboarding_progress_bar"),
+            )
+        }
+        LucyHairlineDivider()
+    }
+}
+
+@Composable
+private fun OnboardingBottomDock(
+    step: Int,
+    personalizeSubstep: PersonalizeSubstep,
+    isSubmitting: Boolean,
+    isAuthBusy: Boolean,
+    isSignedInReady: Boolean,
+    outlinedBtnColors: androidx.compose.material3.ButtonColors,
+    onSkipSetup: () -> Unit,
+    onGetStarted: () -> Unit,
+    onBack: () -> Unit,
+    onNext: () -> Unit,
+    onContinueAsGuest: () -> Unit,
+    onFinish: (Boolean) -> Unit,
+) {
+    val ctaShape = RoundedCornerShape(14.dp)
+    when (step) {
+        0 -> {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                OutlinedButton(
+                    onClick = onSkipSetup,
+                    enabled = !isSubmitting,
+                    colors = outlinedBtnColors,
+                    shape = ctaShape,
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp)
+                        .testTag("onboarding_skip_setup_button"),
+                ) {
+                    Text(
+                        text = "Skip Setup",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Button(
+                    onClick = onGetStarted,
+                    enabled = !isSubmitting,
+                    shape = ctaShape,
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    modifier = Modifier
+                        .weight(1.35f)
+                        .height(52.dp)
+                        .testTag("onboarding_get_started_button"),
+                ) {
+                    Text(
+                        text = "Get Started",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+
+        1, 2 -> {
+            val primaryLabel = when {
+                step == 1 && personalizeSubstep == PersonalizeSubstep.NAME -> "Continue"
+                step == 1 && personalizeSubstep == PersonalizeSubstep.CURRENCY -> "Continue"
+                else -> "Continue"
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                OutlinedButton(
+                    onClick = onBack,
+                    enabled = !isSubmitting,
+                    colors = outlinedBtnColors,
+                    shape = ctaShape,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp)
+                        .testTag("onboarding_back_button"),
+                ) {
+                    Text("Back")
+                }
+                Button(
+                    onClick = onNext,
+                    enabled = !isSubmitting,
+                    shape = ctaShape,
+                    modifier = Modifier
+                        .weight(1.4f)
+                        .height(52.dp)
+                        .testTag("onboarding_next_button"),
+                ) {
+                    Text(primaryLabel)
+                }
+            }
+        }
+
+        3 -> {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                OutlinedButton(
+                    onClick = onBack,
+                    enabled = !isSubmitting && !isAuthBusy,
+                    colors = outlinedBtnColors,
+                    shape = ctaShape,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp)
+                        .testTag("onboarding_back_button"),
+                ) {
+                    Text("Back")
+                }
+                if (isSignedInReady) {
+                    Button(
+                        onClick = onNext,
+                        enabled = !isSubmitting && !isAuthBusy,
+                        shape = ctaShape,
+                        modifier = Modifier
+                            .weight(1.4f)
+                            .height(52.dp)
+                            .testTag("onboarding_next_button"),
+                    ) {
+                        Text("Continue")
+                    }
+                } else {
+                    Button(
+                        onClick = onContinueAsGuest,
+                        enabled = !isSubmitting && !isAuthBusy,
+                        shape = ctaShape,
+                        modifier = Modifier
+                            .weight(1.4f)
+                            .height(52.dp)
+                            .testTag("onboarding_account_skip_button"),
+                    ) {
+                        Text(
+                            text = "Continue as Guest",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }
         }
+
+        else -> {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(
+                    onClick = { onFinish(false) },
+                    enabled = !isSubmitting,
+                    shape = ctaShape,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .testTag("onboarding_finish_button"),
+                ) {
+                    Text("Start Using Lucy")
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = onBack,
+                        enabled = !isSubmitting,
+                        colors = outlinedBtnColors,
+                        shape = ctaShape,
+                        contentPadding = PaddingValues(horizontal = 10.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                            .testTag("onboarding_back_button"),
+                    ) {
+                        Text("Back")
+                    }
+                    OutlinedButton(
+                        onClick = { onFinish(true) },
+                        enabled = !isSubmitting,
+                        colors = outlinedBtnColors,
+                        shape = ctaShape,
+                        contentPadding = PaddingValues(horizontal = 10.dp),
+                        modifier = Modifier
+                            .weight(1.7f)
+                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                            .testTag("onboarding_start_tutorial_button"),
+                    ) {
+                        Text(
+                            text = "Finish & Open Live App Tour",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -891,25 +1221,65 @@ private fun OnboardingWelcomeStep(
     currencyCount: Int,
     categoryCount: Int,
 ) {
-    LucyHeroSurface {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+    LucyHeroSurface(
+        contentPadding = PaddingValues(18.dp),
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
         ) {
-            LucyMascot(
-                expression = LucyExpression.WAVING,
-                themeId = themeId,
-                size = 78.dp,
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.secondary),
+                )
+                Text(
+                    text = "Hi! I'm Lucy, your money companion",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f),
+                modifier = Modifier.size(92.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    LucyMascot(
+                        expression = LucyExpression.WAVING,
+                        themeId = themeId,
+                        size = 82.dp,
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Text(
                     text = "Welcome to Lucy",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
+                    modifier = Modifier.semantics { heading() },
                 )
                 Text(
-                    text = "Your friendly, offline-ready personal finance companion with a playful companion world.",
+                    text = "Money made calm and clear—an offline-ready financial companion built for everyday habits.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -918,46 +1288,315 @@ private fun OnboardingWelcomeStep(
     }
 
     LucyGroupedSection {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.Top,
         ) {
-            Text(
-                text = "Personal Finance Tools",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = "Log income and expenses across $currencyCount currencies, organize $categoryCount categories, grow savings goals, and view clean analytics right on your device.",
-                style = MaterialTheme.typography.bodyMedium.tabular(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                modifier = Modifier.size(40.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Outlined.AccountBalanceWallet,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = "Personal Finance Tools",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = "Log income and expenses across $currencyCount currencies, organize $categoryCount categories, grow savings goals, and view honest analytics on-device.",
+                    style = MaterialTheme.typography.bodyMedium.tabular(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
-        LucyHairlineDivider(insetStart = 16.dp)
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        LucyHairlineDivider(insetStart = 68.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.Top,
         ) {
-            Text(
-                text = "Playful Game World",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = "Keep daily streaks alive, earn XP and virtual coins for consistent money habits, unlock badges, and style Lucy across ${ThemeCatalog.themes.size} themes.",
-                style = MaterialTheme.typography.bodyMedium.tabular(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f),
+                modifier = Modifier.size(40.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Outlined.AutoAwesome,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = "Playful Game World",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = "Keep daily streaks alive, earn XP and virtual coins for consistent money habits, unlock badges, and style Lucy across ${ThemeCatalog.themes.size} themes.",
+                    style = MaterialTheme.typography.bodyMedium.tabular(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun OnboardingPersonalizeStep(
+    substep: PersonalizeSubstep,
     displayName: String,
     onDisplayNameChange: (String) -> Unit,
+    onAdvanceFromName: () -> Unit,
+    onSkipName: () -> Unit,
+    themeId: String,
     currencies: List<CurrencyInfo>,
     selectedCurrency: String,
+    currencySearchQuery: String,
+    onCurrencySearchChange: (String) -> Unit,
+    onSelectCurrency: (String) -> Unit,
+    soundEnabled: Boolean,
+    onToggleSound: (Boolean) -> Unit,
+    hapticsEnabled: Boolean,
+    onToggleHaptics: (Boolean) -> Unit,
+    particlesEnabled: Boolean,
+    onToggleParticles: (Boolean) -> Unit,
+    textBtnColors: androidx.compose.material3.ButtonColors,
+) {
+    val enterDurationMs = LucyMotion.duration(LucyMotion.MEDIUM_MS)
+    val exitDurationMs = LucyMotion.duration(LucyMotion.FAST_MS)
+
+    AnimatedContent(
+        targetState = substep,
+        transitionSpec = {
+            if (enterDurationMs == 0) {
+                EnterTransition.None togetherWith ExitTransition.None
+            } else {
+                val movingForward = targetState == PersonalizeSubstep.CURRENCY
+                val enter = fadeIn(
+                    animationSpec = tween(durationMillis = enterDurationMs, easing = FastOutSlowInEasing),
+                ) + slideInHorizontally(
+                    animationSpec = tween(durationMillis = enterDurationMs, easing = FastOutSlowInEasing),
+                ) { width -> if (movingForward) width / 8 else -width / 8 }
+                val exit = fadeOut(
+                    animationSpec = tween(durationMillis = exitDurationMs, easing = FastOutSlowInEasing),
+                ) + slideOutHorizontally(
+                    animationSpec = tween(durationMillis = exitDurationMs, easing = FastOutSlowInEasing),
+                ) { width -> if (movingForward) -width / 8 else width / 8 }
+                enter togetherWith exit
+            }
+        },
+        label = "personalizeSubstepTransition",
+    ) { activeSubstep ->
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            when (activeSubstep) {
+                PersonalizeSubstep.NAME -> OnboardingNameSubstep(
+                    displayName = displayName,
+                    onDisplayNameChange = onDisplayNameChange,
+                    onAdvanceFromName = onAdvanceFromName,
+                    onSkipName = onSkipName,
+                    themeId = themeId,
+                    textBtnColors = textBtnColors,
+                )
+
+                PersonalizeSubstep.CURRENCY -> OnboardingCurrencySubstep(
+                    displayName = displayName,
+                    currencies = currencies,
+                    selectedCurrency = selectedCurrency,
+                    currencySearchQuery = currencySearchQuery,
+                    onCurrencySearchChange = onCurrencySearchChange,
+                    onSelectCurrency = onSelectCurrency,
+                    soundEnabled = soundEnabled,
+                    onToggleSound = onToggleSound,
+                    hapticsEnabled = hapticsEnabled,
+                    onToggleHaptics = onToggleHaptics,
+                    particlesEnabled = particlesEnabled,
+                    onToggleParticles = onToggleParticles,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OnboardingNameSubstep(
+    displayName: String,
+    onDisplayNameChange: (String) -> Unit,
+    onAdvanceFromName: () -> Unit,
+    onSkipName: () -> Unit,
+    themeId: String,
+    textBtnColors: androidx.compose.material3.ButtonColors,
+) {
+    val trimmedLength = displayName.trim().length
+    val isTooLong = trimmedLength > 50
+    val previewName = displayName.trim().ifEmpty { "Friend" }
+
+    LucyHeroSurface(
+        contentPadding = PaddingValues(18.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.36f),
+                modifier = Modifier.size(70.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    LucyMascot(
+                        expression = LucyExpression.HAPPY,
+                        themeId = themeId,
+                        size = 62.dp,
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = "What should Lucy call you?",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(
+                    text = "Add a first name or nickname so your dashboard greetings and check-ins feel personal. You can skip this or change it anytime in Settings.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+
+    LucyGroupedSection(contentPadding = PaddingValues(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedTextField(
+                value = displayName,
+                onValueChange = { raw ->
+                    val hasNewline = raw.contains('\n') || raw.contains('\r')
+                    val sanitized = raw.replace("\r", "").replace("\n", "")
+                    onDisplayNameChange(sanitized)
+                    if (hasNewline) {
+                        onAdvanceFromName()
+                    }
+                },
+                label = { Text("Preferred name or nickname") },
+                placeholder = { Text("Defaults to Friend if left blank") },
+                singleLine = true,
+                isError = isTooLong,
+                trailingIcon = {
+                    if (displayName.isNotEmpty()) {
+                        IconButton(
+                            onClick = { onDisplayNameChange("") },
+                            modifier = Modifier
+                                .defaultMinSize(
+                                    minWidth = LucyDimens.MinTouchTarget,
+                                    minHeight = LucyDimens.MinTouchTarget,
+                                )
+                                .testTag("onboarding_name_clear_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = "Clear name",
+                            )
+                        }
+                    }
+                },
+                supportingText = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = if (isTooLong) {
+                                "Please keep your name under 50 characters."
+                            } else {
+                                "Greetings will address you as \"$previewName\"."
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            text = "$trimmedLength/50",
+                            style = MaterialTheme.typography.labelSmall.tabular(),
+                        )
+                    }
+                },
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    imeAction = ImeAction.Next,
+                ),
+                keyboardActions = KeyboardActions(
+                    onNext = { onAdvanceFromName() },
+                    onDone = { onAdvanceFromName() },
+                ),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onPreviewKeyEvent { keyEvent ->
+                        if (keyEvent.type == KeyEventType.KeyDown &&
+                            (keyEvent.key == Key.Enter || keyEvent.key == Key.NumPadEnter)
+                        ) {
+                            onAdvanceFromName()
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    .testTag("onboarding_name_input"),
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(
+                    onClick = onSkipName,
+                    colors = textBtnColors,
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                        .testTag("onboarding_name_skip_button"),
+                ) {
+                    Text("Skip for now")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OnboardingCurrencySubstep(
+    displayName: String,
+    currencies: List<CurrencyInfo>,
+    selectedCurrency: String,
+    currencySearchQuery: String,
+    onCurrencySearchChange: (String) -> Unit,
     onSelectCurrency: (String) -> Unit,
     soundEnabled: Boolean,
     onToggleSound: (Boolean) -> Unit,
@@ -966,52 +1605,97 @@ private fun OnboardingPersonalizeStep(
     particlesEnabled: Boolean,
     onToggleParticles: (Boolean) -> Unit,
 ) {
-    Text(
-        text = "Make Lucy Yours",
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold,
-    )
-    Text(
-        text = "Set your nickname, primary currency, and comfort toggles—every preference can be changed later in Settings.",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-
-    OutlinedTextField(
-        value = displayName,
-        onValueChange = onDisplayNameChange,
-        label = { Text("What should Lucy call you?") },
-        placeholder = { Text("Defaults to Friend if left blank") },
-        singleLine = true,
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("onboarding_name_input"),
-    )
-
-    var currencySearchQuery by rememberSaveable { mutableStateOf("") }
+    val focusManager = LocalFocusManager.current
+    val friendlyName = displayName.trim().ifEmpty { "Friend" }
+    val selectedInfo = remember(currencies, selectedCurrency) {
+        currencies.firstOrNull { it.code.equals(selectedCurrency, ignoreCase = true) }
+    }
     val filteredCurrencies = remember(currencies, currencySearchQuery) {
         filterCurrencies(currencies, currencySearchQuery)
     }
 
-    LucySectionHeader(title = "Primary Currency")
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = "Choose your primary currency",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = "Nice to meet you, $friendlyName. Pick your main currency for summaries and defaults across ${currencies.size} supported currencies.",
+            style = MaterialTheme.typography.bodyMedium.tabular(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    LucyHeroSurface(
+        modifier = Modifier.testTag("onboarding_selected_currency_card"),
+        contentPadding = PaddingValues(14.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .widthIn(min = 52.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = selectedInfo?.displaySymbol ?: selectedCurrency,
+                    style = MaterialTheme.typography.titleMedium.tabular(),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1,
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = selectedInfo?.name ?: selectedCurrency,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = "${selectedInfo?.code ?: selectedCurrency} · ${decimalPrecisionLabel(selectedInfo?.exponent?.toInt() ?: 2)}",
+                    style = MaterialTheme.typography.labelMedium.tabular(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            LucyStatusTag(
+                text = "Selected",
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+    }
 
     OutlinedTextField(
         value = currencySearchQuery,
-        onValueChange = { currencySearchQuery = it },
+        onValueChange = onCurrencySearchChange,
         label = { Text("Search currency (${currencies.size} supported)") },
-        placeholder = { Text("Search ISO code, name, or symbol") },
+        placeholder = { Text("Search name, ISO code, or symbol (e.g. Euro, JPY, €)") },
         leadingIcon = {
             Icon(imageVector = Icons.Filled.Search, contentDescription = null)
         },
         trailingIcon = {
             if (currencySearchQuery.isNotEmpty()) {
                 IconButton(
-                    onClick = { currencySearchQuery = "" },
-                    modifier = Modifier.defaultMinSize(
-                        minWidth = LucyDimens.MinTouchTarget,
-                        minHeight = LucyDimens.MinTouchTarget,
-                    ),
+                    onClick = { onCurrencySearchChange("") },
+                    modifier = Modifier
+                        .defaultMinSize(
+                            minWidth = LucyDimens.MinTouchTarget,
+                            minHeight = LucyDimens.MinTouchTarget,
+                        )
+                        .testTag("onboarding_currency_search_clear"),
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Close,
@@ -1021,62 +1705,124 @@ private fun OnboardingPersonalizeStep(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(12.dp),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+        shape = RoundedCornerShape(14.dp),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("onboarding_currency_search"),
     )
 
+    Text(
+        text = "Showing ${filteredCurrencies.size} of ${currencies.size} currencies",
+        style = MaterialTheme.typography.labelMedium.tabular(),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("onboarding_currency_count_label"),
+    )
+
     if (filteredCurrencies.isEmpty()) {
-        LucyGroupedSection(contentPadding = PaddingValues(16.dp)) {
-            Text(
-                text = "No currencies match \"$currencySearchQuery\".",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        LucyGroupedSection(
+            modifier = Modifier.testTag("onboarding_currency_empty_state"),
+            contentPadding = PaddingValues(18.dp),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = "No currencies match \"$currencySearchQuery\".",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = "Try a country name, 3-letter ISO code, or symbol like € or ¥.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(
+                    onClick = { onCurrencySearchChange("") },
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                        .testTag("onboarding_currency_clear_empty"),
+                ) {
+                    Text("Clear Search")
+                }
+            }
         }
     } else {
         val isDark = LocalDarkTheme.current
-        filteredCurrencies.forEach { info ->
-            val selected = selectedCurrency == info.code
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .defaultMinSize(minHeight = 52.dp)
-                    .clip(RoundedCornerShape(LucyDimens.TileRadius))
-                    .clickable { onSelectCurrency(info.code) },
-                shape = RoundedCornerShape(LucyDimens.TileRadius),
-                color = if (selected) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.42f else 0.56f)
-                } else {
-                    MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.78f else 0.90f)
-                },
-                border = if (selected) {
-                    BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-                } else {
-                    BorderStroke(0.85.dp, MaterialTheme.colorScheme.outlineVariant)
-                },
-            ) {
-                Row(
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            filteredCurrencies.forEach { info ->
+                val selected = selectedCurrency.equals(info.code, ignoreCase = true)
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(
-                        selected = selected,
-                        onClick = { onSelectCurrency(info.code) },
-                    )
-                    Column(modifier = Modifier.padding(start = 6.dp)) {
-                        Text(
-                            text = "${info.code} · ${info.name}",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                        .defaultMinSize(minHeight = 56.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .selectable(
+                            selected = selected,
+                            role = Role.RadioButton,
+                            onClick = { onSelectCurrency(info.code) },
                         )
-                        Text(
-                            text = "${info.displaySymbol} · ${info.exponent.toInt()} decimal places",
-                            style = MaterialTheme.typography.labelMedium.tabular(),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        .testTag("onboarding_currency_option_${info.code}"),
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.42f else 0.56f)
+                    } else {
+                        MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.78f else 0.92f)
+                    },
+                    border = if (selected) {
+                        BorderStroke(1.8.dp, MaterialTheme.colorScheme.primary)
+                    } else {
+                        BorderStroke(0.85.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+                    },
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .widthIn(min = 48.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    if (selected) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                                    },
+                                )
+                                .padding(horizontal = 8.dp, vertical = 7.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = info.displaySymbol,
+                                style = MaterialTheme.typography.titleSmall.tabular(),
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "${info.code} · ${info.name}",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = decimalPrecisionLabel(info.exponent.toInt()),
+                                style = MaterialTheme.typography.labelMedium.tabular(),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        RadioButton(
+                            selected = selected,
+                            onClick = null,
                         )
                     }
                 }
@@ -1086,22 +1832,38 @@ private fun OnboardingPersonalizeStep(
 
     LucyGroupedSection {
         Text(
-            text = "Basic Preferences",
-            style = MaterialTheme.typography.titleMedium,
+            text = "Comfort Preferences",
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
         )
-        OnboardingSwitchRow("Sound Effects", soundEnabled, onToggleSound)
-        LucyHairlineDivider(insetStart = 16.dp)
-        OnboardingSwitchRow("Haptic Feedback", hapticsEnabled, onToggleHaptics)
-        LucyHairlineDivider(insetStart = 16.dp)
-        OnboardingSwitchRow("Ambient Theme Particles", particlesEnabled, onToggleParticles)
+        OnboardingSwitchRow(
+            label = "Sound Effects",
+            icon = Icons.AutoMirrored.Outlined.VolumeUp,
+            checked = soundEnabled,
+            onCheckedChange = onToggleSound,
+        )
+        LucyHairlineDivider(insetStart = 50.dp)
+        OnboardingSwitchRow(
+            label = "Haptic Feedback",
+            icon = Icons.Outlined.Vibration,
+            checked = hapticsEnabled,
+            onCheckedChange = onToggleHaptics,
+        )
+        LucyHairlineDivider(insetStart = 50.dp)
+        OnboardingSwitchRow(
+            label = "Ambient Theme Particles",
+            icon = Icons.Outlined.AutoAwesome,
+            checked = particlesEnabled,
+            onCheckedChange = onToggleParticles,
+        )
     }
 }
 
 @Composable
 private fun OnboardingSwitchRow(
     label: String,
+    icon: ImageVector,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
@@ -1114,11 +1876,23 @@ private fun OnboardingSwitchRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.weight(1f),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+            )
+        }
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
@@ -1142,16 +1916,25 @@ private fun OnboardingThemeAndAppearanceStep(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        LucyMascot(
-            expression = LucyExpression.HAPPY,
-            themeId = selectedThemeId,
-            size = 58.dp,
-        )
-        Column {
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.36f),
+            modifier = Modifier.size(62.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                LucyMascot(
+                    expression = LucyExpression.HAPPY,
+                    themeId = selectedThemeId,
+                    size = 56.dp,
+                )
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = "Choose Your Look",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = "Search colours by shade, pick Light or Dark, and preview live.",
@@ -1186,7 +1969,7 @@ private fun OnboardingThemeAndAppearanceStep(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("onboarding_color_search_input"),
@@ -1292,11 +2075,23 @@ private fun OnboardingThemeAndAppearanceStep(
                             modifier = Modifier.padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Text(
-                                text = "Sample Theme Surface",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = previewSpec.colorScheme.onSurfaceVariant,
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "Sample Theme Surface",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = previewSpec.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    text = "$2,480.50",
+                                    style = MaterialTheme.typography.labelLarge.tabular(),
+                                    fontWeight = FontWeight.Bold,
+                                    color = previewSpec.colorScheme.onSurface,
+                                )
+                            }
                             LucyAnimatedProgressBar(
                                 progress = 0.65f,
                                 color = previewSpec.colorScheme.primary,
@@ -1397,17 +2192,21 @@ private fun OnboardingOptionalAccountStep(
         null
     }
     val emailValid = emailValidationVisible && cleanEmail.isNotEmpty() && AuthEmailValidator.isValid(cleanEmail)
+    var showPassword by remember { mutableStateOf(false) }
 
-    Text(
-        text = "Optional Account & Sync",
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold,
-    )
-    Text(
-        text = "Create an account or sign in for optional cloud backup and sync—or continue as a Guest and explore Lucy completely offline.",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = "Optional Account & Sync",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = "Create an account or sign in for optional cloud backup and sync—or continue as a Guest and explore Lucy completely offline.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 
     if (!statusMessage.isNullOrBlank()) {
         LucyFeedbackBanner(
@@ -1567,11 +2366,19 @@ private fun OnboardingOptionalAccountStep(
                 OutlinedButton(
                     onClick = onGoogleSignIn,
                     enabled = !isAuthBusy,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                         .testTag("onboarding_google_button"),
                 ) {
+                    Icon(
+                        imageVector = Icons.Outlined.AccountCircle,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(18.dp),
+                    )
                     Text("Continue with Google")
                 }
 
@@ -1609,7 +2416,7 @@ private fun OnboardingOptionalAccountStep(
                             emailValid -> Text("Valid email format")
                         }
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .onFocusChanged { onEmailFocusChanged(it.isFocused) }
@@ -1627,8 +2434,26 @@ private fun OnboardingOptionalAccountStep(
                     },
                     singleLine = true,
                     enabled = !isAuthBusy,
-                    visualTransformation = PasswordVisualTransformation(),
-                    shape = RoundedCornerShape(12.dp),
+                    visualTransformation = if (showPassword) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                    trailingIcon = {
+                        IconButton(
+                            onClick = { showPassword = !showPassword },
+                            modifier = Modifier.defaultMinSize(
+                                minWidth = LucyDimens.MinTouchTarget,
+                                minHeight = LucyDimens.MinTouchTarget,
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = if (showPassword) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                contentDescription = if (showPassword) "Hide password" else "Show password",
+                            )
+                        }
+                    },
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("onboarding_account_password_input"),
@@ -1637,6 +2462,7 @@ private fun OnboardingOptionalAccountStep(
                 Button(
                     onClick = onSubmitEmailAuth,
                     enabled = !isAuthBusy,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -1666,6 +2492,10 @@ private fun OnboardingOptionalAccountStep(
                 }
             }
         }
+
+        LucyInfoNotice(
+            message = "Local data stays private on-device in Guest mode. If you sign in later, you choose whether to keep or separate existing records.",
+        )
     }
 }
 
@@ -1673,6 +2503,7 @@ private fun OnboardingOptionalAccountStep(
 private fun OnboardingGuideOverviewStep(
     displayName: String,
     selectedCurrency: String,
+    currencies: List<CurrencyInfo>,
     previewSpec: ThemeSpec,
     customColorHex: String?,
     signedInEmail: String?,
@@ -1680,55 +2511,92 @@ private fun OnboardingGuideOverviewStep(
     guideIndex: Int,
     onSelectGuideIndex: (Int) -> Unit,
 ) {
-    val stop = ONBOARDING_GUIDE_STOPS[guideIndex.coerceIn(0, ONBOARDING_GUIDE_STOPS.lastIndex)]
+    val safeIndex = guideIndex.coerceIn(0, ONBOARDING_GUIDE_STOPS.lastIndex)
+    val stop = ONBOARDING_GUIDE_STOPS[safeIndex]
+    val isDark = LocalDarkTheme.current
+    val currencySymbol = remember(currencies, selectedCurrency) {
+        currencies.firstOrNull { it.code.equals(selectedCurrency, ignoreCase = true) }?.displaySymbol
+    }
 
-    Text(
-        text = "You're All Set, $displayName!",
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold,
-    )
-    Text(
-        text = "Here is a quick look at Lucy's workspace before you jump in. You can replay the live tour anytime in Settings.",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = "You're All Set, $displayName!",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = "Tap any of the 8 highlights below to preview Lucy before you jump in. You can replay the live tour anytime in Settings.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 
-    LucyHeroSurface {
+    LucyHeroSurface(contentPadding = PaddingValues(16.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Quick App Preview · ${guideIndex + 1} of ${ONBOARDING_GUIDE_STOPS.size}",
+                text = "Quick App Preview · ${safeIndex + 1} of ${ONBOARDING_GUIDE_STOPS.size}",
                 style = MaterialTheme.typography.labelLarge.tabular(),
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .padding(end = 8.dp),
             )
-            Text(
-                text = stop.title,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            LucyStatusTag(
+                text = stop.shortTitle,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
-        Text(
-            text = stop.title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = stop.summary,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                modifier = Modifier.size(68.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    LucyMascot(
+                        expression = stop.expression,
+                        themeId = previewSpec.id,
+                        size = 58.dp,
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = stop.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = stop.summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
         LucyHairlineDivider()
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             TextButton(
-                onClick = { onSelectGuideIndex(guideIndex - 1) },
-                enabled = guideIndex > 0,
+                onClick = { onSelectGuideIndex(safeIndex - 1) },
+                enabled = safeIndex > 0,
                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
             ) {
                 Text("Previous Tip")
@@ -1736,12 +2604,75 @@ private fun OnboardingGuideOverviewStep(
             TextButton(
                 onClick = {
                     onSelectGuideIndex(
-                        if (guideIndex < ONBOARDING_GUIDE_STOPS.lastIndex) guideIndex + 1 else 0,
+                        if (safeIndex < ONBOARDING_GUIDE_STOPS.lastIndex) safeIndex + 1 else 0,
                     )
                 },
                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
             ) {
-                Text(if (guideIndex < ONBOARDING_GUIDE_STOPS.lastIndex) "Next Tip" else "Restart Tips")
+                Text(if (safeIndex < ONBOARDING_GUIDE_STOPS.lastIndex) "Next Tip" else "Restart Tips")
+            }
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ONBOARDING_GUIDE_STOPS.chunked(2).forEachIndexed { rowIdx, pair ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                pair.forEachIndexed { colIdx, item ->
+                    val idx = rowIdx * 2 + colIdx
+                    val selected = idx == safeIndex
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                            .clip(RoundedCornerShape(12.dp))
+                            .selectable(
+                                selected = selected,
+                                role = Role.Tab,
+                                onClick = { onSelectGuideIndex(idx) },
+                            )
+                            .testTag("onboarding_guide_stop_$idx"),
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.45f else 0.65f)
+                        } else {
+                            MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.78f else 0.90f)
+                        },
+                        border = if (selected) {
+                            BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                        } else {
+                            BorderStroke(0.85.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                        },
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                imageVector = item.icon,
+                                contentDescription = null,
+                                tint = if (selected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text = item.shortTitle,
+                                style = MaterialTheme.typography.labelMedium.tabular(),
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -1774,8 +2705,13 @@ private fun OnboardingGuideOverviewStep(
             } else {
                 "Guest (Local only)"
             }
+            val currencyLabel = if (currencySymbol != null) {
+                "$selectedCurrency ($currencySymbol)"
+            } else {
+                selectedCurrency
+            }
             Text(
-                text = "Name: $displayName · Currency: $selectedCurrency · Look: $lookSummary (${if (previewSpec.isDark) "Dark" else "Light"}) · Account: $accountSummary",
+                text = "Name: $displayName · Currency: $currencyLabel · Look: $lookSummary (${if (previewSpec.isDark) "Dark" else "Light"}) · Account: $accountSummary",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1794,9 +2730,13 @@ private fun OnboardingThemeOption(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-            .clip(RoundedCornerShape(LucyDimens.TileRadius))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(LucyDimens.TileRadius),
+            .clip(RoundedCornerShape(12.dp))
+            .selectable(
+                selected = selected,
+                role = Role.RadioButton,
+                onClick = onClick,
+            ),
+        shape = RoundedCornerShape(12.dp),
         color = if (selected) {
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.42f else 0.56f)
         } else {
@@ -1811,11 +2751,11 @@ private fun OnboardingThemeOption(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            RadioButton(selected = selected, onClick = onClick)
+            RadioButton(selected = selected, onClick = null)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = spec.name,
@@ -1849,4 +2789,3 @@ private fun ThemeSwatchDot(color: Color) {
             .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f), CircleShape),
     )
 }
-

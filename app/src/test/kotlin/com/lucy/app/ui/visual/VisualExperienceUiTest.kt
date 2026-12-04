@@ -212,8 +212,9 @@ class VisualExperienceUiTest {
             }
         }
 
-        // Step 1 (Welcome) -> Step 2 (Personalize) -> Step 3 (Theme & Colour Selection)
+        // Step 1 (Welcome) -> Step 2A (Name) -> Step 2B (Currency) -> Step 3 (Theme & Colour Selection)
         composeRule.onNodeWithTag("onboarding_get_started_button").performClick()
+        composeRule.onNodeWithTag("onboarding_next_button").performClick()
         composeRule.onNodeWithTag("onboarding_next_button").performClick()
 
         composeRule.onNodeWithText("Classic Lucy").performScrollTo().assertIsDisplayed()

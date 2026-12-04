@@ -1,9 +1,9 @@
 # Lucy — Engineering Handoff
 
 **Last Updated:** 2026-12-04  
-**Current Milestone:** Lucy 2.0 Phase 12 Complete (Goals Management, Financial Organization & Practical Financial Intelligence — Kotlin/Compose/Sync/Lint/APK Verified Locally; Rust/JNA CI-Only)  
+**Current Milestone:** Lucy 2.0 Onboarding UX Redesign Complete (Sequential Personalization, Stitch 2.0 Polish & UI Tests — Kotlin/Compose/Lint/APK Verified Locally; Rust/JNA CI-Only)  
 **Target Platform:** Android only (`Kotlin` + `Jetpack Compose` + `Rust lucy-core`)  
-**Recent Verified Stages:** Remediation Stages 1, 3–11 + Lucy 2.0 Phases 1–10 & Phase 12 verified locally on all 51 non-JNA Android/UI/migration suites (`205/205` passed, `0` failed, `0` skipped); Phase 12 container check: `lintDebug` (`0` errors, `106` warnings), `assembleDebug` (`26,587,865` bytes, `unzip -tq` passed), `verify-firestore-rules.py` (`16/16`), `npm test` (`9/9`), `LucyMascot.kt` untouched (`526` lines), zero disallowed UI strings, `AppDatabase` at `version = 4`.  
+**Recent Verified Stages:** Remediation Stages 1, 3–11 + Lucy 2.0 Phases 1–10, Phase 12 & Onboarding UX Redesign verified locally on all 52 non-JNA Android/UI/migration suites (`214/214` passed, `0` failed, `0` skipped); current container check: `lintDebug` (`0` errors, `106` warnings), `assembleDebug` (`27,035,019` bytes, `unzip -tq` passed), `verify-firestore-rules.py` (`16/16`), `npm test` (`9/9`), `LucyMascot.kt` untouched (`526` lines), zero disallowed UI strings, `AppDatabase` at `version = 4`.  
 **Single Next Task:** Run `./scripts/build-rust.sh` (verifying `lucy-core` + 3-ABI `liblucy_core.so`) and full `./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug` in CI / Rust+NDK workstation (including JNA suites `LucyCoreFfiTest`, `TransactionRepositoryTest`, `GoalRepositoryTest`, `ProfileAndCategoryRepositoryTest`), plus Firebase Console SHA-1/SHA-256 + `firestore.rules` deployment for Stage 2 Google Auth and physical-device QA.
 
 ---
@@ -108,16 +108,21 @@
   - **Intelligent Financial Companion (`FinancialCompanionEngine.kt`, `CompanionBriefSection.kt`, `MainViewModel.kt`, `AnalyticsViewModel.kt`, `DashboardWidgets.kt`, `AnalyticsScreen.kt`, `LucyNav.kt`):** Built deterministic local `FinancialCompanionEngine` (no external AI APIs, no fabricated history) separating `Recorded fact`, `Estimate`, and `Suggestion` badges, surfacing explicit `dataGapsNote` disclosures, and routing actions strictly via non-mutating `CompanionNavigationTarget`s on Home & Analytics.
   - **Phase 12 Tests:** `GoalDeleteAndSyncTest.kt` (`2`), `GoalIntelligenceCalculatorTest.kt` (`3`), `TransactionOrganizerAndViewModelTest.kt` (`2`), `AnalyticsComparisonAndCompanionTest.kt` (`2`), `Phase12GoalsAndIntelligenceUiTest.kt` (`3`). `LucyMascot.kt` preserved untouched (`526` lines); Room remains at `version = 4`.
 
+- **Lucy 2.0 — Onboarding UX Redesign (Verified Locally on Compose/Robolectric/Lint/APK; Auth & Mascot Untouched):**
+  - **Sequential Personalization (`ui/onboarding/OnboardingScreen.kt`):** Split Step 2 into `PersonalizeSubstep.NAME` (`"What should Lucy call you?"`, single name input, `<= 50` char counter/validation, Skip action, IME/Enter/newline progression without forcing name entry) -> `PersonalizeSubstep.CURRENCY` (`AnimatedContent` respecting `LocalReducedMotion`, Currently Selected Currency card, search by name/ISO/symbol across all 50 supported currencies, empty-search recovery, Comfort Preferences, Back/Continue preserving name & currency).
+  - **Stage Polish & Accessibility:** Added top-bar stage subtitles, `onboarding_top_back_button`, system `BackHandler`, auto scroll-to-top per step/substep, light-polarity Welcome hero contrast, interactive 8-stop Step 5 preview chips (`onboarding_guide_stop_0..7`), and `>= 48.dp` compact (`w320dp`) action dock targets while leaving auth providers/credentials/Firebase and `LucyMascot.kt` (`526` lines) untouched.
+  - **Tests:** Updated `Phase1OnboardingAndTutorialUiTest.kt`, `Phase2AuthAndAccountUiTest.kt`, and `VisualExperienceUiTest.kt` for sequential 2A -> 2B flow; added `OnboardingRedesignUiTest.kt` (`9` Compose/Robolectric tests covering sequential steps, Enter/IME/newline progression, `> 50` char validation & skip, currency name/ISO/symbol search & empty reset, Back state preservation, tutorial launch & reduced motion, and `w320dp` touch targets).
+
 ---
 
 ## 2. Verification Status & Honest Check Accounting
 
-### Executed & Passed in Current Container (Phase 12 Final Verification)
-1. **All Non-JNA Kotlin/Robolectric Test Suites (`205/205` passed across `51` suites, `0` failed, `0` errors, `0` skipped):**
+### Executed & Passed in Current Container (Onboarding UX Redesign Final Verification)
+1. **All Non-JNA Kotlin/Robolectric Test Suites (`214/214` passed across `52` suites, `0` failed, `0` errors, `0` skipped):**
    - Command: `./gradlew --no-daemon --max-workers=2 --no-parallel testDebugUnitTest --tests "com.lucy.app.MainViewModelTest" --tests "com.lucy.app.core.analytics.*" --tests "com.lucy.app.core.money.*" --tests "com.lucy.app.core.notifications.*" --tests "com.lucy.app.core.time.*" --tests "com.lucy.app.data.backup.*" --tests "com.lucy.app.data.cloud.*" --tests "com.lucy.app.data.currency.*" --tests "com.lucy.app.data.local.*" --tests "com.lucy.app.data.prefs.*" --tests "com.lucy.app.data.repository.GamificationRepositoryTest" --tests "com.lucy.app.data.repository.GoalDeleteAndSyncTest" --tests "com.lucy.app.data.repository.GoalMilestoneRepositoryTest" --tests "com.lucy.app.data.repository.MissionAndCollectionRepositoryTest" --tests "com.lucy.app.data.repository.ShopRepositoryTest" --tests "com.lucy.app.gamification.*" --tests "com.lucy.app.performance.*" --tests "com.lucy.app.ui.*" -Drobolectric.offline=true -Drobolectric.dependency.dir=/home/appuser/.m2/repository --console=plain`
-   - Includes all 5 Phase 12 suites (`GoalDeleteAndSyncTest` `2/2`, `GoalIntelligenceCalculatorTest` `3/3`, `TransactionOrganizerAndViewModelTest` `2/2`, `AnalyticsComparisonAndCompanionTest` `2/2`, `Phase12GoalsAndIntelligenceUiTest` `3/3`) plus full regression across Phases 1–10 (`46` existing non-JNA suites).
+   - Includes `OnboardingRedesignUiTest` (`9/9`), `Phase1OnboardingAndTutorialUiTest`, `Phase2AuthAndAccountUiTest`, `Phase6UiRedesignTest`, and `VisualExperienceUiTest` plus full regression across Phases 1–10 & Phase 12 (`51` prior non-JNA suites).
 2. **Android Compile, Lint, Debug APK Build & Admin/Security Checks:**
-   - `./gradlew --no-daemon --max-workers=2 --no-parallel compileDebugUnitTestKotlin lintDebug assembleDebug --console=plain` — **Passed** (`lintDebug`: `0` errors, `106` warnings; `assembleDebug`: `26,587,865` bytes, `unzip -tq` passed; omits `liblucy_core.so` locally because Rust/NDK are absent).
+   - `./gradlew --no-daemon --max-workers=2 --no-parallel compileDebugUnitTestKotlin lintDebug assembleDebug --console=plain` — **Passed** (`lintDebug`: `0` errors, `106` warnings; `assembleDebug`: `27,035,019` bytes, `unzip -tq` passed; omits `liblucy_core.so` locally because Rust/NDK are absent).
    - `python3 scripts/verify-firestore-rules.py` — **Passed (`16/16` assertions)**.
    - `npm test` — **Passed (`9/9` tests)**.
 3. **Static UI & Branding Checks:** Zero quoted user-facing `"Full Unlock"`/`"Entitlement"`/`"Owner"`/`"Money Adventure"` strings in `app/src/main/kotlin/com/lucy/app/ui/`, `LucyMascot.kt` preserved untouched (`526` lines), `AppDatabase` at `version = 4`.

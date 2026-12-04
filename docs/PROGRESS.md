@@ -628,6 +628,35 @@
 
 ---
 
-## Next Task
-1. Run `./scripts/build-rust.sh` and full `./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug` in GitHub Actions (`android-ci.yml`) or a Rust/JDK/Android NDK workstation to verify `lucy-core` Rust tests, package 3-ABI `liblucy_core.so`, and run all 4 JNA suites (`LucyCoreFfiTest`, `GoalRepositoryTest`, `ProfileAndCategoryRepositoryTest`, `TransactionRepositoryTest`) alongside the full Android suite, plus test on a physical Android device.
+## Lucy 2.0 — Onboarding UX Redesign — **Verified Locally (`214/214` Tests Across 52 Non-JNA Suites, `lintDebug`, `assembleDebug`, `16/16` Firestore Rules, and `9/9` Admin Script Tests Passed; Rust/JNA Queued for CI)**
 
+### What Was Done
+1. **Sequential Personalization & Stitch 2.0 Onboarding Flow (`app/src/main/kotlin/com/lucy/app/ui/onboarding/OnboardingScreen.kt`):**
+   - Split Step 2 personalization into a sequential two-part `AnimatedContent` flow (respecting `LocalReducedMotion`):
+     - **Step A (`PersonalizeSubstep.NAME`):** Friendly heading (`"What should Lucy call you?"`), clear explanation, single `"Preferred name or nickname"` input (`onboarding_name_input`) with `<= 50` char counter/validation, clear button (`onboarding_name_clear_button`), `"Skip for now"` action (`onboarding_name_skip_button`), and Enter / IME / newline progression without forcing name input (`Friend` default when blank).
+     - **Step B (`PersonalizeSubstep.CURRENCY`):** Highlighted `"Currently Selected Currency"` card (`onboarding_selected_currency_card`), live search (`onboarding_currency_search`) filtering all 50 supported ISO 4217 currencies by name, ISO code, and symbol, empty-search recovery (`onboarding_currency_clear_empty`), scannable radio-selectable rows (`onboarding_currency_option_<CODE>`), compact Comfort Preferences (`Sound Effects`, `Haptic Feedback`, `Ambient Theme Particles`), and Back/Continue preservation of both name and currency.
+   - Polished remaining stages (`Welcome`, `Theme & Appearance`, `Optional Account`, `Final Overview`) with top-bar stage subtitles + animated progress (`onboarding_progress_bar`) + `onboarding_top_back_button`, system `BackHandler`, auto scroll-to-top per step/substep, light-polarity contrast on Welcome, interactive 8-stop preview chips (`onboarding_guide_stop_0..7`) + mascot expressions on Step 5, and `>= 48.dp` compact (`w320dp`) action dock targets while leaving all authentication providers, credentials, Firebase configuration, and `LucyMascot.kt` (`526` lines) untouched.
+2. **Onboarding Test Updates & Coverage (`OnboardingRedesignUiTest.kt`, `Phase1OnboardingAndTutorialUiTest.kt`, `Phase2AuthAndAccountUiTest.kt`, `VisualExperienceUiTest.kt`):**
+   - Updated existing onboarding flow tests to step sequentially through Step 2A (`Name`) -> Step 2B (`Currency`) without altering their underlying feature assertions.
+   - Added `OnboardingRedesignUiTest.kt` (`9` Compose/Robolectric tests) verifying Welcome -> Name isolation, IME & newline Enter progression, `> 50` char validation & Skip flow, currency search by name/ISO code/symbol + empty-state reset, Back navigation & state preservation, tutorial launch & reduced-motion transitions, and `>= 48dp` touch targets on `w320dp-h568dp`.
+
+### Verification Commands & Actual Results
+- **Full Non-JNA Kotlin/Robolectric Suite (`52` suites, `214/214` passed, `0` failed, `0` errors, `0` skipped):**
+  - Command: `./gradlew --no-daemon --max-workers=2 --no-parallel testDebugUnitTest --tests "com.lucy.app.MainViewModelTest" --tests "com.lucy.app.core.analytics.*" --tests "com.lucy.app.core.money.*" --tests "com.lucy.app.core.notifications.*" --tests "com.lucy.app.core.time.*" --tests "com.lucy.app.data.backup.*" --tests "com.lucy.app.data.cloud.*" --tests "com.lucy.app.data.currency.*" --tests "com.lucy.app.data.local.*" --tests "com.lucy.app.data.prefs.*" --tests "com.lucy.app.data.repository.GamificationRepositoryTest" --tests "com.lucy.app.data.repository.GoalDeleteAndSyncTest" --tests "com.lucy.app.data.repository.GoalMilestoneRepositoryTest" --tests "com.lucy.app.data.repository.MissionAndCollectionRepositoryTest" --tests "com.lucy.app.data.repository.ShopRepositoryTest" --tests "com.lucy.app.gamification.*" --tests "com.lucy.app.performance.*" --tests "com.lucy.app.ui.*" -Drobolectric.offline=true -Drobolectric.dependency.dir=/home/appuser/.m2/repository --console=plain`
+  - Includes `OnboardingRedesignUiTest` (`9/9`), `Phase1OnboardingAndTutorialUiTest`, `Phase2AuthAndAccountUiTest`, `Phase6UiRedesignTest`, and `VisualExperienceUiTest` alongside full non-JNA regression.
+- **Compile, Lint & Debug APK Build:**
+  - Command: `./gradlew --no-daemon --max-workers=2 --no-parallel compileDebugUnitTestKotlin lintDebug assembleDebug --console=plain`
+  - **`lintDebug`:** **Passed (`0` errors, `106` warnings)**.
+  - **`assembleDebug` + `unzip -tq app/build/outputs/apk/debug/app-debug.apk`:** **Passed** (`27,035,019` bytes; omits `liblucy_core.so` locally because Rust/NDK are absent).
+- **Supporting Checks:**
+  - `python3 scripts/verify-firestore-rules.py` — **Passed (`16/16` assertions)**.
+  - `npm test` — **Passed (`9/9` tests)**.
+  - `wc -l app/src/main/kotlin/com/lucy/app/ui/components/LucyMascot.kt` — `526` lines untouched.
+  - `grep -rnE '"[^"]*(Full Unlock|Entitlement|Owner|Money Adventure)[^"]*"' app/src/main/kotlin/com/lucy/app/ui/` — `ZERO_DISALLOWED_UI_STRINGS`.
+- **Blocked / CI-Only (`cargo`, `rustc`, `cargo-ndk`, Android NDK, `.git` absent locally):**
+  - `./scripts/build-rust.sh` (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets`, UniFFI `lucy_core.kt` checksum regeneration, 3-ABI `liblucy_core.so` build) and native JNA suites (`LucyCoreFfiTest`, `GoalRepositoryTest`, `ProfileAndCategoryRepositoryTest`, `TransactionRepositoryTest`) must execute in CI / Rust+NDK workstation.
+
+---
+
+## Next Task
+1. Run `./scripts/build-rust.sh` and full `./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug` in GitHub Actions (`android-ci.yml`) or a Rust/JDK/Android NDK workstation to verify `lucy-core` Rust tests, package 3-ABI `liblucy_core.so`, and run all 4 JNA suites (`LucyCoreFfiTest`, `GoalRepositoryTest`, `ProfileAndCategoryRepositoryTest`, `TransactionRepositoryTest`) alongside the full Android suite, plus test the redesigned onboarding flow on a physical Android device.

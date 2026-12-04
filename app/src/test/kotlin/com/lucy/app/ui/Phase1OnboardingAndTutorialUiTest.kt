@@ -218,9 +218,13 @@ class Phase1OnboardingAndTutorialUiTest {
         composeRule.onNodeWithTag("onboarding_skip_button").assertIsDisplayed()
         composeRule.onNodeWithTag("onboarding_get_started_button").performClick()
 
-        // Step 2: Personalize (name + currency)
+        // Step 2A: Personalize Name
         composeRule.onNodeWithText("What should Lucy call you?").assertIsDisplayed()
         composeRule.onNodeWithTag("onboarding_name_input").performTextInput("Elena")
+        composeRule.onNodeWithTag("onboarding_next_button").performClick()
+
+        // Step 2B: Personalize Currency
+        composeRule.onNodeWithText("Choose your primary currency").assertIsDisplayed()
         composeRule.onNodeWithText("EUR · Euro").performScrollTo().performClick()
         composeRule.onNodeWithTag("onboarding_next_button").performClick()
 
@@ -391,10 +395,12 @@ class Phase1OnboardingAndTutorialUiTest {
         composeRule.onNodeWithText("Welcome to Lucy").assertIsDisplayed()
         composeRule.onNodeWithTag("onboarding_get_started_button").assertIsDisplayed().performClick()
 
-        // Step 2 persists preferredName via callback
+        // Step 2A persists preferredName via callback, then Step 2B selects currency
         composeRule.onNodeWithText("What should Lucy call you?").assertIsDisplayed()
         composeRule.onNodeWithTag("onboarding_name_input").performTextInput("Jordan")
         assertEquals("Jordan", latestPrefName)
+        composeRule.onNodeWithTag("onboarding_next_button").performClick()
+        composeRule.onNodeWithText("Choose your primary currency").assertIsDisplayed()
         composeRule.onNodeWithTag("onboarding_next_button").performClick()
 
         // Step 3 shows at most 5 quick colour chips and 5 custom accent presets

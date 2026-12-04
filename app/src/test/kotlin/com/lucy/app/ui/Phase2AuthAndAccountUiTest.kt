@@ -224,9 +224,10 @@ class Phase2AuthAndAccountUiTest {
             }
         }
 
-        // Advance Step 1 -> Step 2 -> Step 3 -> Step 4
+        // Advance Step 1 -> Step 2A (Name) -> Step 2B (Currency) -> Step 3 -> Step 4
         composeRule.onNodeWithTag("onboarding_get_started_button").performClick()
         composeRule.onNodeWithTag("onboarding_name_input").performTextInput("Maya")
+        composeRule.onNodeWithTag("onboarding_next_button").performClick()
         composeRule.onNodeWithTag("onboarding_next_button").performClick()
         composeRule.onNodeWithTag("onboarding_next_button").performClick()
 
