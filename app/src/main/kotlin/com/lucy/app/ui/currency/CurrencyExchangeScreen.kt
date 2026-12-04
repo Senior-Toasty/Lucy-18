@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SyncProblem
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -78,7 +80,10 @@ import com.lucy.app.ui.components.LucyLoadingState
 import com.lucy.app.ui.components.LucySectionHeader
 import com.lucy.app.ui.components.LucyStatusTag
 import com.lucy.app.ui.components.decimalPrecisionLabel
+import com.lucy.app.ui.components.lucyPillChipColors
+import com.lucy.app.ui.components.lucyTonalFieldColors
 import com.lucy.app.ui.theme.LocalLucySemanticColors
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.tabular
 import uniffi.lucy_core.CurrencyInfo
 import java.math.BigDecimal
@@ -213,7 +218,7 @@ fun CurrencyExchangeScreenContent(
                     )
 
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = CircleShape,
                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                     ) {
                         IconButton(
@@ -271,7 +276,8 @@ fun CurrencyExchangeScreenContent(
                             }
                         }
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
+                    colors = lucyTonalFieldColors(),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = if (sourceExponent == 0) KeyboardType.Number else KeyboardType.Decimal,
                     ),
@@ -289,6 +295,9 @@ fun CurrencyExchangeScreenContent(
                         FilterChip(
                             selected = state.amountInput.trim() == preset,
                             onClick = { onAmountInputChange(preset) },
+                            shape = CircleShape,
+                            colors = lucyPillChipColors(),
+                            border = null,
                             label = { Text("$sourceSymbol $preset") },
                             modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                         )
@@ -316,6 +325,11 @@ fun CurrencyExchangeScreenContent(
                             state.recentPairs.forEach { pair ->
                                 AssistChip(
                                     onClick = { onSelectRecentPair(pair) },
+                                    shape = CircleShape,
+                                    colors = AssistChipDefaults.assistChipColors(
+                                        containerColor = LocalLucyTonalColors.current.containerLow,
+                                    ),
+                                    border = null,
                                     label = { Text("${pair.fromCode} → ${pair.toCode}") },
                                     modifier = Modifier
                                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -355,6 +369,7 @@ fun CurrencyExchangeScreenContent(
                     ) {
                         OutlinedButton(
                             onClick = { pickerTarget = ActiveCurrencyPickerTarget.PREFERRED_BASE },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .weight(1f)
                                 .defaultMinSize(minHeight = 48.dp)
@@ -369,6 +384,7 @@ fun CurrencyExchangeScreenContent(
                         }
                         OutlinedButton(
                             onClick = { pickerTarget = ActiveCurrencyPickerTarget.ADD_WATCHLIST },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .defaultMinSize(minHeight = 48.dp)
                                 .testTag("watchlist_add_button"),
@@ -406,7 +422,8 @@ fun CurrencyExchangeScreenContent(
                                     }
                                 }
                             },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
+                            colors = lucyTonalFieldColors(),
                             singleLine = true,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -465,7 +482,7 @@ fun CurrencyExchangeScreenContent(
         // 5. Disclaimer & Provider Attribution Footer
         item {
             LucyGroupedSection(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                containerColor = LocalLucyTonalColors.current.containerLow,
                 contentPadding = PaddingValues(14.dp),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -695,9 +712,8 @@ private fun CurrencySelectorChipButton(
         modifier = modifier
             .defaultMinSize(minHeight = 58.dp)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(LucyDimens.TileRadius),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.44f),
-        border = BorderStroke(0.85.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
+        shape = RoundedCornerShape(LucyDimens.InputRadius),
+        color = LocalLucyTonalColors.current.containerLow,
     ) {
         Column(
             modifier = Modifier
@@ -736,8 +752,8 @@ private fun ConversionResultBox(
     isRatesLoading: Boolean = false,
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
-        shape = RoundedCornerShape(LucyDimens.TileRadius),
+        color = LocalLucyTonalColors.current.containerLow,
+        shape = RoundedCornerShape(LucyDimens.InputRadius),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -834,6 +850,9 @@ private fun HistoricalMovementCard(
                     FilterChip(
                         selected = range == option,
                         onClick = { onSelectRange(option) },
+                        shape = CircleShape,
+                        colors = lucyPillChipColors(),
+                        border = null,
                         label = { Text(option.label) },
                         modifier = Modifier
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -909,7 +928,7 @@ private fun HistoricalRateLineChart(
     val maxVal = parsedValues.maxOf { it.second }
     val span = maxVal.subtract(minVal)
     val lineColor = MaterialTheme.colorScheme.primary
-    val gridColor = MaterialTheme.colorScheme.surfaceVariant
+    val gridColor = LocalLucyTonalColors.current.hairline
     val firstPoint = parsedValues.first().first
     val lastPoint = parsedValues.last().first
     val chartDescription = "$sourceCurrency to $targetCurrency movement from " +

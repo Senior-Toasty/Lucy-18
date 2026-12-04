@@ -97,6 +97,8 @@ import com.lucy.app.ui.components.LucySectionHeader
 import com.lucy.app.ui.components.LucyStatusTag
 import com.lucy.app.ui.components.ThemeBackground
 import com.lucy.app.ui.components.ThemePreviewMiniCanvas
+import com.lucy.app.ui.components.lucyPillChipColors
+import com.lucy.app.ui.components.lucyTonalFieldColors
 import java.util.Locale
 
 private enum class ThemePolarityFilter(val label: String, val darkFlag: Boolean?) {
@@ -400,7 +402,8 @@ fun ThemesScreen(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
+                    colors = lucyTonalFieldColors(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("themes_search_input"),
@@ -422,6 +425,9 @@ fun ThemesScreen(
                                 disableLivePreview()
                                 selectedDominantColorName = if (selected) null else family.name
                             },
+                            shape = CircleShape,
+                            colors = lucyPillChipColors(),
+                            border = null,
                             leadingIcon = { SwatchDot(family.swatch) },
                             label = { Text(family.label) },
                             modifier = Modifier
@@ -442,6 +448,9 @@ fun ThemesScreen(
                         FilterChip(
                             selected = polarityFilter == option,
                             onClick = { polarityName = option.name },
+                            shape = CircleShape,
+                            colors = lucyPillChipColors(),
+                            border = null,
                             label = { Text(option.label) },
                             modifier = Modifier
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -451,6 +460,9 @@ fun ThemesScreen(
                     FilterChip(
                         selected = favoritesOnly,
                         onClick = { favoritesOnly = !favoritesOnly },
+                        shape = CircleShape,
+                        colors = lucyPillChipColors(),
+                        border = null,
                         leadingIcon = {
                             Icon(
                                 imageVector = if (favoritesOnly) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
@@ -472,6 +484,9 @@ fun ThemesScreen(
                         FilterChip(
                             selected = customOnly,
                             onClick = { customOnly = !customOnly },
+                            shape = CircleShape,
+                            colors = lucyPillChipColors(),
+                            border = null,
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Filled.Palette,
@@ -494,6 +509,9 @@ fun ThemesScreen(
                         FilterChip(
                             selected = accessFilter == access,
                             onClick = { accessFilterName = access.name },
+                            shape = CircleShape,
+                            colors = lucyPillChipColors(),
+                            border = null,
                             label = { Text(access.label) },
                             modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                         )
@@ -512,6 +530,9 @@ fun ThemesScreen(
                         FilterChip(
                             selected = selectedCategory == null,
                             onClick = { selectedCategoryName = null },
+                            shape = CircleShape,
+                            colors = lucyPillChipColors(),
+                            border = null,
                             label = {
                                 Text(
                                     text = "All (${allAvailableThemes.size})",
@@ -525,6 +546,9 @@ fun ThemesScreen(
                         FilterChip(
                             selected = selectedCategory == category,
                             onClick = { selectedCategoryName = category.name },
+                            shape = CircleShape,
+                            colors = lucyPillChipColors(),
+                            border = null,
                             label = { Text(category.label) },
                             modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                         )
@@ -606,6 +630,7 @@ fun ThemesScreen(
                             )
                             OutlinedButton(
                                 onClick = ::clearAllFilters,
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 modifier = Modifier
                                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                     .testTag("themes_empty_reset_filters_button"),
@@ -830,12 +855,19 @@ private fun ActiveThemeBannerCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                LucyCustomizedMascot(
-                    expression = LucyExpression.HAPPY,
-                    themeId = if (livePreviewEnabled) draftTheme.id else savedTheme.id,
-                    size = 44.dp,
-                    allowPreferredMoodOverride = true,
-                )
+                Surface(
+                    shape = CircleShape,
+                    color = LocalLucyTonalColors.current.containerLow,
+                ) {
+                    Box(modifier = Modifier.padding(4.dp)) {
+                        LucyCustomizedMascot(
+                            expression = LucyExpression.HAPPY,
+                            themeId = if (livePreviewEnabled) draftTheme.id else savedTheme.id,
+                            size = 42.dp,
+                            allowPreferredMoodOverride = true,
+                        )
+                    }
+                }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -900,6 +932,9 @@ private fun ActiveThemeBannerCard(
                     FilterChip(
                         selected = draftConfig.appearanceMode == mode,
                         onClick = { onStageAppearanceMode(mode) },
+                        shape = CircleShape,
+                        colors = lucyPillChipColors(),
+                        border = null,
                         label = {
                             Text(
                                 text = if (mode == AppearanceMode.SYSTEM) "Auto" else mode.label,
@@ -963,6 +998,7 @@ private fun ActiveThemeBannerCard(
             ) {
                 OutlinedButton(
                     onClick = onPreview,
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                     modifier = Modifier
                         .weight(1f)
@@ -976,6 +1012,7 @@ private fun ActiveThemeBannerCard(
                 if (onCustomize != null) {
                     OutlinedButton(
                         onClick = onCustomize,
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                         modifier = Modifier
                             .weight(1f)
@@ -990,6 +1027,7 @@ private fun ActiveThemeBannerCard(
                 Button(
                     onClick = onApplyStudioDraft,
                     enabled = hasPendingDraft || livePreviewEnabled,
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     modifier = Modifier
                         .weight(1.1f)
@@ -1006,24 +1044,21 @@ private fun ActiveThemeBannerCard(
             }
 
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 color = if (livePreviewEnabled) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.52f)
                 } else {
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                    LocalLucyTonalColors.current.containerLow
                 },
-                border = BorderStroke(
-                    width = 0.85.dp,
-                    color = if (livePreviewEnabled) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.outlineVariant
-                    },
-                ),
+                border = if (livePreviewEnabled) {
+                    BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary)
+                } else {
+                    null
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(LucyDimens.InputRadius))
                     .clickable { onToggleLivePreview(!livePreviewEnabled) }
                     .testTag("theme_studio_live_preview_row"),
             ) {
@@ -1096,17 +1131,20 @@ private fun RecentThemeMiniCard(
     unlocked: Boolean,
     onClick: () -> Unit,
 ) {
+    val isDark = LocalDarkTheme.current
+    val tonal = LocalLucyTonalColors.current
     Surface(
         modifier = Modifier
             .width(142.dp)
-            .clip(RoundedCornerShape(LucyDimens.TileRadius))
+            .clip(RoundedCornerShape(LucyDimens.InputRadius))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(LucyDimens.TileRadius),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+        shape = RoundedCornerShape(LucyDimens.InputRadius),
+        color = tonal.cardElevated,
+        shadowElevation = if (isDark) 0.dp else 2.dp,
         border = if (isActive) {
-            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+            BorderStroke(1.8.dp, MaterialTheme.colorScheme.primary)
         } else {
-            BorderStroke(0.85.dp, MaterialTheme.colorScheme.outlineVariant)
+            null
         },
     ) {
         Column {
@@ -1162,6 +1200,8 @@ private fun ThemeStudioRowCard(
     onToggleFavorite: () -> Unit,
     onDeleteCustomTheme: (() -> Unit)? = null,
 ) {
+    val isDark = LocalDarkTheme.current
+    val tonal = LocalLucyTonalColors.current
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -1172,11 +1212,12 @@ private fun ThemeStudioRowCard(
             }
             .testTag("theme_card_${spec.id}"),
         shape = RoundedCornerShape(LucyDimens.SectionRadius),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = if (LocalDarkTheme.current) 0.78f else 0.90f),
+        color = tonal.cardElevated,
+        shadowElevation = if (isDark) 0.dp else 2.dp,
         border = if (isActive) {
-            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+            BorderStroke(1.8.dp, MaterialTheme.colorScheme.primary)
         } else {
-            BorderStroke(0.85.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+            null
         },
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -1343,6 +1384,7 @@ private fun ThemeStudioRowCard(
                 if (unlocked && !isActive) {
                     OutlinedButton(
                         onClick = onApply,
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                     ) {
                         Text("Apply")
@@ -1421,7 +1463,7 @@ private fun ThemeLivePreviewDialog(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth(0.94f)
-                        .clip(RoundedCornerShape(24.dp))
+                        .clip(RoundedCornerShape(28.dp))
                         .testTag("theme_live_preview_dialog"),
                     color = MaterialTheme.colorScheme.background,
                     contentColor = MaterialTheme.colorScheme.onBackground,
@@ -1488,6 +1530,9 @@ private fun ThemeLivePreviewDialog(
                                 FilterChip(
                                     selected = !previewDarkVariant,
                                     onClick = { previewDarkVariant = false },
+                                    shape = CircleShape,
+                                    colors = lucyPillChipColors(),
+                                    border = null,
                                     label = { Text("Light") },
                                     modifier = Modifier
                                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -1496,6 +1541,9 @@ private fun ThemeLivePreviewDialog(
                                 FilterChip(
                                     selected = previewDarkVariant,
                                     onClick = { previewDarkVariant = true },
+                                    shape = CircleShape,
+                                    colors = lucyPillChipColors(),
+                                    border = null,
                                     label = { Text("Dark") },
                                     modifier = Modifier
                                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -1534,6 +1582,7 @@ private fun ThemeLivePreviewDialog(
                                 ) {
                                     OutlinedButton(
                                         onClick = onDismiss,
+                                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                                         modifier = Modifier
                                             .weight(1f)
                                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -1544,6 +1593,7 @@ private fun ThemeLivePreviewDialog(
                                     Button(
                                         onClick = { onApply(previewDarkVariant) },
                                         enabled = unlocked && (!isActive || previewDarkVariant != initialDarkVariant),
+                                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                                         modifier = Modifier
                                             .weight(1f)
                                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -1593,13 +1643,15 @@ private fun ThemePreviewComponentsCard(
     previewTheme: ThemeSpec,
 ) {
     val semantic = LocalLucySemanticColors.current
+    val tonal = LocalLucyTonalColors.current
+    val isDark = LocalDarkTheme.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // Dashboard Balance & Transactions card
         Surface(
-            color = MaterialTheme.colorScheme.surface,
+            color = tonal.cardElevated,
             contentColor = MaterialTheme.colorScheme.onSurface,
             shape = RoundedCornerShape(LucyDimens.SectionRadius),
-            border = BorderStroke(0.85.dp, MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = if (isDark) 0.dp else 2.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -1686,12 +1738,14 @@ private fun ThemePreviewComponentsCard(
                 ) {
                     Button(
                         onClick = {},
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier.weight(1f),
                     ) {
                         Text("Quick Add")
                     }
                     OutlinedButton(
                         onClick = {},
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier.weight(1f),
                     ) {
                         Text("Goals")
@@ -1702,10 +1756,10 @@ private fun ThemePreviewComponentsCard(
 
         // Sample Navigation Bar preview strip
         Surface(
-            color = MaterialTheme.colorScheme.surface,
+            color = tonal.cardElevated,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            shape = RoundedCornerShape(LucyDimens.TileRadius),
-            border = BorderStroke(0.85.dp, MaterialTheme.colorScheme.outlineVariant),
+            shape = RoundedCornerShape(LucyDimens.InputRadius),
+            shadowElevation = if (isDark) 0.dp else 2.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
@@ -1717,7 +1771,7 @@ private fun ThemePreviewComponentsCard(
             ) {
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = CircleShape,
                 ) {
                     Text(
                         text = "Home",
@@ -1813,7 +1867,7 @@ fun ThemeCustomizerDialog(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .heightIn(max = 760.dp)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(28.dp))
                 .testTag("theme_customizer_dialog"),
             color = MaterialTheme.colorScheme.background,
             contentColor = MaterialTheme.colorScheme.onBackground,
@@ -1857,8 +1911,8 @@ fun ThemeCustomizerDialog(
                 LucyTheme(themeConfig = draftConfig, systemIsDark = systemIsDark, reducedMotion = true) {
                     Surface(
                         color = MaterialTheme.colorScheme.background,
-                        shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                        shadowElevation = if (systemIsDark) 0.dp else 2.dp,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("customizer_live_preview"),
@@ -1888,6 +1942,9 @@ fun ThemeCustomizerDialog(
                             FilterChip(
                                 selected = draftMode == mode,
                                 onClick = { draftModeName = mode.name },
+                                shape = CircleShape,
+                                colors = lucyPillChipColors(),
+                                border = null,
                                 label = { Text(mode.label) },
                                 modifier = Modifier
                                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -1982,7 +2039,8 @@ fun ThemeCustomizerDialog(
                             label = { Text("Custom theme name") },
                             placeholder = { Text("e.g., Sunset Velvet") },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
+                            colors = lucyTonalFieldColors(),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("custom_theme_name_input"),
@@ -2014,6 +2072,7 @@ fun ThemeCustomizerDialog(
                                 onLivePreviewChange(null)
                                 onSaveCustomTheme(created, true)
                             },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -2052,6 +2111,7 @@ fun ThemeCustomizerDialog(
                                 onLivePreviewChange(null)
                                 onDismiss()
                             },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                 .testTag("customizer_cancel_button"),
@@ -2064,6 +2124,7 @@ fun ThemeCustomizerDialog(
                                 onLivePreviewChange(null)
                                 onApplyConfig(draftConfig)
                             },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                 .testTag("customizer_apply_button"),

@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -98,8 +99,12 @@ import com.lucy.app.ui.components.LucyGroupedSection
 import com.lucy.app.ui.components.LucyHairlineDivider
 import com.lucy.app.ui.components.LucyHeroSurface
 import com.lucy.app.ui.components.LucyStatusTag
+import com.lucy.app.ui.components.LucyTonalContainer
 import com.lucy.app.ui.components.lucyAnimateSize
+import com.lucy.app.ui.components.lucyPillChipColors
 import com.lucy.app.ui.feedback.LocalLucyFeedback
+import com.lucy.app.ui.theme.LocalDarkTheme
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.LocalReducedMotion
 import com.lucy.app.ui.theme.tabular
 import kotlinx.coroutines.launch
@@ -237,14 +242,14 @@ private fun HomeDashboardViewMode(
                     ) {
                         Text(
                             text = "Dashboard",
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = "${config.widgets.size} active widgets · ${state.activeCurrency}",
-                            style = MaterialTheme.typography.labelSmall.tabular(),
+                            style = MaterialTheme.typography.bodySmall.tabular(),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -255,7 +260,8 @@ private fun HomeDashboardViewMode(
                             feedback.playTap()
                             onEnterEditMode()
                         },
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("home_edit_dashboard_button"),
@@ -402,13 +408,16 @@ private fun HomeDashboardEditMode(
             .testTag("home_dashboard_edit_mode"),
     ) {
         val isWideViewport = maxWidth >= 600.dp
+        val tonal = LocalLucyTonalColors.current
+        val isDark = LocalDarkTheme.current
+        val pillColors = lucyPillChipColors()
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(horizontal = LucyDimens.ScreenHorizontal, vertical = LucyDimens.ScreenVertical),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             LucyHeroSurface(
                 accentColor = MaterialTheme.colorScheme.secondary,
@@ -524,6 +533,9 @@ private fun HomeDashboardEditMode(
                             )
                         },
                         label = { Text("Customize") },
+                        shape = CircleShape,
+                        colors = pillColors,
+                        border = null,
                         modifier = Modifier
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                             .testTag("dashboard_editor_controls_tab"),
@@ -542,6 +554,9 @@ private fun HomeDashboardEditMode(
                             )
                         },
                         label = { Text(if (previewMode) "Previewing" else "Preview Layout") },
+                        shape = CircleShape,
+                        colors = pillColors,
+                        border = null,
                         modifier = Modifier
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                             .testTag("dashboard_preview_mode_toggle"),
@@ -554,6 +569,7 @@ private fun HomeDashboardEditMode(
                                 previewMode = false
                             }
                         },
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         modifier = Modifier
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -631,9 +647,9 @@ private fun HomeDashboardEditMode(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Surface(
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = CircleShape,
                                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                        modifier = Modifier.size(36.dp),
+                                        modifier = Modifier.size(38.dp),
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Icon(
@@ -738,6 +754,9 @@ private fun HomeDashboardEditMode(
                                         editHint = null
                                     },
                                     label = { Text(option.label) },
+                                    shape = CircleShape,
+                                    colors = pillColors,
+                                    border = null,
                                     modifier = Modifier
                                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                         .testTag("dashboard_spacing_${option.storageKey}"),
@@ -763,6 +782,9 @@ private fun HomeDashboardEditMode(
                                         editHint = null
                                     },
                                     label = { Text(mode.label) },
+                                    shape = CircleShape,
+                                    colors = pillColors,
+                                    border = null,
                                     modifier = Modifier
                                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                         .testTag("dashboard_layout_${mode.storageKey}"),
@@ -865,17 +887,19 @@ private fun HomeDashboardEditMode(
                                     shape = RoundedCornerShape(LucyDimens.SectionRadius),
                                     color = when {
                                         isDragging -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                                        isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.20f)
-                                        else -> MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
+                                        isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f)
+                                        else -> tonal.cardElevated
                                     },
-                                    border = BorderStroke(
-                                        width = if (isSelected) 1.75.dp else 0.85.dp,
-                                        color = if (isSelected) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
-                                        },
-                                    ),
+                                    border = if (isSelected) {
+                                        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                                    } else {
+                                        null
+                                    },
+                                    shadowElevation = when {
+                                        isDragging -> 6.dp
+                                        !isDark -> 2.dp
+                                        else -> 0.dp
+                                    },
                                     tonalElevation = if (isDragging) 4.dp else 0.dp,
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -1146,6 +1170,9 @@ private fun HomeDashboardEditMode(
                                                             editHint = null
                                                         },
                                                         label = { Text(sizeOption.label) },
+                                                        shape = CircleShape,
+                                                        colors = pillColors,
+                                                        border = null,
                                                         modifier = Modifier
                                                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                                             .testTag(
@@ -1163,6 +1190,9 @@ private fun HomeDashboardEditMode(
                                                             editHint = null
                                                         },
                                                         label = { Text(styleOption.label) },
+                                                        shape = CircleShape,
+                                                        colors = pillColors,
+                                                        border = null,
                                                         modifier = Modifier
                                                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                                             .testTag(
@@ -1200,21 +1230,19 @@ private fun HomeDashboardEditMode(
                                         }
 
                                         if (isCardPreviewExpanded) {
-                                            Surface(
-                                                shape = RoundedCornerShape(12.dp),
-                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                                            LucyTonalContainer(
+                                                containerColor = tonal.containerLow,
+                                                shape = RoundedCornerShape(LucyDimens.TileRadius),
+                                                contentPadding = PaddingValues(8.dp),
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .testTag("dashboard_editor_preview_${widgetId.storageKey}"),
                                             ) {
-                                                Box(modifier = Modifier.padding(8.dp)) {
-                                                    DashboardWidgetContent(
-                                                        placement = placement,
-                                                        state = state,
-                                                        callbacks = previewCallbacks,
-                                                    )
-                                                }
+                                                DashboardWidgetContent(
+                                                    placement = placement,
+                                                    state = state,
+                                                    callbacks = previewCallbacks,
+                                                )
                                             }
                                         }
                                     }
@@ -1248,11 +1276,11 @@ private fun DashboardLivePreviewSection(
         )
     }
     val spacing = draftConfig.spacing
+    val tonal = LocalLucyTonalColors.current
 
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
+        shape = RoundedCornerShape(LucyDimens.SectionRadius),
+        color = tonal.containerLow,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("dashboard_live_preview_container"),

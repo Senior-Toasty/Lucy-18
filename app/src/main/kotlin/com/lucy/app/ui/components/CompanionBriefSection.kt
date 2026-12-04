@@ -124,6 +124,7 @@ private fun CompanionInsightRow(
             Row(modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
                     onClick = { onAction(actionTarget) },
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(LucyDimens.InputRadius),
                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                 ) {
                     Text(actionLabel)

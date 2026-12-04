@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
@@ -65,7 +66,9 @@ import com.lucy.app.ui.components.LucyHeroSurface
 import com.lucy.app.ui.components.LucyLoadingState
 import com.lucy.app.ui.components.LucySectionHeader
 import com.lucy.app.ui.components.LucyStatusTag
+import com.lucy.app.ui.theme.LocalDarkTheme
 import com.lucy.app.ui.theme.LocalLucySemanticColors
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.tabular
 import kotlinx.coroutines.launch
 import uniffi.lucy_core.GoalStatus
@@ -118,6 +121,8 @@ fun GoalDetailScreen(
             val summary = detail.summary
             val isArchived = summary.status == GoalStatus.ARCHIVED
             val semanticColors = LocalLucySemanticColors.current
+            val tonal = LocalLucyTonalColors.current
+            val isDark = LocalDarkTheme.current
             val accent = GoalStyleCatalog.parseHexColor(goal.color)
             val iconOption = GoalStyleCatalog.iconFor(goal.icon)
 
@@ -213,6 +218,7 @@ fun GoalDetailScreen(
                                         bannerError = null
                                         showContribute = true
                                     },
+                                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                     modifier = Modifier
                                         .weight(1f)
@@ -226,6 +232,7 @@ fun GoalDetailScreen(
                                         showWithdraw = true
                                     },
                                     enabled = summary.balanceMinor > 0L,
+                                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                     modifier = Modifier
                                         .weight(1f)
@@ -245,6 +252,7 @@ fun GoalDetailScreen(
                                     bannerError = null
                                     showEditGoal = true
                                 },
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                 modifier = Modifier
                                     .weight(1f)
@@ -271,6 +279,7 @@ fun GoalDetailScreen(
                                         }
                                     }
                                 },
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                 modifier = Modifier
                                     .weight(1f)
@@ -293,10 +302,11 @@ fun GoalDetailScreen(
                                 bannerError = null
                                 showDeleteGoalDialog = true
                             },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             colors = ButtonDefaults.outlinedButtonColors(
                                 contentColor = MaterialTheme.colorScheme.error,
                             ),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.55f)),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -401,11 +411,8 @@ fun GoalDetailScreen(
 
                         Surface(
                             shape = rowShape,
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-                            border = BorderStroke(
-                                width = 0.75.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-                            ),
+                            color = tonal.cardElevated,
+                            shadowElevation = if (isDark) 0.dp else 1.5.dp,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column {
@@ -413,16 +420,16 @@ fun GoalDetailScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                        .padding(horizontal = 16.dp, vertical = 10.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(
                                         modifier = Modifier.weight(1f),
-                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp),
                                     ) {
                                         Row(
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
                                             Text(
@@ -486,7 +493,7 @@ fun GoalDetailScreen(
                                     }
                                 }
                                 if (!isLast) {
-                                    LucyHairlineDivider(insetStart = 12.dp)
+                                    LucyHairlineDivider(insetStart = 16.dp)
                                 }
                             }
                         }

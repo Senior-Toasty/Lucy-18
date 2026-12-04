@@ -79,8 +79,11 @@ import com.lucy.app.ui.components.LucyStatusTag
 import com.lucy.app.ui.components.StreakFlameBadge
 import com.lucy.app.ui.components.XpProgressCard
 import com.lucy.app.ui.components.formatWholeNumber
+import com.lucy.app.ui.components.lucyPillChipColors
+import com.lucy.app.ui.components.lucyTonalFieldColors
 import com.lucy.app.ui.theme.LocalDarkTheme
 import com.lucy.app.ui.theme.LocalLucySemanticColors
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.LocalThemeSpec
 import com.lucy.app.ui.theme.RarityColors
 import com.lucy.app.ui.theme.tabular
@@ -154,6 +157,9 @@ internal fun RewardsContent(
 ) {
     val streak = state.streakEvaluation
     val semantic = LocalLucySemanticColors.current
+    val tonal = LocalLucyTonalColors.current
+    val isDark = LocalDarkTheme.current
+    val pillColors = lucyPillChipColors()
     var inspectedBadge by remember { mutableStateOf<BadgeDisplayItem?>(null) }
     var activeLesson by remember { mutableStateOf<ConceptLessonDefinition?>(null) }
 
@@ -186,12 +192,20 @@ internal fun RewardsContent(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f),
                 ) {
-                    LucyCustomizedMascot(
-                        expression = headerExpression,
-                        themeId = activeThemeId,
-                        size = 48.dp,
-                        allowPreferredMoodOverride = true,
-                    )
+                    Surface(
+                        shape = CircleShape,
+                        color = tonal.cardElevated,
+                        shadowElevation = if (isDark) 0.dp else 2.dp,
+                    ) {
+                        Box(modifier = Modifier.padding(4.dp)) {
+                            LucyCustomizedMascot(
+                                expression = headerExpression,
+                                themeId = activeThemeId,
+                                size = 48.dp,
+                                allowPreferredMoodOverride = true,
+                            )
+                        }
+                    }
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             text = "Progression & Rewards",
@@ -211,7 +225,7 @@ internal fun RewardsContent(
 
         if (onOpenMascotStudio != null) {
             item {
-                LucyGroupedSection(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+                LucyGroupedSection(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -236,6 +250,7 @@ internal fun RewardsContent(
                         }
                         OutlinedButton(
                             onClick = onOpenMascotStudio,
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             modifier = Modifier
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -291,6 +306,7 @@ internal fun RewardsContent(
                     )
                     Button(
                         onClick = onOpenDailyClaim,
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -300,6 +316,7 @@ internal fun RewardsContent(
                 } else {
                     OutlinedButton(
                         onClick = onOpenDailyClaim,
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -313,10 +330,15 @@ internal fun RewardsContent(
         // Tabs: Badges / Missions / Collections / Stats
         item {
             val selectedIndex = RewardsTab.entries.indexOf(state.selectedTab).coerceAtLeast(0)
-            Column {
+            Surface(
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                color = tonal.cardElevated,
+                shadowElevation = if (isDark) 0.dp else 1.5.dp,
+            ) {
                 PrimaryTabRow(
                     selectedTabIndex = selectedIndex,
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                    containerColor = tonal.cardElevated,
+                    divider = {},
                 ) {
                     Tab(
                         selected = state.selectedTab == RewardsTab.BADGES,
@@ -401,7 +423,6 @@ internal fun RewardsContent(
                         }
                     }
                 }
-                LucyHairlineDivider()
             }
         }
 
@@ -416,8 +437,7 @@ internal fun RewardsContent(
                     } else {
                         semantic.income.copy(alpha = 0.14f)
                     },
-                    borderColor = if (isError) MaterialTheme.colorScheme.error else semantic.income,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -450,8 +470,8 @@ internal fun RewardsContent(
                     state.selectedFilter != BadgeFilter.ALL ||
                     state.selectedCategory != null ||
                     state.selectedRarity != null
-                LucyGroupedSection(contentPadding = PaddingValues(10.dp)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LucyGroupedSection(contentPadding = PaddingValues(14.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             value = state.searchQuery,
                             onValueChange = onSearchQueryChange,
@@ -471,7 +491,8 @@ internal fun RewardsContent(
                                 }
                             },
                             singleLine = true,
-                            shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
+                            colors = lucyTonalFieldColors(),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("badges_search_input"),
@@ -483,6 +504,9 @@ internal fun RewardsContent(
                                     selected = state.selectedFilter == filter,
                                     onClick = { onSelectFilter(filter) },
                                     label = { Text(filter.label) },
+                                    shape = CircleShape,
+                                    colors = pillColors,
+                                    border = null,
                                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                                 )
                             }
@@ -494,6 +518,9 @@ internal fun RewardsContent(
                                     selected = state.selectedCategory == null,
                                     onClick = { onSelectCategory(null) },
                                     label = { Text("All Categories") },
+                                    shape = CircleShape,
+                                    colors = pillColors,
+                                    border = null,
                                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                                 )
                             }
@@ -511,6 +538,9 @@ internal fun RewardsContent(
                                             style = MaterialTheme.typography.labelLarge.tabular(),
                                         )
                                     },
+                                    shape = CircleShape,
+                                    colors = pillColors,
+                                    border = null,
                                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                                 )
                             }
@@ -522,6 +552,9 @@ internal fun RewardsContent(
                                     selected = state.selectedRarity == null,
                                     onClick = { onSelectRarity(null) },
                                     label = { Text("All Rarities") },
+                                    shape = CircleShape,
+                                    colors = pillColors,
+                                    border = null,
                                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                                 )
                             }
@@ -533,6 +566,9 @@ internal fun RewardsContent(
                                         onSelectRarity(if (state.selectedRarity == rarity) null else rarity)
                                     },
                                     label = { Text(label) },
+                                    shape = CircleShape,
+                                    colors = pillColors,
+                                    border = null,
                                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                                 )
                             }
@@ -726,6 +762,9 @@ internal fun RewardsContent(
                                     selected = state.selectedCollectibleFilter == filter,
                                     onClick = { onSelectCollectibleFilter(filter) },
                                     label = { Text(filter.label) },
+                                    shape = CircleShape,
+                                    colors = pillColors,
+                                    border = null,
                                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                                 )
                             }
@@ -877,7 +916,6 @@ private fun BadgeCard(
 
     LucyGroupedSection(
         modifier = Modifier.alpha(contentAlpha),
-        borderColor = if (item.isUnlocked) palette.container.copy(alpha = 0.85f) else null,
     ) {
         Row(
             modifier = Modifier
@@ -1152,7 +1190,6 @@ private fun MissionCard(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("mission_card_${status.id}"),
-        borderColor = if (status.isClaimable) semantic.income else null,
         contentPadding = PaddingValues(LucyDimens.CardPadding),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1327,7 +1364,6 @@ private fun ConceptLessonCard(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("lesson_card_${lesson.id}"),
-        borderColor = if (isCompleted) semantic.income.copy(alpha = 0.45f) else null,
         contentPadding = PaddingValues(LucyDimens.CardPadding),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1452,16 +1488,13 @@ private fun ConceptLessonQuizDialog(
                                 color = if (isSelected) {
                                     MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
                                 } else {
-                                    MaterialTheme.colorScheme.surface
+                                    LocalLucyTonalColors.current.containerLow
                                 },
-                                border = BorderStroke(
-                                    width = if (isSelected) 1.5.dp else 1.dp,
-                                    color = if (isSelected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.outlineVariant
-                                    },
-                                ),
+                                border = if (isSelected) {
+                                    BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                                } else {
+                                    null
+                                },
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -1560,7 +1593,6 @@ private fun MilestoneCollectionCard(item: CollectionDisplayItem) {
         modifier = Modifier
             .fillMaxWidth()
             .testTag("collection_card_${def.id}"),
-        borderColor = if (item.isCompleted) semantic.income else null,
         contentPadding = PaddingValues(LucyDimens.CardPadding),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1686,7 +1718,6 @@ private fun CollectibleShowcaseCard(
             .fillMaxWidth()
             .alpha(if (item.isUnlocked) 1f else 0.78f)
             .testTag("collectible_card_${def.id}"),
-        borderColor = if (item.isUnlocked) palette.container.copy(alpha = 0.9f) else null,
         contentPadding = PaddingValues(LucyDimens.CardPadding),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

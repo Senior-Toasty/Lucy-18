@@ -70,8 +70,7 @@ fun XpProgressCard(
     val progress = (levelInfo.progressBps.toInt().coerceIn(0, 10_000)) / 10_000f
     LucyGroupedSection(
         modifier = modifier.fillMaxWidth(),
-        borderColor = semantic.xp.copy(alpha = 0.30f),
-        contentPadding = PaddingValues(if (compact) 10.dp else 12.dp),
+        contentPadding = PaddingValues(if (compact) 12.dp else 14.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
@@ -859,16 +858,16 @@ fun GoalMilestonesStrip(
             val reached = entity?.currentlyReached == true
             val previouslyReached = !reached && (entity?.rewardGranted == true)
             val fillColor = when {
-                reached && pct == 100 -> semantic.income.copy(alpha = 0.20f)
-                reached -> accentColor.copy(alpha = 0.18f)
-                previouslyReached -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
-                else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                reached && pct == 100 -> semantic.income.copy(alpha = 0.16f)
+                reached -> accentColor.copy(alpha = 0.14f)
+                previouslyReached -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+                else -> com.lucy.app.ui.theme.LocalLucyTonalColors.current.containerLow
             }
             val borderColor = when {
-                reached && pct == 100 -> semantic.income
-                reached -> accentColor
-                previouslyReached -> MaterialTheme.colorScheme.secondary
-                else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+                reached && pct == 100 -> semantic.income.copy(alpha = 0.55f)
+                reached -> accentColor.copy(alpha = 0.55f)
+                previouslyReached -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)
+                else -> null
             }
             val textColor = when {
                 reached && pct == 100 -> semantic.income
@@ -892,13 +891,13 @@ fun GoalMilestonesStrip(
                     .semantics {
                         contentDescription = "$pct% milestone $statusDesc"
                     },
-                shape = RoundedCornerShape(LucyDimens.TileRadius),
+                shape = CircleShape,
                 color = fillColor,
-                border = BorderStroke(1.dp, borderColor),
+                border = borderColor?.let { BorderStroke(1.dp, it) },
             ) {
                 Text(
                     text = "$labelPrefix$pct%",
-                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 4.dp),
+                    modifier = Modifier.padding(vertical = 5.dp, horizontal = 4.dp),
                     style = MaterialTheme.typography.labelSmall.tabular(),
                     fontWeight = if (reached || previouslyReached) FontWeight.Bold else FontWeight.Medium,
                     color = textColor,

@@ -33,6 +33,7 @@ import com.lucy.app.core.analytics.CategorySpendSlice
 import com.lucy.app.core.analytics.DailyBarPoint
 import com.lucy.app.core.money.CurrencyFormatter
 import com.lucy.app.ui.theme.LocalLucySemanticColors
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.tabular
 import uniffi.lucy_core.CurrencyInfo
 import java.math.BigDecimal
@@ -62,7 +63,7 @@ fun CategoryDonutChart(
     currencies: List<CurrencyInfo>,
     modifier: Modifier = Modifier,
 ) {
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val trackColor = LocalLucyTonalColors.current.containerMid
     val totalFormatted = remember(totalExpenseMinor, currency, currencies) {
         CurrencyFormatter.formatMinor(totalExpenseMinor, currency, currencies)
     }
@@ -203,7 +204,7 @@ fun DailyCashflowBarChart(
     modifier: Modifier = Modifier,
 ) {
     val semanticColors = LocalLucySemanticColors.current
-    val gridColor = MaterialTheme.colorScheme.surfaceVariant
+    val gridColor = LocalLucyTonalColors.current.hairline
     val prepared = remember(points, currency, currencies) {
         val maxMinor = points.maxOfOrNull { maxOf(it.incomeMinor, it.expenseMinor) }?.coerceAtLeast(1L) ?: 1L
         val maxBd = BigDecimal.valueOf(maxMinor)
@@ -260,7 +261,7 @@ fun DailyCashflowBarChart(
             val slotWidth = w / slotCount
             val barWidth = (slotWidth * 0.28f).coerceAtLeast(6f)
             val gap = (slotWidth * 0.08f).coerceAtLeast(2f)
-            val barCorner = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+            val barCorner = CornerRadius(6.dp.toPx(), 6.dp.toPx())
             val minBarH = 4.dp.toPx()
 
             drawLine(

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Clear
@@ -76,6 +77,8 @@ import com.lucy.app.ui.components.LucyScreenHeader
 import com.lucy.app.ui.components.LucySectionHeader
 import com.lucy.app.ui.components.LucyStatusTag
 import com.lucy.app.ui.components.lucyAnimateSize
+import com.lucy.app.ui.components.lucyPillChipColors
+import com.lucy.app.ui.components.lucyTonalFieldColors
 import com.lucy.app.ui.theme.LocalLucySemanticColors
 import com.lucy.app.ui.theme.tabular
 import kotlinx.coroutines.launch
@@ -384,7 +387,8 @@ fun GoalsContent(
                 // Organization Bar (Search, Filter & Sort)
                 if (hasAnyGoals) {
                     item {
-                        LucyGroupedSection(contentPadding = PaddingValues(10.dp)) {
+                        val pillColors = lucyPillChipColors()
+                        LucyGroupedSection(contentPadding = PaddingValues(14.dp)) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedTextField(
                                     value = state.searchQuery,
@@ -406,7 +410,8 @@ fun GoalsContent(
                                             }
                                         }
                                     },
-                                    shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                                    shape = RoundedCornerShape(LucyDimens.InputRadius),
+                                    colors = lucyTonalFieldColors(),
                                     singleLine = true,
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -422,6 +427,9 @@ fun GoalsContent(
                                             selected = state.filter == option,
                                             onClick = { onFilterChange(option) },
                                             label = { Text(option.label) },
+                                            shape = CircleShape,
+                                            colors = pillColors,
+                                            border = null,
                                             modifier = Modifier
                                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                                 .testTag("goal_filter_${option.name}"),
@@ -447,6 +455,9 @@ fun GoalsContent(
                                             selected = state.sortOption == sort,
                                             onClick = { onSortChange(sort) },
                                             label = { Text(sort.label) },
+                                            shape = CircleShape,
+                                            colors = pillColors,
+                                            border = null,
                                             modifier = Modifier
                                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                                 .testTag("goal_sort_${sort.name}"),
@@ -828,6 +839,7 @@ private fun GoalCard(
         ) {
             Button(
                 onClick = onContribute,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 modifier = Modifier
                     .weight(1f)
@@ -838,6 +850,7 @@ private fun GoalCard(
             OutlinedButton(
                 onClick = onWithdraw,
                 enabled = item.summary.balanceMinor > 0L,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 modifier = Modifier
                     .weight(1f)

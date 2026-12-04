@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -51,6 +52,8 @@ import com.lucy.app.ui.navigation.GoalsRoute
 import com.lucy.app.ui.navigation.HomeRoute
 import com.lucy.app.ui.navigation.RewardsRoute
 import com.lucy.app.ui.navigation.TransactionsRoute
+import com.lucy.app.ui.theme.LocalDarkTheme
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.tabular
 
 @Immutable
@@ -156,13 +159,15 @@ fun LucyTutorialOverlay(
             ),
         contentAlignment = if (dockAtTop) Alignment.TopCenter else Alignment.BottomCenter,
     ) {
+        val isDark = LocalDarkTheme.current
+        val tonal = LocalLucyTonalColors.current
         Surface(
             shape = RoundedCornerShape(LucyDimens.HeroRadius),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
+            color = tonal.cardElevated,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            tonalElevation = 6.dp,
-            shadowElevation = 8.dp,
-            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.80f)),
+            tonalElevation = if (isDark) 3.dp else 0.dp,
+            shadowElevation = if (isDark) 4.dp else 10.dp,
+            border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
             modifier = Modifier
                 .fillMaxWidth()
                 .lucyAnimateSize()
@@ -194,9 +199,9 @@ fun LucyTutorialOverlay(
                             modifier = Modifier.weight(1f),
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(8.dp),
+                                shape = CircleShape,
                                 color = MaterialTheme.colorScheme.primaryContainer,
-                                modifier = Modifier.size(26.dp),
+                                modifier = Modifier.size(28.dp),
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
@@ -254,7 +259,7 @@ fun LucyTutorialOverlay(
                     )
 
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -263,7 +268,7 @@ fun LucyTutorialOverlay(
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             fontWeight = FontWeight.Medium,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                         )
                     }
 
@@ -275,6 +280,7 @@ fun LucyTutorialOverlay(
                         if (!isFirst) {
                             OutlinedButton(
                                 onClick = { onStepChange(step.index - 1) },
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                 modifier = Modifier
                                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -285,6 +291,7 @@ fun LucyTutorialOverlay(
                         }
                         OutlinedButton(
                             onClick = { onPause(step.index) },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             modifier = Modifier
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -300,6 +307,7 @@ fun LucyTutorialOverlay(
                                     onStepChange(step.index + 1)
                                 }
                             },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                             modifier = Modifier
                                 .weight(1f)

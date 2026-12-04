@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -74,9 +75,11 @@ import com.lucy.app.ui.components.LucyStatusTag
 import com.lucy.app.ui.components.MascotItemMiniPreviewCanvas
 import com.lucy.app.ui.components.formatWholeNumber
 import com.lucy.app.ui.components.lucyAnimateSize
+import com.lucy.app.ui.components.lucyPillChipColors
 import com.lucy.app.ui.feedback.LocalLucyFeedback
 import com.lucy.app.ui.theme.LocalDarkTheme
 import com.lucy.app.ui.theme.LocalLucySemanticColors
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.LocalThemeSpec
 import com.lucy.app.ui.theme.tabular
 import kotlinx.coroutines.launch
@@ -236,13 +239,7 @@ fun MascotCustomizationScreen(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(LucyDimens.HeroRadius),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(
-                                alpha = if (isDark) 0.50f else 0.70f,
-                            ),
-                            border = BorderStroke(
-                                1.dp,
-                                resolvedPreview.primaryAccent.copy(alpha = 0.35f),
-                            ),
+                            color = LocalLucyTonalColors.current.containerLow,
                         ) {
                             Box(
                                 modifier = Modifier
@@ -362,6 +359,9 @@ fun MascotCustomizationScreen(
                                     feedback.playTap()
                                     stagePreviewPoseName = pose.name
                                 },
+                                shape = CircleShape,
+                                colors = lucyPillChipColors(),
+                                border = null,
                                 label = {
                                     Text(
                                         text = label,
@@ -395,6 +395,9 @@ fun MascotCustomizationScreen(
                             selectedCategoryName = category.name
                             compatibilityMessage = null
                         },
+                        shape = CircleShape,
+                        colors = lucyPillChipColors(),
+                        border = null,
                         label = {
                             Text(
                                 text = category.label,
@@ -430,6 +433,9 @@ fun MascotCustomizationScreen(
                             feedback.playTap()
                             selectedAccessFilterName = accessFilter.name
                         },
+                        shape = CircleShape,
+                        colors = lucyPillChipColors(),
+                        border = null,
                         label = {
                             Text(
                                 text = accessFilter.label,
@@ -554,6 +560,7 @@ fun MascotCustomizationScreen(
                                     feedback.playTap()
                                     selectedAccessFilterName = MascotAccessFilter.ALL.name
                                 },
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 modifier = Modifier
                                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                     .testTag("mascot_filter_reset_empty"),
@@ -606,8 +613,9 @@ fun MascotCustomizationScreen(
 
         // Pinned Responsive Single-Row Bottom Action Bar (320dp+ safe)
         Surface(
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
-            tonalElevation = 3.dp,
+            color = LocalLucyTonalColors.current.cardElevated,
+            tonalElevation = if (isDark) 2.dp else 0.dp,
+            shadowElevation = if (isDark) 0.dp else 4.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .lucyAnimateSize(),
@@ -686,6 +694,7 @@ fun MascotCustomizationScreen(
                                 OutlinedButton(
                                     onClick = onResetClick,
                                     enabled = !isSaving,
+                                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                                     contentPadding = PaddingValues(horizontal = 10.dp),
                                     modifier = Modifier
                                         .defaultMinSize(
@@ -716,6 +725,7 @@ fun MascotCustomizationScreen(
                         OutlinedButton(
                             onClick = onCancelClick,
                             enabled = !isSaving,
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             contentPadding = PaddingValues(horizontal = if (isNarrow) 10.dp else 16.dp),
                             modifier = Modifier
                                 .weight(1f)
@@ -733,6 +743,7 @@ fun MascotCustomizationScreen(
                         Button(
                             onClick = onApplyClick,
                             enabled = hasUnsavedChanges && lockedDraftItems.isEmpty() && !isSaving,
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             contentPadding = PaddingValues(horizontal = if (isNarrow) 10.dp else 16.dp),
                             modifier = Modifier
                                 .weight(1.15f)
@@ -779,8 +790,8 @@ fun MascotCustomizationScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(LucyDimens.TileRadius),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (isDark) 0.55f else 0.70f),
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
+                            color = LocalLucyTonalColors.current.containerLow,
                         ) {
                             Box(
                                 modifier = Modifier.padding(4.dp),
@@ -895,6 +906,7 @@ fun MascotCustomizationScreen(
                         }
                     },
                     enabled = canAfford && !isPurchasing && !isPendingAccountTransition,
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     modifier = Modifier
                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                         .testTag("shop_confirm_purchase_button"),
@@ -947,20 +959,21 @@ private fun MascotCosmeticItemCard(
     onBuyClick: () -> Unit,
 ) {
     val isDark = LocalDarkTheme.current
+    val tonal = LocalLucyTonalColors.current
     val semantic = LocalLucySemanticColors.current
     val shopPrice = (item.unlockRequirement as? MascotUnlockRequirement.CoinShopUnlock)?.priceCoins
     val canAffordShop = shopPrice != null && coinBalance >= shopPrice
     val effectiveEquippedSaved = isUnlocked && isEquippedSaved
-    val borderColor = when {
-        isSelectedInDraft && !isUnlocked -> MaterialTheme.colorScheme.error
-        isSelectedInDraft -> MaterialTheme.colorScheme.primary
-        effectiveEquippedSaved -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.65f)
-        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isDark) 0.55f else 0.70f)
+    val highlightBorder = when {
+        isSelectedInDraft && !isUnlocked -> BorderStroke(1.5.dp, MaterialTheme.colorScheme.error)
+        isSelectedInDraft -> BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        effectiveEquippedSaved -> BorderStroke(1.2.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.65f))
+        else -> null
     }
     val containerColor = when {
         isSelectedInDraft && !isUnlocked -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.24f)
         isSelectedInDraft -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.34f else 0.42f)
-        else -> MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.80f else 0.92f)
+        else -> tonal.cardElevated
     }
 
     val statusLabel = when {
@@ -990,15 +1003,16 @@ private fun MascotCosmeticItemCard(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 56.dp)
-            .clip(RoundedCornerShape(LucyDimens.TileRadius))
+            .clip(RoundedCornerShape(LucyDimens.InputRadius))
             .clickable(onClick = onClick)
             .semantics {
                 stateDescription = statusLabel
             }
             .testTag("mascot_item_${item.id}"),
-        shape = RoundedCornerShape(LucyDimens.TileRadius),
+        shape = RoundedCornerShape(LucyDimens.InputRadius),
         color = containerColor,
-        border = BorderStroke(if (isSelectedInDraft) 1.5.dp else 0.85.dp, borderColor),
+        shadowElevation = if (isDark) 0.dp else 1.5.dp,
+        border = highlightBorder,
     ) {
         Row(
             modifier = Modifier
@@ -1009,7 +1023,7 @@ private fun MascotCosmeticItemCard(
         ) {
             Surface(
                 shape = RoundedCornerShape(LucyDimens.TileRadius),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (isDark) 0.55f else 0.70f),
+                color = tonal.containerLow,
             ) {
                 Box(
                     modifier = Modifier.padding(3.dp),
@@ -1091,6 +1105,7 @@ private fun MascotCosmeticItemCard(
                 Button(
                     onClick = onBuyClick,
                     enabled = canAffordShop && !isPurchaseBusy,
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                     modifier = Modifier
                         .defaultMinSize(minWidth = LucyDimens.MinTouchTarget, minHeight = LucyDimens.MinTouchTarget)

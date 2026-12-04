@@ -27,9 +27,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Category
@@ -85,17 +85,21 @@ import com.lucy.app.ui.components.LucyFeedbackBanner
 import com.lucy.app.ui.components.LucyGroupedActionRow
 import com.lucy.app.ui.components.LucyGroupedSection
 import com.lucy.app.ui.components.LucyHairlineDivider
+import com.lucy.app.ui.components.LucyHeroSurface
 import com.lucy.app.ui.components.LucyCustomizedMascot
 import com.lucy.app.ui.components.LucyScreenHeader
 import com.lucy.app.ui.components.LucySectionHeader
 import com.lucy.app.ui.components.LucyStatusTag
 import com.lucy.app.ui.components.ThemePreviewMiniCanvas
 import com.lucy.app.ui.components.decimalPrecisionLabel
+import com.lucy.app.ui.components.lucyPillChipColors
+import com.lucy.app.ui.components.lucyTonalFieldColors
 import com.lucy.app.ui.feedback.LocalLucyFeedback
 import com.lucy.app.ui.navigation.NavigationTabCatalog
 import com.lucy.app.ui.theme.AppearanceModeSelectorCard
 import com.lucy.app.ui.theme.CustomAccentPickerCard
 import com.lucy.app.ui.theme.LocalDarkTheme
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.LocalReducedMotion
 import com.lucy.app.ui.theme.LocalThemeSpec
 import com.lucy.app.ui.theme.ThemeCatalog
@@ -163,6 +167,7 @@ fun SettingsScreen(
     val feedback = LocalLucyFeedback.current
     val reducedMotionActive = LocalReducedMotion.current
     val isDark = LocalDarkTheme.current
+    val tonal = LocalLucyTonalColors.current
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
 
     var displayName by rememberSaveable(state.profile?.displayName) {
@@ -345,7 +350,7 @@ fun SettingsScreen(
 
         item {
             LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = displayName,
                         onValueChange = {
@@ -354,7 +359,8 @@ fun SettingsScreen(
                         },
                         label = { Text("Display name") },
                         singleLine = true,
-                        shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
+                        colors = lucyTonalFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                     )
 
@@ -362,17 +368,16 @@ fun SettingsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                            .clip(RoundedCornerShape(LucyDimens.TileRadius))
+                            .clip(RoundedCornerShape(LucyDimens.InputRadius))
                             .clickable { showCurrencyPicker = true }
                             .testTag("settings_currency_picker_button"),
-                        shape = RoundedCornerShape(LucyDimens.TileRadius),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.36f),
-                        border = BorderStroke(0.85.dp, MaterialTheme.colorScheme.outlineVariant),
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
+                        color = tonal.containerLow,
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -400,11 +405,22 @@ fun SettingsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            Icon(
-                                imageVector = Icons.Filled.Search,
-                                contentDescription = "Search and change default currency",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            Surface(
+                                shape = CircleShape,
+                                color = tonal.cardElevated,
+                                modifier = Modifier.size(36.dp),
+                            ) {
+                                androidx.compose.foundation.layout.Box(
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Search,
+                                        contentDescription = "Search and change default currency",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -432,6 +448,7 @@ fun SettingsScreen(
                                 }
                             }
                         },
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -448,28 +465,14 @@ fun SettingsScreen(
                     title = "Currency Converter & Exchange Rates",
                     subtitle = "Compare live & offline rates across supported currencies",
                     leadingIcon = Icons.Filled.CurrencyExchange,
-                    trailing = {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
                     onClick = onOpenCurrencyViewer,
                     modifier = Modifier.testTag("open_currency_viewer_button"),
                 )
-                LucyHairlineDivider(insetStart = 52.dp)
+                LucyHairlineDivider(insetStart = 66.dp)
                 LucyGroupedActionRow(
                     title = "Manage Categories (${state.categories.size})",
                     subtitle = "Add, edit, or organize income and expense categories",
                     leadingIcon = Icons.Outlined.Category,
-                    trailing = {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
                     onClick = onOpenCategoryManager,
                 )
             }
@@ -487,7 +490,7 @@ fun SettingsScreen(
                     checked = state.preferences.dailyReminderEnabled,
                     onCheckedChange = { enabled -> requestReminderToggle("daily", enabled) },
                 )
-                LucyHairlineDivider(insetStart = 12.dp)
+                LucyHairlineDivider(insetStart = 16.dp)
                 SettingsToggleRow(
                     title = "Goal Deadline Nudges",
                     subtitle = "Remind when an active savings goal is due within 3 days or overdue",
@@ -514,6 +517,9 @@ fun SettingsScreen(
                                 FilterChip(
                                     selected = state.preferences.dailyReminderHour == option.hour,
                                     onClick = { onSetDailyReminderHour(option.hour) },
+                                    shape = CircleShape,
+                                    colors = lucyPillChipColors(),
+                                    border = null,
                                     label = {
                                         Text(
                                             text = option.label,
@@ -539,6 +545,7 @@ fun SettingsScreen(
                     if (notificationPermissionDenied) {
                         OutlinedButton(
                             onClick = { openAppNotificationSettings(context) },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -628,6 +635,7 @@ fun SettingsScreen(
                             feedback.playTap()
                             onOpenCloudAccount()
                         },
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -656,6 +664,7 @@ fun SettingsScreen(
                                 }
                             },
                             enabled = !accountActionBusy,
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -685,6 +694,7 @@ fun SettingsScreen(
                             exportDocumentLauncher.launch("lucy-backup-${state.todayIsoDate}.json")
                         },
                         enabled = !backupBusy,
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -698,6 +708,7 @@ fun SettingsScreen(
                             )
                         },
                         enabled = !backupBusy,
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -724,12 +735,9 @@ fun SettingsScreen(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(LucyDimens.HeroRadius),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.86f else 0.94f),
-                border = BorderStroke(
-                    1.dp,
-                    activeTheme.colorScheme.primary.copy(alpha = if (isDark) 0.42f else 0.28f),
-                ),
-                tonalElevation = 2.dp,
+                color = tonal.cardElevated,
+                shadowElevation = if (isDark) 0.dp else 3.dp,
+                tonalElevation = if (isDark) 2.dp else 0.dp,
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     ThemePreviewMiniCanvas(
@@ -744,16 +752,25 @@ fun SettingsScreen(
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            LucyCustomizedMascot(
-                                expression = LucyExpression.HAPPY,
-                                themeId = effectiveTheme.id,
-                                size = 52.dp,
-                                configOverride = state.activeMascotConfig,
-                                allowPreferredMoodOverride = true,
-                            )
+                            Surface(
+                                shape = CircleShape,
+                                color = tonal.containerLow,
+                            ) {
+                                androidx.compose.foundation.layout.Box(
+                                    modifier = Modifier.padding(6.dp),
+                                ) {
+                                    LucyCustomizedMascot(
+                                        expression = LucyExpression.HAPPY,
+                                        themeId = effectiveTheme.id,
+                                        size = 48.dp,
+                                        configOverride = state.activeMascotConfig,
+                                        allowPreferredMoodOverride = true,
+                                    )
+                                }
+                            }
                             Column(
                                 modifier = Modifier.weight(1f),
                                 verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -787,6 +804,7 @@ fun SettingsScreen(
                                 feedback.playTap()
                                 onOpenThemes()
                             },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -799,6 +817,7 @@ fun SettingsScreen(
                                 feedback.playTap()
                                 onOpenMascotStudio()
                             },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -812,6 +831,7 @@ fun SettingsScreen(
                                     feedback.playTap()
                                     showThemeCustomizer = true
                                 },
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -863,6 +883,7 @@ fun SettingsScreen(
                                     feedback.playTap()
                                     onResetDefaultTheme()
                                 },
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -900,6 +921,7 @@ fun SettingsScreen(
                             feedback.playTap()
                             onOpenDashboardCustomization()
                         },
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -953,6 +975,7 @@ fun SettingsScreen(
                                         feedback.playTap()
                                         onOpenDestination(hiddenTab)
                                     },
+                                    shape = CircleShape,
                                     leadingIcon = {
                                         Icon(
                                             imageVector = meta.icon,
@@ -974,6 +997,7 @@ fun SettingsScreen(
                             feedback.playTap()
                             onOpenNavigationSettings()
                         },
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -1008,6 +1032,7 @@ fun SettingsScreen(
                                 feedback.playTap()
                                 onResumeTutorial()
                             },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -1021,6 +1046,7 @@ fun SettingsScreen(
                             feedback.playTap()
                             onReplayTutorial()
                         },
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -1044,14 +1070,14 @@ fun SettingsScreen(
                     checked = state.preferences.soundEnabled,
                     onCheckedChange = onSetSoundEnabled,
                 )
-                LucyHairlineDivider(insetStart = 12.dp)
+                LucyHairlineDivider(insetStart = 16.dp)
                 SettingsToggleRow(
                     title = "Haptic Feedback",
                     subtitle = "Gentle tactile pulse on actions and check-ins",
                     checked = state.preferences.hapticsEnabled,
                     onCheckedChange = onSetHapticsEnabled,
                 )
-                LucyHairlineDivider(insetStart = 12.dp)
+                LucyHairlineDivider(insetStart = 16.dp)
                 SettingsToggleRow(
                     title = "Ambient Particles",
                     subtitle = if (reducedMotionActive) {
@@ -1087,7 +1113,7 @@ fun SettingsScreen(
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                             .clickable { onSetMotionPreference(pref) }
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(
@@ -1108,7 +1134,7 @@ fun SettingsScreen(
                         }
                     }
                     if (index < MotionPreference.entries.lastIndex) {
-                        LucyHairlineDivider(insetStart = 12.dp)
+                        LucyHairlineDivider(insetStart = 16.dp)
                     }
                 }
             }
@@ -1321,7 +1347,7 @@ private fun SettingsToggleRow(
             .fillMaxWidth()
             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {

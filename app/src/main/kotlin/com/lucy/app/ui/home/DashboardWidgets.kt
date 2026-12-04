@@ -86,7 +86,9 @@ import com.lucy.app.ui.components.LucyStatusTag
 import com.lucy.app.ui.components.StreakFlameBadge
 import com.lucy.app.ui.components.XpProgressCard
 import com.lucy.app.ui.components.formatWholeNumber
+import com.lucy.app.ui.theme.LocalDarkTheme
 import com.lucy.app.ui.theme.LocalLucySemanticColors
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.LocalThemeSpec
 import com.lucy.app.ui.theme.tabular
 import uniffi.lucy_core.CurrencyInfo
@@ -380,17 +382,26 @@ private fun QuickActionsWidget(
             }
         }
     } else if (placement.style == DashboardWidgetStyle.CARDS) {
+        val tonal = LocalLucyTonalColors.current
+        val isDark = LocalDarkTheme.current
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             actions.forEach { (label, _, action) ->
+                val isPrimary = label == "+ Entry"
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    tonalElevation = if (label == "+ Entry") 3.dp else 1.dp,
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
+                    color = if (isPrimary) {
+                        MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.24f else 0.14f)
+                    } else {
+                        tonal.cardElevated
+                    },
+                    shadowElevation = if (isDark || isPrimary) 0.dp else 2.dp,
                     modifier = Modifier
                         .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(LucyDimens.InputRadius))
                         .clickable(onClick = action),
                 ) {
                     Row(
@@ -403,12 +414,14 @@ private fun QuickActionsWidget(
                                 imageVector = Icons.Outlined.Palette,
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.primary,
                             )
                         }
                         Text(
                             text = label,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
+                            color = if (isPrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                         )
                     }
@@ -673,8 +686,7 @@ private fun GamificationProgressWidget(
             val previewCoins = streakEval.previewCoins + streakEval.previewMilestoneCoins
             val previewXp = streakEval.previewXp + streakEval.previewMilestoneXp
             LucyGroupedSection(
-                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.48f),
-                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
                 contentPadding = PaddingValues(LucyDimens.CardPadding),
             ) {
                 Row(
@@ -701,6 +713,7 @@ private fun GamificationProgressWidget(
                     }
                     Button(
                         onClick = callbacks.onOpenDailyClaim,
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Text("Claim")
@@ -715,8 +728,7 @@ private fun GamificationProgressWidget(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(LucyDimens.SectionRadius))
                     .clickable(onClick = callbacks.onOpenRewardsTab),
-                borderColor = if (state.claimableMissionsCount > 0) semantic.income.copy(alpha = 0.45f) else null,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
             ) {
                 Row(
                     modifier = Modifier
@@ -1914,7 +1926,7 @@ private fun RecentTransactionsWidget(
                         onClick = { callbacks.onEditTransaction(txn) },
                     )
                     if (idx < visibleTxns.lastIndex) {
-                        LucyHairlineDivider(insetStart = 50.dp)
+                        LucyHairlineDivider(insetStart = 64.dp)
                     }
                 }
             }
@@ -2071,12 +2083,11 @@ private fun HomeGoalTileCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(LucyDimens.SectionRadius))
             .clickable(onClick = onClick),
-        borderColor = accent.copy(alpha = 0.28f),
         contentPadding = PaddingValues(LucyDimens.CardPadding),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -2087,14 +2098,14 @@ private fun HomeGoalTileCard(
                     modifier = Modifier
                         .weight(1f)
                         .padding(end = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(32.dp)
-                            .clip(RoundedCornerShape(LucyDimens.TileRadius))
-                            .background(accent.copy(alpha = 0.16f)),
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(accent.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -2222,21 +2233,21 @@ private fun HomeTransactionRow(
             .fillMaxWidth()
             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .weight(1f)
                 .padding(end = 8.dp),
         ) {
             Surface(
-                shape = RoundedCornerShape(LucyDimens.TileRadius),
+                shape = CircleShape,
                 color = (if (isIncome) semanticColors.income else semanticColors.expense).copy(alpha = 0.12f),
-                modifier = Modifier.size(32.dp),
+                modifier = Modifier.size(38.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(text = category?.icon ?: if (isIncome) "💰" else "💸")

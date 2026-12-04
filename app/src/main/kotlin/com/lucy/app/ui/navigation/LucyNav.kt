@@ -554,12 +554,13 @@ private fun LucyMainShell(
 
     val activeThemeConfig = state.effectiveThemeConfig()
     val visualThemeConfig = livePreviewThemeConfig ?: activeThemeConfig
+    val tonal = com.lucy.app.ui.theme.LocalLucyTonalColors.current
 
     CompositionLocalProvider(LocalMascotConfig provides state.activeMascotConfig) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(tonal.canvas),
     ) {
         ThemeBackground(particlesEnabled = visualThemeConfig.particlesEnabled)
 
@@ -568,7 +569,7 @@ private fun LucyMainShell(
             contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
             topBar = {
                 val barColors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                    containerColor = tonal.canvas.copy(alpha = 0.96f),
                 )
                 if (isThemes) {
                     // ThemesScreen provides its own custom Theme Studio TopAppBar
@@ -600,10 +601,19 @@ private fun LucyMainShell(
                                         .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                                         .testTag("top_bar_back_button"),
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "Back",
-                                    )
+                                    Surface(
+                                        shape = androidx.compose.foundation.shape.CircleShape,
+                                        color = tonal.containerLow,
+                                        modifier = Modifier.size(36.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                                contentDescription = "Back",
+                                                modifier = Modifier.size(20.dp),
+                                            )
+                                        }
+                                    }
                                 }
                             },
                         )
@@ -619,14 +629,14 @@ private fun LucyMainShell(
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
                                     Surface(
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = RoundedCornerShape(12.dp),
                                         color = MaterialTheme.colorScheme.primaryContainer,
-                                        modifier = Modifier.size(30.dp),
+                                        modifier = Modifier.size(34.dp),
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Text(
                                                 text = "L",
-                                                style = MaterialTheme.typography.titleSmall,
+                                                style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                             )
@@ -651,10 +661,19 @@ private fun LucyMainShell(
                                         .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                                         .testTag("top_bar_currency_button"),
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.CurrencyExchange,
-                                        contentDescription = "Currency & Rates",
-                                    )
+                                    Surface(
+                                        shape = androidx.compose.foundation.shape.CircleShape,
+                                        color = tonal.containerLow,
+                                        modifier = Modifier.size(36.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = Icons.Filled.CurrencyExchange,
+                                                contentDescription = "Currency & Rates",
+                                                modifier = Modifier.size(19.dp),
+                                            )
+                                        }
+                                    }
                                 }
                                 IconButton(
                                     onClick = {
@@ -668,7 +687,7 @@ private fun LucyMainShell(
                                                 Modifier.border(
                                                     2.dp,
                                                     MaterialTheme.colorScheme.primary,
-                                                    RoundedCornerShape(12.dp),
+                                                    androidx.compose.foundation.shape.CircleShape,
                                                 )
                                             } else {
                                                 Modifier
@@ -676,14 +695,22 @@ private fun LucyMainShell(
                                         )
                                         .testTag("top_bar_settings_button"),
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Settings,
-                                        contentDescription = "Settings",
-                                    )
+                                    Surface(
+                                        shape = androidx.compose.foundation.shape.CircleShape,
+                                        color = tonal.containerLow,
+                                        modifier = Modifier.size(36.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Settings,
+                                                contentDescription = "Settings",
+                                                modifier = Modifier.size(19.dp),
+                                            )
+                                        }
+                                    }
                                 }
                             },
                         )
-                        LucyHairlineDivider()
                     }
                 }
             },
@@ -701,7 +728,7 @@ private fun LucyMainShell(
                         shape = RoundedCornerShape(16.dp),
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
-                        elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 3.dp),
+                        elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
                         modifier = Modifier
                             .then(
                                 if (tutorialSessionActive && state.preferences.tutorialStep == 2) {
@@ -730,7 +757,10 @@ private fun LucyMainShell(
                     val visibleTabs = remember(state.activeNavigationConfig) {
                         state.activeNavigationConfig.visibleTabs().map { NavigationTabCatalog.metaFor(it) }
                     }
-                    Column(
+                    Surface(
+                        color = tonal.cardElevated,
+                        shadowElevation = if (tonal.isDark) 0.dp else 8.dp,
+                        tonalElevation = if (tonal.isDark) 2.dp else 0.dp,
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(
@@ -741,44 +771,50 @@ private fun LucyMainShell(
                                 },
                             ),
                     ) {
-                        LucyHairlineDivider()
-                        NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-                            tonalElevation = 0.dp,
-                            modifier = Modifier.testTag("main_bottom_navigation_bar"),
-                        ) {
-                            visibleTabs.forEach { tab ->
-                                val selected = when (tab.route) {
-                                    HomeRoute -> currentDestination?.hasRoute<HomeRoute>() == true
-                                    TransactionsRoute -> currentDestination?.hasRoute<TransactionsRoute>() == true
-                                    GoalsRoute -> currentDestination?.hasRoute<GoalsRoute>() == true
-                                    AnalyticsRoute -> currentDestination?.hasRoute<AnalyticsRoute>() == true
-                                    RewardsRoute -> currentDestination?.hasRoute<RewardsRoute>() == true
-                                    else -> false
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            LucyHairlineDivider()
+                            NavigationBar(
+                                containerColor = Color.Transparent,
+                                tonalElevation = 0.dp,
+                                modifier = Modifier.testTag("main_bottom_navigation_bar"),
+                            ) {
+                                visibleTabs.forEach { tab ->
+                                    val selected = when (tab.route) {
+                                        HomeRoute -> currentDestination?.hasRoute<HomeRoute>() == true
+                                        TransactionsRoute -> currentDestination?.hasRoute<TransactionsRoute>() == true
+                                        GoalsRoute -> currentDestination?.hasRoute<GoalsRoute>() == true
+                                        AnalyticsRoute -> currentDestination?.hasRoute<AnalyticsRoute>() == true
+                                        RewardsRoute -> currentDestination?.hasRoute<RewardsRoute>() == true
+                                        else -> false
+                                    }
+                                    NavigationBarItem(
+                                        selected = selected,
+                                        onClick = { navigateTopLevel(tab.route) },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            indicatorColor = MaterialTheme.colorScheme.primary.copy(
+                                                alpha = if (tonal.isDark) 0.22f else 0.14f,
+                                            ),
+                                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        ),
+                                        icon = {
+                                            Icon(
+                                                imageVector = tab.icon,
+                                                contentDescription = stringResource(tab.labelRes),
+                                            )
+                                        },
+                                        label = {
+                                            Text(
+                                                text = stringResource(tab.labelRes),
+                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                maxLines = 1,
+                                            )
+                                        },
+                                        modifier = Modifier.testTag("bottom_nav_${tab.id.storageKey}"),
+                                    )
                                 }
-                                NavigationBarItem(
-                                    selected = selected,
-                                    onClick = { navigateTopLevel(tab.route) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    ),
-                                    icon = {
-                                        Icon(
-                                            imageVector = tab.icon,
-                                            contentDescription = stringResource(tab.labelRes),
-                                        )
-                                    },
-                                    label = {
-                                        Text(
-                                            text = stringResource(tab.labelRes),
-                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                            maxLines = 1,
-                                        )
-                                    },
-                                    modifier = Modifier.testTag("bottom_nav_${tab.id.storageKey}"),
-                                )
                             }
                         }
                     }

@@ -60,6 +60,8 @@ import com.lucy.app.core.time.IsoDateValidator
 import com.lucy.app.data.local.GoalEntity
 import com.lucy.app.data.local.GoalEntryEntity
 import com.lucy.app.data.repository.GoalMutationOutcome
+import com.lucy.app.ui.theme.LocalLucyTonalColors
+import com.lucy.app.ui.theme.tabular
 import kotlinx.coroutines.launch
 import uniffi.lucy_core.CurrencyInfo
 import java.util.UUID
@@ -130,6 +132,7 @@ fun CreateEditGoalSheet(
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            val tonal = LocalLucyTonalColors.current
             Text(
                 text = if (existing == null) "New Savings Goal" else "Edit Savings Goal",
                 style = MaterialTheme.typography.headlineSmall,
@@ -143,7 +146,8 @@ fun CreateEditGoalSheet(
                     errorMessage = null
                 },
                 label = { Text("Goal name") },
-                shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                colors = lucyTonalFieldColors(),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -155,10 +159,12 @@ fun CreateEditGoalSheet(
                     errorMessage = null
                 },
                 label = { Text("Target amount ($displaySymbol · $effectiveCurrency)") },
+                textStyle = MaterialTheme.typography.titleLarge.tabular(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = if (exponent == 0) KeyboardType.Number else KeyboardType.Decimal,
                 ),
-                shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                colors = lucyTonalFieldColors(),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -167,7 +173,8 @@ fun CreateEditGoalSheet(
                 value = description,
                 onValueChange = { description = it },
                 label = { Text("Description (optional)") },
-                shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                colors = lucyTonalFieldColors(),
                 minLines = 2,
                 maxLines = 3,
                 modifier = Modifier.fillMaxWidth(),
@@ -185,6 +192,7 @@ fun CreateEditGoalSheet(
                 ) {
                     OutlinedButton(
                         onClick = { showDatePicker = true },
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                     ) {
                         Icon(
@@ -231,15 +239,15 @@ fun CreateEditGoalSheet(
                         Box(
                             modifier = Modifier
                                 .size(LucyDimens.MinTouchTarget)
-                                .clip(RoundedCornerShape(LucyDimens.SectionRadius))
+                                .clip(RoundedCornerShape(LucyDimens.InputRadius))
                                 .background(
                                     if (selected) activeAccent.copy(alpha = 0.22f)
-                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                    else tonal.containerLow,
                                 )
                                 .border(
                                     width = if (selected) 2.dp else 0.dp,
                                     color = if (selected) activeAccent else Color.Transparent,
-                                    shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 )
                                 .semantics { contentDescription = option.label }
                                 .clickable { selectedIcon = option.id },
@@ -322,6 +330,7 @@ fun CreateEditGoalSheet(
                     }
                 },
                 enabled = !isSubmitting,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
@@ -419,10 +428,12 @@ fun ContributeWithdrawGoalSheet(
                     errorMessage = null
                 },
                 label = { Text("Amount ($displaySymbol · $currency)") },
+                textStyle = MaterialTheme.typography.headlineSmall.tabular(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = if (exponent == 0) KeyboardType.Number else KeyboardType.Decimal,
                 ),
-                shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                colors = lucyTonalFieldColors(),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -431,7 +442,8 @@ fun ContributeWithdrawGoalSheet(
                 value = note,
                 onValueChange = { note = it },
                 label = { Text("Note (optional)") },
-                shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                colors = lucyTonalFieldColors(),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -458,6 +470,7 @@ fun ContributeWithdrawGoalSheet(
                     }
                 },
                 enabled = !isSubmitting,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 colors = if (isWithdrawal) {
                     ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 } else {
@@ -521,10 +534,12 @@ fun EditGoalEntrySheet(
                     errorMessage = null
                 },
                 label = { Text("Amount ($displaySymbol · $currency)") },
+                textStyle = MaterialTheme.typography.headlineSmall.tabular(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = if (exponent == 0) KeyboardType.Number else KeyboardType.Decimal,
                 ),
-                shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                colors = lucyTonalFieldColors(),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -533,7 +548,8 @@ fun EditGoalEntrySheet(
                 value = note,
                 onValueChange = { note = it },
                 label = { Text("Note (optional)") },
-                shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                colors = lucyTonalFieldColors(),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -560,6 +576,7 @@ fun EditGoalEntrySheet(
                     }
                 },
                 enabled = !isSubmitting,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),

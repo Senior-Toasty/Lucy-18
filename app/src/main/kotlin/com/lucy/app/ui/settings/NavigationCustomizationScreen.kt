@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -81,6 +82,8 @@ import com.lucy.app.ui.components.LucyStatusTag
 import com.lucy.app.ui.components.lucyAnimateSize
 import com.lucy.app.ui.feedback.LocalLucyFeedback
 import com.lucy.app.ui.navigation.NavigationTabCatalog
+import com.lucy.app.ui.theme.LocalDarkTheme
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -98,6 +101,8 @@ fun NavigationCustomizationScreen(
     val feedback = LocalLucyFeedback.current
     val density = LocalDensity.current
     val scrollState = rememberScrollState()
+    val tonal = LocalLucyTonalColors.current
+    val isDark = LocalDarkTheme.current
 
     var draftConfig by remember(ownerUid) { mutableStateOf(persistedConfig) }
     var lastSyncedPersisted by remember(ownerUid) { mutableStateOf(persistedConfig) }
@@ -183,14 +188,13 @@ fun NavigationCustomizationScreen(
 
             Surface(
                 shape = RoundedCornerShape(LucyDimens.SectionRadius),
-                tonalElevation = 1.dp,
-                border = BorderStroke(0.85.dp, MaterialTheme.colorScheme.outlineVariant),
+                color = tonal.containerLow,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("nav_preview_bar"),
             ) {
                 NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = tonal.cardElevated,
                     tonalElevation = 0.dp,
                 ) {
                     visibleTabs.forEach { tab ->
@@ -250,6 +254,7 @@ fun NavigationCustomizationScreen(
                                 moveFeedbackMessage = "Restored $labelText at #$pos."
                                 feedbackMessage = null
                             },
+                            shape = CircleShape,
                             leadingIcon = {
                                 Icon(
                                     imageVector = meta.icon,
@@ -274,9 +279,8 @@ fun NavigationCustomizationScreen(
 
         if (moveFeedbackMessage != null) {
             Surface(
-                shape = RoundedCornerShape(LucyDimens.TileRadius),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
-                border = BorderStroke(0.85.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("nav_move_feedback"),
@@ -286,7 +290,7 @@ fun NavigationCustomizationScreen(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                 )
             }
         }
@@ -295,7 +299,7 @@ fun NavigationCustomizationScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("nav_destinations_list"),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             draftConfig.order.forEachIndexed { index, tab ->
                 key(tab) {
@@ -309,18 +313,21 @@ fun NavigationCustomizationScreen(
                         shape = RoundedCornerShape(LucyDimens.SectionRadius),
                         color = when {
                             isDragging -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                            isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.24f)
-                            !isVisible -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-                            else -> MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
+                            isSelected -> tonal.cardElevated
+                            !isVisible -> tonal.containerLow
+                            else -> tonal.cardElevated
                         },
-                        border = BorderStroke(
-                            width = if (isSelected) 1.75.dp else 0.85.dp,
-                            color = if (isSelected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
-                            },
-                        ),
+                        border = if (isSelected) {
+                            BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                        } else {
+                            null
+                        },
+                        shadowElevation = when {
+                            isDragging -> 6.dp
+                            isDark -> 0.dp
+                            isVisible -> 2.dp
+                            else -> 0.dp
+                        },
                         tonalElevation = if (isDragging) 4.dp else 0.dp,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -460,18 +467,30 @@ fun NavigationCustomizationScreen(
                                     },
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(
-                                    imageVector = meta.icon,
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .padding(end = 6.dp)
-                                        .size(20.dp),
-                                    tint = if (isVisible) {
-                                        MaterialTheme.colorScheme.primary
+                                Surface(
+                                    shape = CircleShape,
+                                    color = if (isVisible) {
+                                        MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.22f else 0.12f)
                                     } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                        tonal.containerMid
                                     },
-                                )
+                                    modifier = Modifier
+                                        .padding(end = 8.dp)
+                                        .size(34.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = meta.icon,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp),
+                                            tint = if (isVisible) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                        )
+                                    }
+                                }
 
                                 Column(
                                     modifier = Modifier.weight(1f),
@@ -650,6 +669,7 @@ fun NavigationCustomizationScreen(
                     }
                 },
                 enabled = !isSaving,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -677,6 +697,7 @@ fun NavigationCustomizationScreen(
                     }
                 },
                 enabled = !isSaving && (!draftConfig.isDefault() || !persistedConfig.isDefault()),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)

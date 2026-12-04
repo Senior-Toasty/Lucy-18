@@ -658,5 +658,40 @@
 
 ---
 
+## Lucy 2.0 — Complete the Remaining App UI Redesign (Stitch 2.0) — **Verified Locally (`220/220` Tests Across 53 Non-JNA Suites, `lintDebug`, `assembleDebug`, `16/16` Firestore Rules, and `9/9` Admin Script Tests Passed; Rust/JNA Queued for CI)**
+
+### What Was Done
+1. **Stitch 2.0 Design System, Tonal Surfaces & Navigation Shell (`ui/theme/LucyTheme.kt`, `ui/components/LucyDesignSystem.kt`, `ui/components/LucyStateView.kt`, `ui/navigation/LucyNav.kt`):**
+   - Added `LucyTonalColors` (`LocalLucyTonalColors`: light warm alabaster `#FAF9F6` canvas/card/low/mid/high hierarchy and dark charcoal-olive `#121412` tonal depth plus Forest Teal, Terracotta, and Marigold accents), `LucyShapes`, `LucyTypography`, `.tabular()`, `LucyDimens` (`20.dp` screen margin, `14.dp` inputs, `20.dp` sections, `48.dp` min touch target), `LucyMotion` (`LocalReducedMotion`), `LucyHeroSurface`, `LucyGroupedSection`, `LucyTonalContainer`, `lucyTonalFieldColors()`, `lucyPillChipColors()`, `LucySegmentedSwitch`, `CircleShape` `LucyStatusTag`, and `LucyGroupedActionRow`.
+   - Updated `LucyStateView.kt` (`LucyLoadingState` skeleton + mascot badge, `LucyErrorState`, `LucyEmptyStateCard`) and `LucyNav.kt` (Stitch top bar with hairline divider, custom pill indicator bottom navigation bar, tonal `+` FAB, and celebration dialogs).
+2. **Main Navigation Screens (`HomeScreen.kt`, `DashboardWidgets.kt`, `TransactionsScreen.kt`, `GoalsScreen.kt`, `GoalDetailScreen.kt`, `AnalyticsScreen.kt`, `AnalyticsCharts.kt`, `CompanionBriefSection.kt`, `GamificationComponents.kt`, `RewardsScreen.kt`):**
+   - Applied Stitch 2.0 tonal containers, `lucyTonalFieldColors()`, pill `FilterChip`s, `CircleShape` category/status badges, tabular numerals, and `>= 48.dp` touch targets across Home dashboard/editor, Transactions, Goals, Goal Details, Analytics charts/trends, Financial Companion briefs, and Rewards (Badges, Missions, Collections, Stats) without altering financial math, goal deletion rules, or anti-farming logic.
+3. **Secondary, Studio & Utility Screens (`SettingsScreen.kt`, `AppearanceControls.kt`, `NavigationCustomizationScreen.kt`, `ThemesScreen.kt`, `CurrencyExchangeScreen.kt`, `CurrencyPickerSheet.kt`, `MascotCustomizationScreen.kt`, `CloudAccountScreen.kt`, `CategoryManagerSheet.kt`):**
+   - Redesigned Settings cards/rows, Appearance controls, Navigation Customization rows & live preview, Theme Studio (preserving `theme_studio_live_preview_row` below `theme_studio_apply_button`), Currency Exchange calculator/watchlist/chart & Currency Picker sheet, Mascot Studio preview/catalog/coin shop footer, Cloud Account & Sync forms/dialogs, and Category Manager editor while preserving all guest/account isolation and offline FX caches.
+4. **Modals, Bottom Sheets & Tutorial Overlay (`AddEditTransactionSheet.kt`, `GoalSheets.kt`, `LucyTutorialOverlay.kt`):**
+   - Replaced transaction segmented buttons with `LucySegmentedSwitch`, added currency `LucyStatusTag`, updated category pills and pill date chips, aligned `CreateEditGoalSheet` / `ContributeWithdrawGoalSheet` / `EditGoalEntrySheet` tonal inputs & tabular figures, and restyled `LucyTutorialOverlay` with `tonal.cardElevated`, `CircleShape` explore badge, `14.dp` hint well/buttons, and `>= 48.dp` touch targets.
+   - Preserved `OnboardingScreen.kt` and `LucyMascot.kt` (`526` lines) completely untouched; kept Room `AppDatabase` at `version = 4` and zero forbidden internal UI labels.
+5. **Stitch Redesign UI Test Suite (`app/src/test/kotlin/com/lucy/app/ui/StitchRedesignUiTest.kt`):**
+   - Added `6` Robolectric Compose UI tests covering Stitch 2.0 light alabaster / dark charcoal-olive tonal tokens, `LucySegmentedSwitch`, transaction & goal sheets on compact `w320dp-h568dp`, `LucyTutorialOverlay` & state views in dark mode, `LucyLoadingState`, wide `w840dp-h900dp` main & secondary surfaces, `>= 48.dp` targets, and zero forbidden strings (`Full Unlock`, `Entitlement`, `Owner`, `Money Adventure`).
+
+### Verification Commands & Actual Results
+- **Full Non-JNA Kotlin/Robolectric Suite (`53` suites, `220/220` passed, `0` failed, `0` errors, `0` skipped):**
+  - Command: `./gradlew --no-daemon --max-workers=2 --no-parallel testDebugUnitTest --tests "com.lucy.app.MainViewModelTest" --tests "com.lucy.app.core.analytics.*" --tests "com.lucy.app.core.money.*" --tests "com.lucy.app.core.notifications.*" --tests "com.lucy.app.core.time.*" --tests "com.lucy.app.data.backup.*" --tests "com.lucy.app.data.cloud.*" --tests "com.lucy.app.data.currency.*" --tests "com.lucy.app.data.local.*" --tests "com.lucy.app.data.prefs.*" --tests "com.lucy.app.data.repository.GamificationRepositoryTest" --tests "com.lucy.app.data.repository.GoalDeleteAndSyncTest" --tests "com.lucy.app.data.repository.GoalMilestoneRepositoryTest" --tests "com.lucy.app.data.repository.MissionAndCollectionRepositoryTest" --tests "com.lucy.app.data.repository.ShopRepositoryTest" --tests "com.lucy.app.gamification.*" --tests "com.lucy.app.performance.*" --tests "com.lucy.app.ui.*" -Drobolectric.offline=true -Drobolectric.dependency.dir=/home/appuser/.m2/repository --console=plain`
+  - Includes `StitchRedesignUiTest` (`6/6`), `OnboardingRedesignUiTest` (`9/9`), `Phase1OnboardingAndTutorialUiTest`, `Phase2AuthAndAccountUiTest`, `Phase3NavigationUiTest`, `Phase4DashboardUiTest`, `Phase5CurrencyUiTest`, `Phase6UiRedesignTest`, `Phase7ThemeUiTest`, `Phase8MascotUiTest`, `Phase9ShopUiTest`, `Phase10GamificationUiTest`, `Phase12GoalsAndIntelligenceUiTest`, `Stage8UiTest`, and `VisualExperienceUiTest` alongside all prior non-JNA unit/migration/VM suites.
+- **Compile, Lint & Debug APK Build:**
+  - Command: `./gradlew --no-daemon --max-workers=2 --no-parallel compileDebugUnitTestKotlin lintDebug assembleDebug --console=plain`
+  - **`lintDebug`:** **Passed (`0` errors, `106` warnings, `6` informational)**.
+  - **`assembleDebug` + `unzip -tq app/build/outputs/apk/debug/app-debug.apk`:** **Passed** (`26,855,801` bytes; omits `liblucy_core.so` locally because Rust/NDK are absent).
+- **Supporting & Static Checks:**
+  - `python3 scripts/verify-firestore-rules.py` — **Passed (`16/16` assertions)**.
+  - `npm test` — **Passed (`9/9` tests)**.
+  - `wc -l app/src/main/kotlin/com/lucy/app/ui/components/LucyMascot.kt` — `526` lines untouched.
+  - Forbidden UI string scan in `app/src/main/kotlin/com/lucy/app/ui` — zero `"Owner"` / `"Full Unlock"` / `"Entitlement"` / `"Money Adventure"` user-facing strings (matches only `EntitlementState`/`EntitlementService` class imports in Kotlin code).
+- **Blocked / CI-Only (`cargo`, `rustc`, `cargo-ndk`, Android NDK, `.git` absent locally):**
+  - `./scripts/build-rust.sh` (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets`, UniFFI `lucy_core.kt` checksum regeneration, 3-ABI `liblucy_core.so` build) and native JNA suites (`LucyCoreFfiTest`, `GoalRepositoryTest`, `ProfileAndCategoryRepositoryTest`, `TransactionRepositoryTest`) must execute in CI / Rust+NDK workstation; `.git` metadata is unavailable locally so no commit hash exists.
+
+---
+
 ## Next Task
-1. Run `./scripts/build-rust.sh` and full `./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug` in GitHub Actions (`android-ci.yml`) or a Rust/JDK/Android NDK workstation to verify `lucy-core` Rust tests, package 3-ABI `liblucy_core.so`, and run all 4 JNA suites (`LucyCoreFfiTest`, `GoalRepositoryTest`, `ProfileAndCategoryRepositoryTest`, `TransactionRepositoryTest`) alongside the full Android suite, plus test the redesigned onboarding flow on a physical Android device.
+1. Run `./scripts/build-rust.sh` and full `./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug` in GitHub Actions (`android-ci.yml`) or a Rust/JDK/Android NDK workstation to verify `lucy-core` Rust tests, package 3-ABI `liblucy_core.so`, and run all 4 JNA suites (`LucyCoreFfiTest`, `GoalRepositoryTest`, `ProfileAndCategoryRepositoryTest`, `TransactionRepositoryTest`) alongside the full Android suite, plus visually QA the Stitch 2.0 screens in Light and Dark modes on a physical Android device.
+

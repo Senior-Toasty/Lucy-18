@@ -46,6 +46,7 @@ import com.lucy.app.data.prefs.ThemePreferencesConfig
 import com.lucy.app.ui.components.LucyDimens
 import com.lucy.app.ui.components.LucyGroupedSection
 import com.lucy.app.ui.components.LucyHairlineDivider
+import com.lucy.app.ui.components.lucyPillChipColors
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -79,6 +80,9 @@ fun AppearanceModeSelectorCard(
                     FilterChip(
                         selected = selectedMode == mode,
                         onClick = { onSelectMode(mode) },
+                        shape = CircleShape,
+                        colors = lucyPillChipColors(),
+                        border = null,
                         label = { Text(mode.label) },
                         modifier = Modifier
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -269,6 +273,7 @@ fun CustomAccentPickerCard(
             if (customColorHex != null) {
                 OutlinedButton(
                     onClick = { onSelectCustomColorHex(null) },
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -345,6 +350,9 @@ fun ThemeIntensityControl(
                 FilterChip(
                     selected = isSelected,
                     onClick = { onIntensityChange(preset.intensity) },
+                    shape = CircleShape,
+                    colors = lucyPillChipColors(),
+                    border = null,
                     label = { Text(preset.label) },
                     modifier = Modifier
                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -404,6 +412,9 @@ fun ThemeRoleSwatchPicker(
             FilterChip(
                 selected = selectedHex == null,
                 onClick = { onSelectHex(null) },
+                shape = CircleShape,
+                colors = lucyPillChipColors(),
+                border = null,
                 label = { Text("Auto") },
                 modifier = Modifier
                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)

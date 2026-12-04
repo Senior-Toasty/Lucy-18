@@ -1,6 +1,5 @@
 package com.lucy.app.ui.transactions
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Clear
@@ -70,7 +70,11 @@ import com.lucy.app.ui.components.LucyLoadingState
 import com.lucy.app.ui.components.LucyMetricTile
 import com.lucy.app.ui.components.LucyScreenHeader
 import com.lucy.app.ui.components.LucyStatusTag
+import com.lucy.app.ui.components.lucyPillChipColors
+import com.lucy.app.ui.components.lucyTonalFieldColors
+import com.lucy.app.ui.theme.LocalDarkTheme
 import com.lucy.app.ui.theme.LocalLucySemanticColors
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.tabular
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -97,6 +101,9 @@ fun TransactionsScreen(
 
         is TransactionsUiState.Ready -> {
             val semanticColors = LocalLucySemanticColors.current
+            val tonal = LocalLucyTonalColors.current
+            val isDark = LocalDarkTheme.current
+            val pillColors = lucyPillChipColors()
             val categoryById = remember(state.categories) {
                 state.categories.associateBy { it.id }
             }
@@ -124,6 +131,7 @@ fun TransactionsScreen(
                         trailing = {
                             OutlinedButton(
                                 onClick = { showCategoryManager = true },
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                             ) {
                                 Icon(
@@ -202,8 +210,8 @@ fun TransactionsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(4.dp)),
+                                    .height(7.dp)
+                                    .clip(CircleShape),
                                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 if (state.totals.incomeMinor > 0L) {
@@ -237,7 +245,7 @@ fun TransactionsScreen(
 
                 // Search, Filters, Sorting & Grouping Controls
                 item {
-                    LucyGroupedSection(contentPadding = PaddingValues(10.dp)) {
+                    LucyGroupedSection(contentPadding = PaddingValues(14.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(
                                 value = state.searchQuery,
@@ -259,7 +267,8 @@ fun TransactionsScreen(
                                         }
                                     }
                                 },
-                                shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                                colors = lucyTonalFieldColors(),
                                 singleLine = true,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -275,6 +284,9 @@ fun TransactionsScreen(
                                     selected = state.typeFilter == TransactionTypeFilter.ALL,
                                     onClick = { viewModel.setTypeFilter(TransactionTypeFilter.ALL) },
                                     label = { Text("All") },
+                                    shape = CircleShape,
+                                    colors = pillColors,
+                                    border = null,
                                     modifier = Modifier
                                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                         .testTag("txn_type_ALL"),
@@ -283,6 +295,9 @@ fun TransactionsScreen(
                                     selected = state.typeFilter == TransactionTypeFilter.INCOME,
                                     onClick = { viewModel.setTypeFilter(TransactionTypeFilter.INCOME) },
                                     label = { Text("Income") },
+                                    shape = CircleShape,
+                                    colors = pillColors,
+                                    border = null,
                                     modifier = Modifier
                                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                         .testTag("txn_type_INCOME"),
@@ -291,6 +306,9 @@ fun TransactionsScreen(
                                     selected = state.typeFilter == TransactionTypeFilter.EXPENSE,
                                     onClick = { viewModel.setTypeFilter(TransactionTypeFilter.EXPENSE) },
                                     label = { Text("Expense") },
+                                    shape = CircleShape,
+                                    colors = pillColors,
+                                    border = null,
                                     modifier = Modifier
                                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                         .testTag("txn_type_EXPENSE"),
@@ -307,6 +325,9 @@ fun TransactionsScreen(
                                         selected = state.periodFilter == period,
                                         onClick = { viewModel.setPeriodFilter(period) },
                                         label = { Text(period.label) },
+                                        shape = CircleShape,
+                                        colors = pillColors,
+                                        border = null,
                                         modifier = Modifier
                                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                             .testTag("txn_period_${period.name}"),
@@ -326,6 +347,9 @@ fun TransactionsScreen(
                                             selected = state.selectedCurrencyFilter == null,
                                             onClick = { viewModel.toggleCurrencyFilter(null) },
                                             label = { Text("All currencies") },
+                                            shape = CircleShape,
+                                            colors = pillColors,
+                                            border = null,
                                             modifier = Modifier
                                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                                 .testTag("txn_currency_ALL"),
@@ -336,6 +360,9 @@ fun TransactionsScreen(
                                             selected = state.selectedCurrencyFilter.equals(code, ignoreCase = true),
                                             onClick = { viewModel.toggleCurrencyFilter(code) },
                                             label = { Text(code) },
+                                            shape = CircleShape,
+                                            colors = pillColors,
+                                            border = null,
                                             modifier = Modifier
                                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                                 .testTag("txn_currency_$code"),
@@ -354,6 +381,9 @@ fun TransactionsScreen(
                                             selected = state.selectedCategoryId == category.id,
                                             onClick = { viewModel.toggleCategoryFilter(category.id) },
                                             label = { Text("${category.icon} ${category.name}") },
+                                            shape = CircleShape,
+                                            colors = pillColors,
+                                            border = null,
                                             modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                                         )
                                     }
@@ -379,6 +409,9 @@ fun TransactionsScreen(
                                         selected = state.sortOption == sort,
                                         onClick = { viewModel.setSortOption(sort) },
                                         label = { Text(sort.label) },
+                                        shape = CircleShape,
+                                        colors = pillColors,
+                                        border = null,
                                         modifier = Modifier
                                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                             .testTag("txn_sort_${sort.name}"),
@@ -405,6 +438,9 @@ fun TransactionsScreen(
                                         selected = state.groupingMode == mode,
                                         onClick = { viewModel.setGroupingMode(mode) },
                                         label = { Text(mode.label) },
+                                        shape = CircleShape,
+                                        colors = pillColors,
+                                        border = null,
                                         modifier = Modifier
                                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                             .testTag("txn_group_${mode.name}"),
@@ -594,11 +630,8 @@ fun TransactionsScreen(
                             }
                             Surface(
                                 shape = shape,
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-                                border = BorderStroke(
-                                    width = 0.75.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-                                ),
+                                color = tonal.cardElevated,
+                                shadowElevation = if (isDark) 0.dp else 1.5.dp,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Column {
@@ -611,7 +644,7 @@ fun TransactionsScreen(
                                         onClick = { editingTransaction = txn },
                                     )
                                     if (!isLast) {
-                                        LucyHairlineDivider(insetStart = 64.dp)
+                                        LucyHairlineDivider(insetStart = 68.dp)
                                     }
                                 }
                             }
@@ -691,19 +724,19 @@ private fun TransactionGroupedRow(
             .fillMaxWidth()
             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            shape = RoundedCornerShape(LucyDimens.TileRadius),
+            shape = CircleShape,
             color = tint.copy(alpha = 0.12f),
-            modifier = Modifier.size(34.dp),
+            modifier = Modifier.size(40.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Text(
                     text = category?.icon ?: if (isIncome) "💰" else "💸",
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                 )
             }
         }

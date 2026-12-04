@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudDone
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.SyncProblem
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -77,8 +79,11 @@ import com.lucy.app.ui.components.LucyHeroSurface
 import com.lucy.app.ui.components.LucyScreenHeader
 import com.lucy.app.ui.components.LucySectionHeader
 import com.lucy.app.ui.components.LucyStatusTag
+import com.lucy.app.ui.components.lucyPillChipColors
+import com.lucy.app.ui.components.lucyTonalFieldColors
 import com.lucy.app.ui.feedback.LocalLucyFeedback
 import com.lucy.app.ui.theme.LocalLucySemanticColors
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.tabular
 
 @Composable
@@ -332,6 +337,9 @@ fun CloudAccountContent(
                                     feedback.playTap()
                                     isCreateAccountMode = false
                                 },
+                                shape = CircleShape,
+                                colors = lucyPillChipColors(),
+                                border = null,
                                 label = { Text("Sign In") },
                                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                             )
@@ -341,6 +349,9 @@ fun CloudAccountContent(
                                     feedback.playTap()
                                     isCreateAccountMode = true
                                 },
+                                shape = CircleShape,
+                                colors = lucyPillChipColors(),
+                                border = null,
                                 label = { Text("Create Account") },
                                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                             )
@@ -365,7 +376,8 @@ fun CloudAccountContent(
                             },
                             singleLine = true,
                             enabled = !state.isAuthBusy,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
+                            colors = lucyTonalFieldColors(),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("cloud_email_input"),
@@ -382,7 +394,8 @@ fun CloudAccountContent(
                             singleLine = true,
                             enabled = !state.isAuthBusy,
                             visualTransformation = PasswordVisualTransformation(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
+                            colors = lucyTonalFieldColors(),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("cloud_password_input"),
@@ -398,6 +411,7 @@ fun CloudAccountContent(
                                 }
                             },
                             enabled = !state.isAuthBusy && emailError == null && trimmedEmail.isNotEmpty() && passwordInput.isNotEmpty(),
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -446,6 +460,7 @@ fun CloudAccountContent(
                                     onGoogleSignIn()
                                 },
                                 enabled = !state.isAuthBusy,
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 modifier = Modifier
                                     .weight(1f)
                                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -459,6 +474,7 @@ fun CloudAccountContent(
                                     onAppleSignIn()
                                 },
                                 enabled = !state.isAuthBusy,
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 modifier = Modifier
                                     .weight(1f)
                                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -473,6 +489,7 @@ fun CloudAccountContent(
                                 showPhoneAuthSection = !showPhoneAuthSection
                             },
                             enabled = !state.isAuthBusy,
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -495,7 +512,8 @@ fun CloudAccountContent(
                                 label = { Text("Phone number (E.164, e.g. +14155552671)") },
                                 singleLine = true,
                                 enabled = !state.isAuthBusy,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                                colors = lucyTonalFieldColors(),
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             Button(
@@ -504,6 +522,7 @@ fun CloudAccountContent(
                                     onStartPhoneVerification(phoneInput, PhoneVerificationPurpose.SIGN_IN)
                                 },
                                 enabled = !state.isAuthBusy && phoneInput.isNotBlank(),
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -577,6 +596,11 @@ fun CloudAccountContent(
                                                 onUnlinkProvider(pid)
                                             }
                                         },
+                                        shape = CircleShape,
+                                        colors = AssistChipDefaults.assistChipColors(
+                                            containerColor = LocalLucyTonalColors.current.containerLow,
+                                        ),
+                                        border = null,
                                         label = {
                                             Text(
                                                 if (signedInUser.providerIds.size > 1) {
@@ -610,6 +634,7 @@ fun CloudAccountContent(
                                         onLinkGoogle()
                                     },
                                     enabled = !state.isAuthBusy,
+                                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                                 ) {
                                     Text("Link Google")
@@ -622,6 +647,7 @@ fun CloudAccountContent(
                                         onLinkApple()
                                     },
                                     enabled = !state.isAuthBusy,
+                                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                                 ) {
                                     Text("Link Apple")
@@ -634,6 +660,7 @@ fun CloudAccountContent(
                                         showLinkPhoneDialog = true
                                     },
                                     enabled = !state.isAuthBusy,
+                                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                                 ) {
                                     Text("Link Phone")
@@ -651,6 +678,7 @@ fun CloudAccountContent(
                                     onSignOut()
                                 },
                                 enabled = !state.isAuthBusy,
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 modifier = Modifier
                                     .weight(1f)
                                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -663,6 +691,7 @@ fun CloudAccountContent(
                                     confirmDeleteAccountDialog = true
                                 },
                                 enabled = !state.isAuthBusy,
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 colors = ButtonDefaults.outlinedButtonColors(
                                     contentColor = MaterialTheme.colorScheme.error,
                                 ),
@@ -727,6 +756,7 @@ fun CloudAccountContent(
                                 feedback.playTap()
                                 onOpenConsentDialog()
                             },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .weight(1f)
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -739,6 +769,7 @@ fun CloudAccountContent(
                                     feedback.playTap()
                                     onRevokeConsent()
                                 },
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 modifier = Modifier
                                     .weight(1f)
                                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -834,6 +865,7 @@ fun CloudAccountContent(
                                 !syncBlockedByTransition &&
                                 state.preferences.cloudSyncEnabled &&
                                 state.preferences.cloudConsentAccepted,
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -967,6 +999,7 @@ fun CloudAccountContent(
                                 }
                             },
                             enabled = !state.isBackupBusy,
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -992,6 +1025,7 @@ fun CloudAccountContent(
                                     onRefreshBackups()
                                 },
                                 enabled = !state.isLoadingBackups && !state.isBackupBusy,
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
                                 modifier = Modifier
                                     .weight(1f)
                                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -1010,6 +1044,7 @@ fun CloudAccountContent(
                                         confirmDeleteAllBackupsDialog = true
                                     },
                                     enabled = !state.isBackupBusy,
+                                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                                     colors = ButtonDefaults.outlinedButtonColors(
                                         contentColor = MaterialTheme.colorScheme.error,
                                     ),
@@ -1288,6 +1323,7 @@ private fun PendingAccountTransitionCard(
             Button(
                 onClick = onKeepLocalData,
                 enabled = !isBusy,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -1299,6 +1335,7 @@ private fun PendingAccountTransitionCard(
         OutlinedButton(
             onClick = onClearAndSwitch,
             enabled = !isBusy,
+            shape = RoundedCornerShape(LucyDimens.InputRadius),
             modifier = Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -1372,6 +1409,7 @@ private fun SyncConflictRow(
             Button(
                 onClick = onKeepLocal,
                 enabled = !isBusy,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier
                     .weight(1f)
                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -1381,6 +1419,7 @@ private fun SyncConflictRow(
             OutlinedButton(
                 onClick = onUseCloud,
                 enabled = !isBusy,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier
                     .weight(1f)
                     .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -1535,7 +1574,8 @@ fun CreateEncryptedBackupDialog(
                     label = { Text("Passphrase (min ${BackupCryptoManager.MIN_PASSPHRASE_LENGTH} chars)") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
+                    colors = lucyTonalFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
@@ -1547,7 +1587,8 @@ fun CreateEncryptedBackupDialog(
                     label = { Text("Confirm passphrase") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
+                    colors = lucyTonalFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (localError != null) {
@@ -1573,6 +1614,7 @@ fun CreateEncryptedBackupDialog(
                     }
                 },
                 enabled = !isBusy,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
             ) {
                 Text("Encrypt & Upload")
@@ -1612,7 +1654,8 @@ private fun EnterPassphraseRestoreDialog(
                     label = { Text("Backup passphrase") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
+                    colors = lucyTonalFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -1621,6 +1664,7 @@ private fun EnterPassphraseRestoreDialog(
             Button(
                 onClick = { onDecryptPreview(passphrase) },
                 enabled = !isBusy && passphrase.isNotBlank(),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
             ) {
                 Text("Decrypt & Preview")
@@ -1752,12 +1796,14 @@ private fun MultiProviderReauthDeleteDialog(
                         onValueChange = { phone = it },
                         label = { Text("Phone number (E.164)") },
                         singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
+                        colors = lucyTonalFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedButton(
                         onClick = { onStartPhoneReauth(phone) },
                         enabled = !isBusy && phone.isNotBlank(),
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
@@ -1771,7 +1817,8 @@ private fun MultiProviderReauthDeleteDialog(
                         onValueChange = { email = it },
                         label = { Text("Email address") },
                         singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
+                        colors = lucyTonalFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
@@ -1780,7 +1827,8 @@ private fun MultiProviderReauthDeleteDialog(
                         label = { Text("Password") },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
+                        colors = lucyTonalFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -1791,6 +1839,7 @@ private fun MultiProviderReauthDeleteDialog(
                 Button(
                     onClick = { onConfirmPassword(email, password) },
                     enabled = !isBusy && email.isNotBlank() && password.isNotBlank(),
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                 ) {
@@ -1831,7 +1880,8 @@ private fun LinkPhoneNumberDialog(
                     onValueChange = { phone = it },
                     label = { Text("Phone number (+country...)") },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
+                    colors = lucyTonalFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -1840,6 +1890,7 @@ private fun LinkPhoneNumberDialog(
             Button(
                 onClick = { onSendCode(phone) },
                 enabled = !isBusy && phone.isNotBlank(),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
             ) {
                 Text("Send Code")
@@ -1879,7 +1930,8 @@ private fun PhoneOtpVerificationDialog(
                     onValueChange = { code = it },
                     label = { Text("6-digit verification code") },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
+                    colors = lucyTonalFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -1888,6 +1940,7 @@ private fun PhoneOtpVerificationDialog(
             Button(
                 onClick = { onSubmitCode(code) },
                 enabled = !isBusy && code.isNotBlank(),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
             ) {
                 Text("Verify Code")

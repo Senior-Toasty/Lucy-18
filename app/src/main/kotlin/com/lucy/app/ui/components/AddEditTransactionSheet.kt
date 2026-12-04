@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -35,9 +36,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -62,6 +60,8 @@ import com.lucy.app.core.time.DateLabelFormatter
 import com.lucy.app.core.time.IsoDateValidator
 import com.lucy.app.data.local.CategoryEntity
 import com.lucy.app.data.local.TransactionEntity
+import com.lucy.app.ui.theme.LocalLucyTonalColors
+import com.lucy.app.ui.theme.tabular
 import kotlinx.coroutines.launch
 import uniffi.lucy_core.CurrencyInfo
 import uniffi.lucy_core.TransactionKind
@@ -135,6 +135,7 @@ fun AddEditTransactionSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
+        val tonal = LocalLucyTonalColors.current
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -143,30 +144,29 @@ fun AddEditTransactionSheet(
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = if (existing == null) "Add Transaction" else "Edit Transaction",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-            )
-
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                SegmentedButton(
-                    selected = !isIncome,
-                    onClick = { isIncome = false },
-                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                ) {
-                    Text("Expense")
-                }
-                SegmentedButton(
-                    selected = isIncome,
-                    onClick = { isIncome = true },
-                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                ) {
-                    Text("Income")
-                }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (existing == null) "Add Transaction" else "Edit Transaction",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                LucyStatusTag(
+                    text = "$effectiveCurrency ($displaySymbol)",
+                    containerColor = tonal.containerLow,
+                    contentColor = MaterialTheme.colorScheme.primary,
+                )
             }
+
+            LucySegmentedSwitch(
+                options = listOf(false to "Expense", true to "Income"),
+                selected = isIncome,
+                onSelect = { isIncome = it },
+            )
 
             OutlinedTextField(
                 value = amountInput,
@@ -184,10 +184,12 @@ fun AddEditTransactionSheet(
                         },
                     )
                 },
+                textStyle = MaterialTheme.typography.headlineSmall.tabular(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = if (exponent == 0) KeyboardType.Number else KeyboardType.Decimal,
                 ),
-                shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                colors = lucyTonalFieldColors(),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -199,7 +201,8 @@ fun AddEditTransactionSheet(
                     errorMessage = null
                 },
                 label = { Text("Description (optional)") },
-                shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                colors = lucyTonalFieldColors(),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -239,20 +242,26 @@ fun AddEditTransactionSheet(
                         Box(
                             modifier = Modifier
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                .clip(RoundedCornerShape(LucyDimens.TileRadius))
+                                .clip(CircleShape)
                                 .background(
                                     if (selected) accent.copy(alpha = 0.20f)
-                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f),
+                                    else tonal.containerLow,
                                 )
-                                .border(
-                                    width = if (selected) 1.5.dp else 0.85.dp,
-                                    color = if (selected) accent else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
-                                    shape = RoundedCornerShape(LucyDimens.TileRadius),
+                                .then(
+                                    if (selected) {
+                                        Modifier.border(
+                                            width = 1.5.dp,
+                                            color = accent,
+                                            shape = CircleShape,
+                                        )
+                                    } else {
+                                        Modifier
+                                    },
                                 )
                                 .clickable {
                                     selectedCategoryId = if (selected) null else category.id
                                 }
-                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             Row(
@@ -286,6 +295,9 @@ fun AddEditTransactionSheet(
                     FilterChip(
                         selected = selectedDate == todayIsoDate,
                         onClick = { selectedDate = todayIsoDate },
+                        shape = CircleShape,
+                        colors = lucyPillChipColors(),
+                        border = null,
                         label = { Text("Today") },
                         modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                     )
@@ -293,12 +305,16 @@ fun AddEditTransactionSheet(
                         FilterChip(
                             selected = selectedDate == yesterdayIso,
                             onClick = { selectedDate = yesterdayIso },
+                            shape = CircleShape,
+                            colors = lucyPillChipColors(),
+                            border = null,
                             label = { Text("Yesterday") },
                             modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                         )
                     }
                     OutlinedButton(
                         onClick = { showDatePicker = true },
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                     ) {
                         Icon(
@@ -318,7 +334,8 @@ fun AddEditTransactionSheet(
                 value = notes,
                 onValueChange = { notes = it },
                 label = { Text("Notes (optional)") },
-                shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                colors = lucyTonalFieldColors(),
                 minLines = 2,
                 maxLines = 4,
                 modifier = Modifier.fillMaxWidth(),
@@ -355,6 +372,7 @@ fun AddEditTransactionSheet(
                     }
                 },
                 enabled = !isSubmitting,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
@@ -366,6 +384,7 @@ fun AddEditTransactionSheet(
                 OutlinedButton(
                     onClick = { showDeleteConfirm = true },
                     enabled = !isSubmitting,
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
@@ -439,6 +458,7 @@ fun AddEditTransactionSheet(
                             }
                         }
                     },
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                     ),

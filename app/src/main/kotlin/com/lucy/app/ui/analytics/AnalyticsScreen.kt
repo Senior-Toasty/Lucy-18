@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +57,8 @@ import com.lucy.app.ui.components.LucyLoadingState
 import com.lucy.app.ui.components.LucyMetricTile
 import com.lucy.app.ui.components.LucyScreenHeader
 import com.lucy.app.ui.components.LucySectionHeader
+import com.lucy.app.ui.components.LucyTonalContainer
+import com.lucy.app.ui.components.lucyPillChipColors
 import com.lucy.app.ui.theme.LocalLucySemanticColors
 import com.lucy.app.ui.theme.tabular
 import uniffi.lucy_core.CurrencyInfo
@@ -146,6 +149,9 @@ internal fun AnalyticsContent(
                             selected = snapshot.period == period,
                             onClick = { onSelectPeriod(period) },
                             label = { Text(period.label) },
+                            shape = CircleShape,
+                            colors = lucyPillChipColors(),
+                            border = null,
                             modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                         )
                     }
@@ -317,8 +323,8 @@ internal fun AnalyticsContent(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(4.dp)),
+                            .height(7.dp)
+                            .clip(CircleShape),
                         horizontalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         if (snapshot.totalIncomeMinor > 0L) {
@@ -596,32 +602,35 @@ private fun DeltaMiniColumn(
             .toPlainString()
         if (bps > 0) "+$pct%" else "$pct%"
     }
-    Column(
+    LucyTonalContainer(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        shape = RoundedCornerShape(LucyDimens.TileRadius),
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = signedText,
-            style = MaterialTheme.typography.labelLarge.tabular(),
-            color = deltaColor,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (pctLabel != null) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = pctLabel,
-                style = MaterialTheme.typography.labelSmall.tabular(),
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+            Text(
+                text = signedText,
+                style = MaterialTheme.typography.labelLarge.tabular(),
+                color = deltaColor,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (pctLabel != null) {
+                Text(
+                    text = pctLabel,
+                    style = MaterialTheme.typography.labelSmall.tabular(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

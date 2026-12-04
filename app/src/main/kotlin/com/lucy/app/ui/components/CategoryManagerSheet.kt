@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.lucy.app.core.error.AppResult
 import com.lucy.app.data.local.CategoryEntity
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.tabular
 import kotlinx.coroutines.launch
 
@@ -100,6 +101,7 @@ fun CategoryManagerSheet(
                         errorMessage = null
                         showForm = true
                     },
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                 ) {
                     Icon(
@@ -285,9 +287,10 @@ private fun CategoryEditorForm(
         mutableStateOf(initial?.color ?: GoalStyleCatalog.CATEGORY_COLORS.first().hex)
     }
 
+    val tonal = LocalLucyTonalColors.current
     LucyGroupedSection(
         modifier = Modifier.fillMaxWidth(),
-        borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+        containerColor = tonal.containerLow,
         contentPadding = PaddingValues(14.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -300,7 +303,8 @@ private fun CategoryEditorForm(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text("Category name") },
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                colors = lucyTonalFieldColors(containerColor = tonal.cardElevated),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -377,6 +381,7 @@ private fun CategoryEditorForm(
                 }
                 Button(
                     onClick = { onSave(name, icon, colorHex) },
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                     modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                 ) {
                     Text(if (initial == null) "Create" else "Save")

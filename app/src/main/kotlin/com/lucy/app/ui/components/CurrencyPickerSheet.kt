@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -44,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lucy.app.ui.theme.LocalDarkTheme
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.tabular
 import uniffi.lucy_core.CurrencyInfo
 import java.util.Locale
@@ -160,7 +162,8 @@ fun CurrencyPickerSheet(
                         }
                     }
                 },
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                colors = lucyTonalFieldColors(),
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -187,6 +190,7 @@ fun CurrencyPickerSheet(
                         )
                         OutlinedButton(
                             onClick = { searchQuery = "" },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                         ) {
                             Text("Clear Search")
@@ -204,22 +208,24 @@ fun CurrencyPickerSheet(
                 ) {
                     items(filtered, key = { it.code }) { info ->
                         val isSelected = info.code.equals(selectedCode, ignoreCase = true)
+                        val tonal = LocalLucyTonalColors.current
                         Surface(
                             onClick = { onSelect(info) },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = 56.dp)
                                 .testTag("currency_option_${info.code}"),
-                            shape = RoundedCornerShape(LucyDimens.TileRadius),
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
                             color = if (isSelected) {
                                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.42f else 0.56f)
                             } else {
-                                MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.78f else 0.90f)
+                                tonal.cardElevated
                             },
+                            shadowElevation = if (isDark) 0.dp else 1.5.dp,
                             border = if (isSelected) {
                                 BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
                             } else {
-                                BorderStroke(0.85.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+                                null
                             },
                         ) {
                             Row(
@@ -232,15 +238,15 @@ fun CurrencyPickerSheet(
                                 Box(
                                     modifier = Modifier
                                         .widthIn(min = 52.dp)
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(CircleShape)
                                         .background(
                                             if (isSelected) {
                                                 MaterialTheme.colorScheme.primaryContainer
                                             } else {
-                                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                                                tonal.containerLow
                                             },
                                         )
-                                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
