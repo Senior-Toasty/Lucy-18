@@ -307,7 +307,11 @@ class CurrencyExchangeViewModelTest {
             viewModel.uiState.collect {}
         }
         advanceUntilIdle()
-        val afterReturn = viewModel.uiState.first { it.ratesState is CurrencyRatesSectionState.Ready }
+        // StateFlow replays the stale LIVE snapshot on resubscribe, so wait for the cache-backed reload.
+        val afterReturn = viewModel.uiState.first {
+            (it.ratesState as? CurrencyRatesSectionState.Ready)?.snapshot?.freshness ==
+                com.lucy.app.data.currency.RateFreshnessState.CACHED
+        }
         assertEquals(
             com.lucy.app.data.currency.RateFreshnessState.CACHED,
             (afterReturn.ratesState as CurrencyRatesSectionState.Ready).snapshot.freshness,
