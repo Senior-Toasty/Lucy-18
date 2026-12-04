@@ -347,14 +347,11 @@ fn progress_value_for_mission(mission_id: &str, input: &MissionEvaluationInput) 
     }
 }
 
-fn validate_week_key_match(clean_date: &str, supplied_week_key: &str) -> Result<String, LucyError> {
-    let expected = iso_week_key(clean_date)?;
-    let trimmed = supplied_week_key.trim();
-    if trimmed.is_empty() || trimmed == expected {
-        Ok(expected)
-    } else {
-        Ok(expected)
-    }
+fn validate_week_key_match(
+    clean_date: &str,
+    _supplied_week_key: &str,
+) -> Result<String, LucyError> {
+    iso_week_key(clean_date)
 }
 
 /// Evaluates all 14 missions against real user stats and persisted claim keys.

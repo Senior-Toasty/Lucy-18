@@ -260,6 +260,7 @@ pub fn achievement_category_label(code: &str) -> String {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn collection(
     id: &str,
     name: &str,

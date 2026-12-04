@@ -100,17 +100,17 @@ pub fn coins_for_level(level: u32) -> i64 {
     }
     if level == MAX_LEVEL {
         2_500
-    } else if level % 500 == 0 {
+    } else if level.is_multiple_of(500) {
         1_000
-    } else if level % 100 == 0 {
+    } else if level.is_multiple_of(100) {
         400
-    } else if level % 50 == 0 {
+    } else if level.is_multiple_of(50) {
         200
-    } else if level % 25 == 0 {
+    } else if level.is_multiple_of(25) {
         100
-    } else if level % 10 == 0 {
+    } else if level.is_multiple_of(10) {
         50
-    } else if level % 5 == 0 {
+    } else if level.is_multiple_of(5) {
         25
     } else {
         10 + ((i64::from(level) - 1) / 50) * 5
