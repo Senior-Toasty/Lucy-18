@@ -34,7 +34,9 @@ use crate::savings::{
     calculate_financial_overview, summarize_overall_savings, FinancialOverview, GoalWithEntries,
     OverallSavingsSummary, SavingsModel,
 };
-use crate::shop::{plan_coin_purchase, summarize_coin_ledger, CoinBalanceSummary, CoinPurchasePlan};
+use crate::shop::{
+    plan_coin_purchase, summarize_coin_ledger, CoinBalanceSummary, CoinPurchasePlan,
+};
 use crate::streak::{
     evaluate_streak, plan_daily_claim, DailyClaimPlan, StreakEvaluation, StreakState,
 };
@@ -401,7 +403,13 @@ pub fn ffi_plan_coin_purchase(
     already_owned: bool,
     local_date: String,
 ) -> Result<CoinPurchasePlan, LucyError> {
-    plan_coin_purchase(&item_id, price_coins, current_balance, already_owned, &local_date)
+    plan_coin_purchase(
+        &item_id,
+        price_coins,
+        current_balance,
+        already_owned,
+        &local_date,
+    )
 }
 
 #[uniffi::export]

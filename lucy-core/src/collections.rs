@@ -73,69 +73,188 @@ pub struct CollectibleUnlockPlan {
 /// Canonical display category label for every badge code in `lucy-core::achieve`.
 pub fn achievement_category_label(code: &str) -> String {
     match code {
-        "coin_jar_start" | "copper_stash" | "silver_cushion" | "half_k_haven"
-        | "rainy_day_ready" | "emerald_reserve" | "golden_harbor" | "safety_net_pro"
-        | "fortress_fund" | "quarter_lac_vault" | "horizon_fund" | "beacon_reserve"
-        | "centurion_stash" | "emerald_crown_vault" | "sovereign_reserve" | "treasury_apex"
-        | "deposit_spark" | "steady_feeder" | "compound_habit" | "vault_regular"
-        | "penny_pincher" | "piggy_bank" | "nest_egg" | "vault_keeper" | "wealth_builder" => {
-            "Saving".to_string()
-        }
-        "first_checkin" | "checkin_three" | "checkin_five" | "checkin_seven"
-        | "checkin_fourteen" | "checkin_thirty" | "checkin_forty_five" | "checkin_sixty"
-        | "checkin_seventy_five" | "checkin_ninety" | "streak_3" | "streak_5" | "streak_10"
-        | "streak_21" | "streak_45" | "streak_60" | "streak_120" | "streak_180" | "streak_270"
-        | "streak_500" | "week_warrior" | "fortnight_focus" | "monthly_master"
-        | "quarterly_champ" | "year_legend" | "peak_streak_3" | "peak_streak_5"
-        | "peak_streak_10" | "peak_streak_21" | "peak_streak_45" | "peak_streak_60"
-        | "peak_streak_120" | "peak_streak_180" | "peak_streak_270" | "peak_streak_500"
-        | "lifetime_claims_10" | "lifetime_claims_25" | "lifetime_claims_50"
-        | "lifetime_claims_100" | "lifetime_claims_150" | "lifetime_claims_200"
-        | "lifetime_claims_300" | "lifetime_claims_365" | "lifetime_claims_500"
+        "coin_jar_start"
+        | "copper_stash"
+        | "silver_cushion"
+        | "half_k_haven"
+        | "rainy_day_ready"
+        | "emerald_reserve"
+        | "golden_harbor"
+        | "safety_net_pro"
+        | "fortress_fund"
+        | "quarter_lac_vault"
+        | "horizon_fund"
+        | "beacon_reserve"
+        | "centurion_stash"
+        | "emerald_crown_vault"
+        | "sovereign_reserve"
+        | "treasury_apex"
+        | "deposit_spark"
+        | "steady_feeder"
+        | "compound_habit"
+        | "vault_regular"
+        | "penny_pincher"
+        | "piggy_bank"
+        | "nest_egg"
+        | "vault_keeper"
+        | "wealth_builder" => "Saving".to_string(),
+        "first_checkin"
+        | "checkin_three"
+        | "checkin_five"
+        | "checkin_seven"
+        | "checkin_fourteen"
+        | "checkin_thirty"
+        | "checkin_forty_five"
+        | "checkin_sixty"
+        | "checkin_seventy_five"
+        | "checkin_ninety"
+        | "streak_3"
+        | "streak_5"
+        | "streak_10"
+        | "streak_21"
+        | "streak_45"
+        | "streak_60"
+        | "streak_120"
+        | "streak_180"
+        | "streak_270"
+        | "streak_500"
+        | "week_warrior"
+        | "fortnight_focus"
+        | "monthly_master"
+        | "quarterly_champ"
+        | "year_legend"
+        | "peak_streak_3"
+        | "peak_streak_5"
+        | "peak_streak_10"
+        | "peak_streak_21"
+        | "peak_streak_45"
+        | "peak_streak_60"
+        | "peak_streak_120"
+        | "peak_streak_180"
+        | "peak_streak_270"
+        | "peak_streak_500"
+        | "lifetime_claims_10"
+        | "lifetime_claims_25"
+        | "lifetime_claims_50"
+        | "lifetime_claims_100"
+        | "lifetime_claims_150"
+        | "lifetime_claims_200"
+        | "lifetime_claims_300"
+        | "lifetime_claims_365"
+        | "lifetime_claims_500"
         | "lifetime_claims_730" => "Streaks & Daily".to_string(),
         "goal_getter" | "goal_crusher" | "ambitious" | "dream_achiever" | "goal_planner"
         | "goal_trio" | "bucket_list_five" | "blueprint_ten" | "vision_fifteen"
         | "goal_architect_25" | "double_victory" | "hat_trick_saver" | "seven_summits"
         | "dozen_dreams" | "fifteen_finishes" | "twenty_triumphs" | "twenty_five_wins"
         | "fifty_milestones" | "top_up_ten" | "goal_engine_15" | "goal_sprinter_75"
-        | "hundred_deposits" | "deposit_150" | "deposit_250" | "deposit_350"
-        | "deposit_500" => "Goals".to_string(),
-        "first_step" | "getting_started" | "budget_tracker" | "money_mindful"
-        | "accountant_mode" | "finance_master" | "five_entries" | "twenty_five_entries"
-        | "seventy_five_entries" | "one_fifty_entries" | "two_fifty_entries"
-        | "three_fifty_entries" | "seven_fifty_entries" | "fifteen_hundred_entries"
-        | "two_thousand_entries" | "two_five_hundred_entries" | "first_paycheck"
-        | "five_incomes" | "fifteen_incomes" | "thirty_incomes" | "fifty_incomes"
-        | "hundred_incomes" | "two_fifty_incomes" | "ten_expenses" | "twenty_five_expenses"
-        | "fifty_expenses" | "hundred_expenses" | "two_fifty_expenses"
-        | "five_hundred_expenses" | "income_1k" | "income_10k" | "income_50k"
-        | "income_100k" | "expense_10k_logged" | "two_day_rhythm" | "three_day_cadence"
-        | "five_day_focus" | "full_week_ledger" | "ten_day_habit" | "two_week_keeper"
-        | "three_week_builder" | "month_of_clarity" | "forty_five_steady"
-        | "two_month_anchor" | "seventy_five_pulse" | "quarter_year_chronicler"
-        | "four_month_flow" | "five_month_craft" | "half_year_historian"
-        | "eight_month_anchor" | "three_hundred_days" | "solar_year_ledger"
-        | "five_hundred_days" | "two_year_chronicler" | "millennium_days"
-        | "balanced_flow_pair" | "super_earner_250k" | "super_earner_500k" => {
-            "Transactions & Consistency".to_string()
+        | "hundred_deposits" | "deposit_150" | "deposit_250" | "deposit_350" | "deposit_500" => {
+            "Goals".to_string()
         }
-        "first_categorized" | "dual_lens" | "triple_lens" | "five_pillars"
-        | "full_spectrum" | "custom_cat_1" | "custom_cat_2" | "custom_cat_3"
-        | "custom_cat_4" | "custom_cat_6" | "custom_cat_8" | "custom_cat_10"
-        | "custom_cat_12" | "custom_cat_17" | "custom_cat_22" | "cat_used_4"
-        | "cat_used_6" | "cat_used_7" | "cat_used_9" | "cat_used_10" | "cat_used_12"
-        | "cat_used_14" | "cat_used_16" | "cat_used_18" | "cat_used_20"
-        | "first_budget" | "under_budget" | "frugal_master" | "budget_trio"
-        | "budget_five" | "budget_ten" | "under_budget_2" | "under_budget_3"
-        | "under_budget_12" | "under_budget_24" | "expense_1k_tracked"
-        | "expense_5k_tracked" | "expense_50k_tracked" | "expense_100k_tracked"
-        | "income_5k_tracked" | "income_25k_tracked" => "Organization & Planning".to_string(),
-        "level_2" | "level_5" | "rising_star" | "level_15" | "level_20"
-        | "skilled_saver" | "level_30" | "level_40" | "veteran" | "level_60"
-        | "level_75" | "level_80" | "level_90" | "century_club" | "level_125"
-        | "level_150" | "level_200" | "level_250" | "level_300" | "level_400"
-        | "level_500" | "level_600" | "level_750" | "level_850" | "level_950"
-        | "level_1000" | "coins_250" | "coins_1000" | "coins_2500" | "coins_5000"
+        "first_step"
+        | "getting_started"
+        | "budget_tracker"
+        | "money_mindful"
+        | "accountant_mode"
+        | "finance_master"
+        | "five_entries"
+        | "twenty_five_entries"
+        | "seventy_five_entries"
+        | "one_fifty_entries"
+        | "two_fifty_entries"
+        | "three_fifty_entries"
+        | "seven_fifty_entries"
+        | "fifteen_hundred_entries"
+        | "two_thousand_entries"
+        | "two_five_hundred_entries"
+        | "first_paycheck"
+        | "five_incomes"
+        | "fifteen_incomes"
+        | "thirty_incomes"
+        | "fifty_incomes"
+        | "hundred_incomes"
+        | "two_fifty_incomes"
+        | "ten_expenses"
+        | "twenty_five_expenses"
+        | "fifty_expenses"
+        | "hundred_expenses"
+        | "two_fifty_expenses"
+        | "five_hundred_expenses"
+        | "income_1k"
+        | "income_10k"
+        | "income_50k"
+        | "income_100k"
+        | "expense_10k_logged"
+        | "two_day_rhythm"
+        | "three_day_cadence"
+        | "five_day_focus"
+        | "full_week_ledger"
+        | "ten_day_habit"
+        | "two_week_keeper"
+        | "three_week_builder"
+        | "month_of_clarity"
+        | "forty_five_steady"
+        | "two_month_anchor"
+        | "seventy_five_pulse"
+        | "quarter_year_chronicler"
+        | "four_month_flow"
+        | "five_month_craft"
+        | "half_year_historian"
+        | "eight_month_anchor"
+        | "three_hundred_days"
+        | "solar_year_ledger"
+        | "five_hundred_days"
+        | "two_year_chronicler"
+        | "millennium_days"
+        | "balanced_flow_pair"
+        | "super_earner_250k"
+        | "super_earner_500k" => "Transactions & Consistency".to_string(),
+        "first_categorized"
+        | "dual_lens"
+        | "triple_lens"
+        | "five_pillars"
+        | "full_spectrum"
+        | "custom_cat_1"
+        | "custom_cat_2"
+        | "custom_cat_3"
+        | "custom_cat_4"
+        | "custom_cat_6"
+        | "custom_cat_8"
+        | "custom_cat_10"
+        | "custom_cat_12"
+        | "custom_cat_17"
+        | "custom_cat_22"
+        | "cat_used_4"
+        | "cat_used_6"
+        | "cat_used_7"
+        | "cat_used_9"
+        | "cat_used_10"
+        | "cat_used_12"
+        | "cat_used_14"
+        | "cat_used_16"
+        | "cat_used_18"
+        | "cat_used_20"
+        | "first_budget"
+        | "under_budget"
+        | "frugal_master"
+        | "budget_trio"
+        | "budget_five"
+        | "budget_ten"
+        | "under_budget_2"
+        | "under_budget_3"
+        | "under_budget_12"
+        | "under_budget_24"
+        | "expense_1k_tracked"
+        | "expense_5k_tracked"
+        | "expense_50k_tracked"
+        | "expense_100k_tracked"
+        | "income_5k_tracked"
+        | "income_25k_tracked" => "Organization & Planning".to_string(),
+        "level_2" | "level_5" | "rising_star" | "level_15" | "level_20" | "skilled_saver"
+        | "level_30" | "level_40" | "veteran" | "level_60" | "level_75" | "level_80"
+        | "level_90" | "century_club" | "level_125" | "level_150" | "level_200" | "level_250"
+        | "level_300" | "level_400" | "level_500" | "level_600" | "level_750" | "level_850"
+        | "level_950" | "level_1000" | "coins_250" | "coins_1000" | "coins_2500" | "coins_5000"
         | "coins_10000" | "coins_25000" | "coins_50000" => "Levels & Treasury".to_string(),
         _ => "Secrets & Moments".to_string(),
     }
@@ -250,12 +369,7 @@ pub fn all_collections() -> Vec<AchievementCollectionDefinition> {
             "Bring crisp clarity to your cashflow with diverse spending and income categories.",
             "🏷️",
             "Organization & Planning",
-            &[
-                "dual_lens",
-                "triple_lens",
-                "five_pillars",
-                "full_spectrum",
-            ],
+            &["dual_lens", "triple_lens", "five_pillars", "full_spectrum"],
             "col_clarity_prism",
             140,
             70,
@@ -567,13 +681,19 @@ pub fn evaluate_collectibles(
     let clean_date = parse_iso_date(local_date)?.to_iso_string();
     let badges: HashSet<&str> = unlocked_badge_codes.iter().map(String::as_str).collect();
     let mission_keys: HashSet<&str> = claimed_mission_keys.iter().map(String::as_str).collect();
-    let existing_collectibles: HashSet<&str> =
-        unlocked_collectible_ids.iter().map(String::as_str).collect();
+    let existing_collectibles: HashSet<&str> = unlocked_collectible_ids
+        .iter()
+        .map(String::as_str)
+        .collect();
 
     let collections = all_collections();
     let completed_collections: HashSet<&str> = collections
         .iter()
-        .filter(|col| col.member_codes.iter().all(|code| badges.contains(code.as_str())))
+        .filter(|col| {
+            col.member_codes
+                .iter()
+                .all(|code| badges.contains(code.as_str()))
+        })
         .map(|col| col.id.as_str())
         .collect();
 
@@ -583,13 +703,17 @@ pub fn evaluate_collectibles(
             continue;
         }
         let satisfied = match item.source_type {
-            CollectibleSourceType::Collection => completed_collections.contains(item.source_id.as_str()),
+            CollectibleSourceType::Collection => {
+                completed_collections.contains(item.source_id.as_str())
+            }
             CollectibleSourceType::Level => item
                 .source_id
                 .parse::<u32>()
                 .map(|req| current_level >= req)
                 .unwrap_or(false),
-            CollectibleSourceType::MissionChallenge => mission_keys.contains(item.source_id.as_str()),
+            CollectibleSourceType::MissionChallenge => {
+                mission_keys.contains(item.source_id.as_str())
+            }
             CollectibleSourceType::Achievement => badges.contains(item.source_id.as_str()),
         };
 
@@ -679,7 +803,10 @@ mod tests {
             &starter_badges,
             15,
             &[],
-            &["col_starter_compass".to_string(), "lvl_15_badge_crest".to_string()],
+            &[
+                "col_starter_compass".to_string(),
+                "lvl_15_badge_crest".to_string(),
+            ],
             "2026-12-03",
         )
         .unwrap();

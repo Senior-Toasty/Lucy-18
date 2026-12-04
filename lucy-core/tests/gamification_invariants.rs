@@ -101,11 +101,20 @@ fn golden_vectors_match_rust_core_without_drift() {
     assert!(plan_transaction_reward("t1", "2026-11-30", 50)
         .unwrap()
         .is_none());
-    assert!(
-        plan_goal_contribution_reward("g1", "e1", 99, 10_000, "USD", false, false, "2026-11-30", 0, 0)
-            .unwrap()
-            .is_empty()
-    );
+    assert!(plan_goal_contribution_reward(
+        "g1",
+        "e1",
+        99,
+        10_000,
+        "USD",
+        false,
+        false,
+        "2026-11-30",
+        0,
+        0
+    )
+    .unwrap()
+    .is_empty());
 
     // Verify 250-achievement invariants (31 original + 219 expansion)
     let defs = all_achievements();

@@ -299,11 +299,7 @@ pub fn all_missions() -> Vec<MissionDefinition> {
             "Money Scholar",
             "Master 1, 3, and all 6 financial concept lessons",
             "🎓",
-            vec![
-                step(1, 60, 30),
-                step(3, 180, 90),
-                step(6, 450, 250),
-            ],
+            vec![step(1, 60, 30), step(3, 180, 90), step(6, 450, 250)],
         ),
         mission(
             "challenge_daily_devotion",
@@ -479,9 +475,7 @@ pub fn plan_mission_claim(
     })?;
 
     if current_value < step.target {
-        return Err(LucyError::MissionNotReady {
-            mission_id: def.id,
-        });
+        return Err(LucyError::MissionNotReady { mission_id: def.id });
     }
 
     let claim_key = mission_claim_key(&def.id, &period_key, step_index);
@@ -732,7 +726,10 @@ mod tests {
         ));
 
         let ok = plan_lesson_completion("lesson_50_30_20", 1, "2026-12-03", &[]).unwrap();
-        assert_eq!(ok.reward_event.idempotency_key, "lesson_reward:lesson_50_30_20");
+        assert_eq!(
+            ok.reward_event.idempotency_key,
+            "lesson_reward:lesson_50_30_20"
+        );
         assert_eq!(ok.action_key, "lesson:lesson_50_30_20");
         assert_eq!(ok.week_key, "2026-W49");
 
