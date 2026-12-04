@@ -77,7 +77,7 @@ pub fn plan_coin_purchase(
     if current_balance < 0 {
         return Err(LucyError::InvalidRewardAmount);
     }
-    let clean_date = parse_iso_date(local_date)?;
+    let clean_date = parse_iso_date(local_date)?.to_iso_string();
 
     if already_owned {
         return Err(LucyError::ItemAlreadyOwned {
