@@ -825,7 +825,7 @@ fun OnboardingScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     OnboardingBottomDock(
                         step = step,
@@ -1184,7 +1184,7 @@ private fun OnboardingBottomDock(
                         enabled = !isSubmitting,
                         colors = outlinedBtnColors,
                         shape = ctaShape,
-                        contentPadding = PaddingValues(horizontal = 10.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier
                             .weight(1f)
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -1197,7 +1197,7 @@ private fun OnboardingBottomDock(
                         enabled = !isSubmitting,
                         colors = outlinedBtnColors,
                         shape = ctaShape,
-                        contentPadding = PaddingValues(horizontal = 10.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier
                             .weight(1.7f)
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -1222,7 +1222,7 @@ private fun OnboardingWelcomeStep(
     categoryCount: Int,
 ) {
     LucyHeroSurface(
-        contentPadding = PaddingValues(18.dp),
+        contentPadding = PaddingValues(16.dp),
     ) {
         Surface(
             shape = CircleShape,
@@ -1456,7 +1456,7 @@ private fun OnboardingNameSubstep(
     val previewName = displayName.trim().ifEmpty { "Friend" }
 
     LucyHeroSurface(
-        contentPadding = PaddingValues(18.dp),
+        contentPadding = PaddingValues(16.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1630,7 +1630,7 @@ private fun OnboardingCurrencySubstep(
 
     LucyHeroSurface(
         modifier = Modifier.testTag("onboarding_selected_currency_card"),
-        contentPadding = PaddingValues(14.dp),
+        contentPadding = PaddingValues(12.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1723,7 +1723,7 @@ private fun OnboardingCurrencySubstep(
     if (filteredCurrencies.isEmpty()) {
         LucyGroupedSection(
             modifier = Modifier.testTag("onboarding_currency_empty_state"),
-            contentPadding = PaddingValues(18.dp),
+            contentPadding = PaddingValues(16.dp),
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -1872,7 +1872,7 @@ private fun OnboardingSwitchRow(
             .fillMaxWidth()
             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
