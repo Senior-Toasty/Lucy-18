@@ -88,6 +88,11 @@ import com.lucy.app.data.prefs.AppearanceMode
 import com.lucy.app.data.prefs.ThemePreferencesConfig
 import com.lucy.app.data.prefs.UserCustomTheme
 import com.lucy.app.ui.components.LucyAnimatedProgressBar
+import com.lucy.app.ui.components.Lucy2
+import com.lucy.app.ui.components.Lucy2Header
+import com.lucy.app.ui.components.Lucy2IconButton
+import com.lucy.app.ui.components.Lucy2SectionHeader
+import com.lucy.app.ui.components.Lucy2StatusPill
 import com.lucy.app.ui.components.LucyDimens
 import com.lucy.app.ui.components.LucyGroupedSection
 import com.lucy.app.ui.components.LucyHairlineDivider
@@ -256,51 +261,20 @@ fun ThemesScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             Column {
-                TopAppBar(
-                    windowInsets = WindowInsets(0, 0, 0, 0),
-                    title = {
-                        Column {
-                            Text(
-                                text = "Theme Studio",
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                text = "${filteredThemes.size} of ${allAvailableThemes.size} themes",
-                                style = MaterialTheme.typography.labelMedium.tabular(),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(
-                            onClick = onNavigateBack,
-                            modifier = Modifier.defaultMinSize(
-                                minWidth = LucyDimens.MinTouchTarget,
-                                minHeight = LucyDimens.MinTouchTarget,
-                            ),
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
-                            )
-                        }
-                    },
+                Lucy2Header(
+                    modifier = Modifier.padding(horizontal = Lucy2.PageMargin),
+                    title = "Themes",
+                    subtitle = "Theme Studio",
+                    onBack = onNavigateBack,
                     actions = {
+                        Lucy2StatusPill(text = "${filteredThemes.size} of ${allAvailableThemes.size} themes")
                         if (onUpdateThemeConfig != null || onSaveCustomTheme != null) {
-                            IconButton(
+                            Lucy2IconButton(
+                                icon = Icons.Filled.Tune,
+                                contentDescription = "Customize colours & appearance",
                                 onClick = { showCustomizerDialog = true },
-                                modifier = Modifier
-                                    .defaultMinSize(
-                                        minWidth = LucyDimens.MinTouchTarget,
-                                        minHeight = LucyDimens.MinTouchTarget,
-                                    )
-                                    .testTag("top_bar_customize_theme_button"),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Tune,
-                                    contentDescription = "Customize colours & appearance",
-                                )
-                            }
+                                modifier = Modifier.testTag("top_bar_customize_theme_button"),
+                            )
                         }
                     },
                 )
@@ -641,6 +615,14 @@ fun ThemesScreen(
                     }
                 }
             } else {
+                if (!hasActiveFilters) {
+                    item {
+                        Lucy2SectionHeader(
+                            title = "Signature themes",
+                            subtitle = "Curated palettes for every mood",
+                        )
+                    }
+                }
                 items(filteredThemes, key = { it.id }) { spec ->
                     val unlocked = ThemeCatalog.isThemeUnlocked(spec, userLevel, isFullUnlock)
                     val isCustomCreated = spec.id.startsWith("custom-")
@@ -1738,6 +1720,7 @@ private fun ThemePreviewComponentsCard(
                 ) {
                     Button(
                         onClick = {},
+                        enabled = false,
                         shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier.weight(1f),
                     ) {
@@ -1745,6 +1728,7 @@ private fun ThemePreviewComponentsCard(
                     }
                     OutlinedButton(
                         onClick = {},
+                        enabled = false,
                         shape = RoundedCornerShape(LucyDimens.InputRadius),
                         modifier = Modifier.weight(1f),
                     ) {

@@ -363,6 +363,7 @@ fun SettingsScreen(
             item {
                 Lucy2Header(
                     title = "Settings",
+                    subtitle = "Make Lucy feel like yours",
                     onBack = onBack,
                     actions = {
                         Lucy2IconButton(
@@ -410,7 +411,7 @@ fun SettingsScreen(
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                                 Text(
-                                    text = "Local-first · ${state.preferences.lastCloudSyncStatus}",
+                                    text = "Level $userLevel · Local-first",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -482,7 +483,7 @@ fun SettingsScreen(
         }
 
         item {
-            Lucy2SectionHeader(title = "Preferences", subtitle = "Profile, currency & locale")
+            Lucy2SectionHeader(title = "Profile & currency", subtitle = "Your name, ledger currency & locale")
         }
 
         item {
@@ -616,7 +617,7 @@ fun SettingsScreen(
         }
 
         item {
-            LucySectionHeader(title = "Notifications & Reminders")
+            Lucy2SectionHeader(title = "Gentle reminders", subtitle = "Only the nudges you ask for")
         }
 
         item {
@@ -695,7 +696,7 @@ fun SettingsScreen(
         }
 
         item {
-            LucySectionHeader(title = "Cloud Account & Sync")
+            Lucy2SectionHeader(title = "Cloud backup", subtitle = "Optional, encrypted & private")
         }
 
         item {
@@ -815,7 +816,7 @@ fun SettingsScreen(
         }
 
         item {
-            LucySectionHeader(title = "Backup & Portability")
+            Lucy2SectionHeader(title = "Data & backup", subtitle = "Export or restore your ledger")
         }
 
         item {
@@ -863,7 +864,7 @@ fun SettingsScreen(
         }
 
         item {
-            LucySectionHeader(title = "Theme & Outfit Studio")
+            Lucy2SectionHeader(title = "Theme & outfit studio", subtitle = "Colours, mascot & navigation")
         }
 
         item {
@@ -1147,7 +1148,7 @@ fun SettingsScreen(
         }
 
         item {
-            LucySectionHeader(title = "App Guide & Tutorial")
+            Lucy2SectionHeader(title = "Help & tour", subtitle = "Learn Lucy at your pace")
         }
 
         item {
@@ -1196,7 +1197,7 @@ fun SettingsScreen(
         }
 
         item {
-            LucySectionHeader(title = "Experience & Accessibility")
+            Lucy2SectionHeader(title = "Sound & motion", subtitle = "Make interactions feel right")
         }
 
         item {
@@ -1229,7 +1230,7 @@ fun SettingsScreen(
         }
 
         item {
-            LucySectionHeader(title = "Motion Preference")
+            Lucy2SectionHeader(title = "Reduce motion", subtitle = "Follow Android or choose manually")
         }
 
         item {
@@ -1278,10 +1279,36 @@ fun SettingsScreen(
         }
 
         item {
+            Lucy2SectionHeader(title = "About Lucy", subtitle = "Private by design")
+        }
+
+        item {
+            Lucy2Card(tonal = true) {
+                Text(
+                    text = "Your money stays yours",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Transactions, goals and balances are stored on this device. Cloud backup is optional and encrypted.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = "Version ${BuildConfig.VERSION_NAME} · Core ${state.coreVersion}",
+                    style = MaterialTheme.typography.labelMedium.tabular(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        item {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Lucy ${BuildConfig.VERSION_NAME} · Core ${state.coreVersion}",
-                style = MaterialTheme.typography.labelMedium.tabular(),
+                text = "Made with care for everyday money habits.",
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

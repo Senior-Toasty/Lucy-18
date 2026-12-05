@@ -368,13 +368,13 @@ fun Lucy2Header(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Back",
                 onClick = onBack,
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(48.dp),
             )
             onClose != null -> Lucy2IconButton(
                 icon = Icons.Filled.Close,
                 contentDescription = "Close",
                 onClick = onClose,
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(48.dp),
             )
             else -> Spacer(Modifier.width(4.dp))
         }

@@ -97,37 +97,33 @@ fun CategoryManagerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Lucy2.PageMargin)
                 .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Lucy2.CardGap),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Categories (${categories.size})",
-                    style = MaterialTheme.typography.titleLarge.tabular(),
-                    fontWeight = FontWeight.Bold,
-                )
-                OutlinedButton(
-                    onClick = {
-                        editingCategory = null
-                        errorMessage = null
-                        showForm = true
-                    },
-                    shape = RoundedCornerShape(LucyDimens.InputRadius),
-                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+            Lucy2Header(
+                title = "Categories (${categories.size})",
+                subtitle = "Organise spending & income",
+                onClose = onDismiss,
+                actions = {
+                    Lucy2PrimaryButton(
+                        label = "New",
+                        onClick = {
+                            editingCategory = null
+                            errorMessage = null
+                            showForm = true
+                        },
+                        icon = Icons.Outlined.Add,
+                        modifier = Modifier.testTag("category_manager_add_button"),
                     )
-                    Text(text = "New", modifier = Modifier.padding(start = 4.dp))
-                }
-            }
+                },
+            )
+
+            Text(
+                text = "Expense categories track money leaving your accounts and feed your spending insights.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             if (errorMessage != null) {
                 LucyFeedbackBanner(
@@ -167,50 +163,48 @@ fun CategoryManagerSheet(
                 )
             }
 
-            if (categories.size > 5) {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    label = { Text("Filter categories") },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Filled.Search,
-                            contentDescription = null,
-                        )
-                    },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(
-                                onClick = { searchQuery = "" },
-                                modifier = Modifier.defaultMinSize(
-                                    minWidth = LucyDimens.MinTouchTarget,
-                                    minHeight = LucyDimens.MinTouchTarget,
-                                ),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Close,
-                                    contentDescription = "Clear category filter",
-                                )
-                            }
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text("Search categories") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = null,
+                    )
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(
+                            onClick = { searchQuery = "" },
+                            modifier = Modifier.defaultMinSize(
+                                minWidth = Lucy2.TouchTarget,
+                                minHeight = Lucy2.TouchTarget,
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = "Clear category filter",
+                            )
                         }
-                    },
-                    shape = RoundedCornerShape(LucyDimens.InputRadius),
-                    colors = lucyTonalFieldColors(),
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("category_manager_search"),
-                )
-            }
+                    }
+                },
+                shape = RoundedCornerShape(Lucy2.RadiusInput),
+                colors = lucyTonalFieldColors(),
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("category_manager_search"),
+            )
 
             if (filteredCategories.isEmpty()) {
-                LucyGroupedSection(
+                Lucy2Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .then(
                             if (categories.size > 5) Modifier.height(320.dp) else Modifier,
                         ),
-                    containerColor = tonal.containerLow,
+                    tonal = true,
                     contentPadding = PaddingValues(18.dp),
                 ) {
                     Column(
@@ -239,7 +233,7 @@ fun CategoryManagerSheet(
                     }
                 }
             } else {
-                LucyGroupedSection(modifier = Modifier.fillMaxWidth()) {
+                Lucy2Card(tonal = true, contentPadding = PaddingValues(0.dp)) {
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -382,27 +376,29 @@ private fun CategoryEditorForm(
     }
 
     val tonal = LocalLucyTonalColors.current
-    LucyGroupedSection(
+    Lucy2Card(
         modifier = Modifier.fillMaxWidth(),
-        containerColor = tonal.containerLow,
-        contentPadding = PaddingValues(14.dp),
+        tonal = true,
+        contentPadding = PaddingValues(16.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                text = if (initial == null) "New Category" else "Edit Category",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Lucy2Header(
+                title = if (initial == null) "New category" else "Edit category",
+                subtitle = "Name, icon and colour",
+                onClose = onCancel,
             )
-            OutlinedTextField(
+            Lucy2TextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Category name") },
-                shape = RoundedCornerShape(LucyDimens.InputRadius),
-                colors = lucyTonalFieldColors(containerColor = tonal.cardElevated),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                label = "Category name",
+                placeholder = "e.g. Pet care",
+                modifier = Modifier.testTag("category_name_input"),
             )
-            Text(text = "Icon", style = MaterialTheme.typography.labelMedium)
+            Text(
+                text = "Icon",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -413,11 +409,11 @@ private fun CategoryEditorForm(
                     val selected = icon == preset
                     Box(
                         modifier = Modifier
-                            .size(LucyDimens.MinTouchTarget)
+                            .size(Lucy2.TouchTarget)
                             .clip(CircleShape)
                             .background(
                                 if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
-                                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                                else tonal.containerLow,
                             )
                             .border(
                                 width = if (selected) 2.dp else 0.dp,
@@ -431,7 +427,11 @@ private fun CategoryEditorForm(
                     }
                 }
             }
-            Text(text = "Color", style = MaterialTheme.typography.labelMedium)
+            Text(
+                text = "Colour",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -442,7 +442,7 @@ private fun CategoryEditorForm(
                     val selected = colorHex.equals(swatch.hex, ignoreCase = true)
                     Box(
                         modifier = Modifier
-                            .size(LucyDimens.MinTouchTarget)
+                            .size(Lucy2.TouchTarget)
                             .clip(CircleShape)
                             .semantics { contentDescription = swatch.label }
                             .clickable { colorHex = swatch.hex },
@@ -462,24 +462,16 @@ private fun CategoryEditorForm(
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(2.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
-                TextButton(
-                    onClick = onCancel,
-                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                ) {
-                    Text("Cancel")
-                }
-                Button(
+                Lucy2TextButton(label = "Cancel", onClick = onCancel)
+                Lucy2PrimaryButton(
+                    label = if (initial == null) "Save category" else "Save changes",
                     onClick = { onSave(name, icon, colorHex) },
-                    shape = RoundedCornerShape(LucyDimens.InputRadius),
-                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                ) {
-                    Text(if (initial == null) "Create" else "Save")
-                }
+                    enabled = name.isNotBlank(),
+                )
             }
         }
     }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -410,22 +411,35 @@ fun ContributeWithdrawGoalSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = LucyDimens.ScreenHorizontal)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Lucy2.PageMargin)
                 .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Lucy2.CardGap),
         ) {
-            Text(
-                text = if (isWithdrawal) "Withdraw from $goalName" else "Contribute to $goalName",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+            Lucy2Header(
+                title = if (isWithdrawal) "Withdraw from $goalName" else "Contribute to $goalName",
+                subtitle = if (isWithdrawal) "Move money back to your ledger" else "Add to your savings goal",
+                onClose = onDismiss,
             )
-            LucyInfoNotice(
-                message = if (isWithdrawal) {
-                    "Available balance: $formattedHintAmount"
-                } else {
-                    "Remaining to target: $formattedHintAmount"
-                },
-            )
+
+            Lucy2Card(tonal = true) {
+                Text(
+                    text = if (isWithdrawal) {
+                        "Available balance: $formattedHintAmount"
+                    } else {
+                        "Remaining to target: $formattedHintAmount"
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = formattedHintAmount,
+                    style = MaterialTheme.typography.headlineSmall.tabular(),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
 
             OutlinedTextField(
                 value = amountInput,
@@ -434,11 +448,12 @@ fun ContributeWithdrawGoalSheet(
                     errorMessage = null
                 },
                 label = { Text("Amount ($displaySymbol · $currency)") },
+                placeholder = { Text("0.00") },
                 textStyle = MaterialTheme.typography.headlineSmall.tabular(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = if (exponent == 0) KeyboardType.Number else KeyboardType.Decimal,
                 ),
-                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                shape = RoundedCornerShape(Lucy2.RadiusInput),
                 colors = lucyTonalFieldColors(),
                 singleLine = true,
                 modifier = Modifier
@@ -446,11 +461,32 @@ fun ContributeWithdrawGoalSheet(
                     .testTag("goal_amount_input"),
             )
 
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                listOf(100, 500, 1000).forEach { major ->
+                    val preset = java.math.BigDecimal.valueOf(major.toLong())
+                        .movePointLeft(exponent)
+                        .stripTrailingZeros()
+                        .toPlainString()
+                    Lucy2Chip(
+                        label = "$displaySymbol$major",
+                        selected = amountInput == preset,
+                        onClick = {
+                            amountInput = preset
+                            errorMessage = null
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it },
                 label = { Text("Note (optional)") },
-                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                shape = RoundedCornerShape(Lucy2.RadiusInput),
                 colors = lucyTonalFieldColors(),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -478,7 +514,7 @@ fun ContributeWithdrawGoalSheet(
                     }
                 },
                 enabled = !isSubmitting,
-                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                shape = RoundedCornerShape(Lucy2.RadiusInput),
                 colors = if (isWithdrawal) {
                     ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 } else {
@@ -486,7 +522,7 @@ fun ContributeWithdrawGoalSheet(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
+                    .height(52.dp),
             ) {
                 Text(if (isWithdrawal) "Confirm Withdrawal" else "Add Contribution")
             }

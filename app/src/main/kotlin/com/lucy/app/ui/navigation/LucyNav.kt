@@ -1216,6 +1216,7 @@ private fun LucyMainShell(
                         onOpenDestination = { tabId ->
                             navigateTopLevel(NavigationTabCatalog.metaFor(tabId).route)
                         },
+                        onNavigateBack = { navController.popBackStack() },
                     )
                 }
                 composable<ThemesRoute>(
@@ -1276,7 +1277,7 @@ private fun LucyMainShell(
                     if (destinationSlots.currencyExchange != null) {
                         destinationSlots.currencyExchange.invoke()
                     } else {
-                        CurrencyExchangeScreen()
+                        CurrencyExchangeScreen(onNavigateBack = { navController.popBackStack() })
                     }
                 }
             }

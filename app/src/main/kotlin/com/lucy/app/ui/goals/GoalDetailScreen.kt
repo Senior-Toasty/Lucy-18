@@ -612,7 +612,7 @@ fun GoalDetailContent(
                     title = { Text("Delete \"${goal.name}\"?") },
                     text = {
                         Text(
-                            "This permanently deletes this goal, its $savedText goal balance, and ${detail.entries.size} ledger entries. Regular transactions and previously earned XP or coins stay untouched.",
+                            "This removes the goal and its milestone history. Your recorded transactions ($savedText) will remain untouched in your balance.",
                         )
                     },
                     confirmButton = {
@@ -644,7 +644,7 @@ fun GoalDetailContent(
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                 .testTag("confirm_delete_goal_button"),
                         ) {
-                            Text(if (isDeletingGoal) "Deleting…" else "Delete Goal")
+                            Text(if (isDeletingGoal) "Deleting…" else "Delete goal")
                         }
                     },
                     dismissButton = {
@@ -653,7 +653,7 @@ fun GoalDetailContent(
                             onClick = { showDeleteGoalDialog = false },
                             modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                         ) {
-                            Text("Cancel")
+                            Text("Keep goal")
                         }
                     },
                 )

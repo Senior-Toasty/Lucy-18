@@ -542,11 +542,11 @@ fun GoalsContent(
                 if (!hasAnyGoals) {
                     item {
                         LucyEmptyStateCard(
-                            title = "No savings goals yet",
-                            message = "Tap the + button below to create a goal and track contributions, withdrawals, and exact ledger history.",
+                            title = "No goals yet",
+                            message = "Start with one small target—like an emergency cushion or weekend trip—and Lucy will track your real progress.",
                             expression = LucyExpression.ENCOURAGING,
-                            actionLabel = null,
-                            onAction = null,
+                            actionLabel = "Create first goal",
+                            onAction = { showCreateLocal = true },
                         )
                     }
                 } else if (visibleGoalsCount == 0) {

@@ -1066,7 +1066,7 @@ private fun OnboardingBottomDock(
                         .testTag("onboarding_get_started_button"),
                 ) {
                     Text(
-                        text = "Get Started",
+                        text = "Let's begin",
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1173,7 +1173,7 @@ private fun OnboardingBottomDock(
                         .height(52.dp)
                         .testTag("onboarding_finish_button"),
                 ) {
-                    Text("Start Using Lucy")
+                    Text("Open Lucy")
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1273,15 +1273,41 @@ private fun OnboardingWelcomeStep(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    text = "Welcome to Lucy",
-                    style = MaterialTheme.typography.headlineSmall,
+                    text = "Money made calm.",
+                    style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.semantics { heading() },
                 )
                 Text(
-                    text = "Money made calm and clear—an offline-ready financial companion built for everyday habits.",
+                    text = "Welcome to Lucy",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = "Your money, minus the noise. An offline-ready companion built for everyday habits.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        listOf("No spreadsheets", "Private by default", "Built for habits").forEach { label ->
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
                 )
             }
         }
@@ -2196,13 +2222,18 @@ private fun OnboardingOptionalAccountStep(
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            text = "Optional Account & Sync",
+            text = "Keep Lucy safe.",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading() },
         )
         Text(
-            text = "Create an account or sign in for optional cloud backup and sync—or continue as a Guest and explore Lucy completely offline.",
+            text = "Optional Account & Sync",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = "Back up your data with a private account. Everything still works offline, and you can skip this for now.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

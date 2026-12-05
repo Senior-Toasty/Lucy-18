@@ -72,6 +72,8 @@ import com.lucy.app.data.currency.HistoryRange
 import com.lucy.app.data.currency.RateFreshnessState
 import com.lucy.app.data.prefs.CurrencyPair
 import com.lucy.app.ui.components.CurrencyPickerSheet
+import com.lucy.app.ui.components.Lucy2
+import com.lucy.app.ui.components.Lucy2Header
 import com.lucy.app.ui.components.LucyDimens
 import com.lucy.app.ui.components.LucyGroupedSection
 import com.lucy.app.ui.components.LucyHairlineDivider
@@ -102,6 +104,7 @@ private val PRESET_AMOUNTS = listOf("1", "10", "100", "1000")
 @Composable
 fun CurrencyExchangeScreen(
     viewModel: CurrencyExchangeViewModel = hiltViewModel(),
+    onNavigateBack: (() -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -128,6 +131,7 @@ fun CurrencyExchangeScreen(
         onRemoveWatchlistCurrency = viewModel::removeWatchlistCurrency,
         onSelectHistoryRange = viewModel::onSelectHistoryRange,
         onRefreshRates = viewModel::refreshRates,
+        onNavigateBack = onNavigateBack,
     )
 }
 
@@ -147,6 +151,7 @@ fun CurrencyExchangeScreenContent(
     onRemoveWatchlistCurrency: (String) -> Unit,
     onSelectHistoryRange: (HistoryRange) -> Unit,
     onRefreshRates: () -> Unit,
+    onNavigateBack: (() -> Unit)? = null,
 ) {
     if (state.isLoading) {
         LucyLoadingState(message = "Preparing currencies and reference rates…")
@@ -186,6 +191,14 @@ fun CurrencyExchangeScreenContent(
         ),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        item {
+            Lucy2Header(
+                title = "Currencies",
+                subtitle = "Exchange rates & converter",
+                onBack = onNavigateBack,
+            )
+        }
+
         // 1. Freshness & Timestamp Status Strip
         item {
             RateStatusBannerCard(
@@ -199,7 +212,7 @@ fun CurrencyExchangeScreenContent(
         // 2. Instant Currency Converter Hero Deck
         item {
             LucyHeroSurface(accentColor = MaterialTheme.colorScheme.primary) {
-                LucySectionHeader(title = "Currency Converter")
+                LucySectionHeader(title = "Quick converter", subtitle = "Amounts use the latest available rate")
 
                 // Source & Target Currency Selectors with Swap Button
                 Row(
@@ -358,8 +371,8 @@ fun CurrencyExchangeScreenContent(
             LucyGroupedSection(contentPadding = PaddingValues(16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     LucySectionHeader(
-                        title = "Exchange-Rate Overview",
-                        subtitle = "Preferred base for rates · Ledger currency: ${state.activeLedgerCurrency}",
+                        title = "Watchlist",
+                        subtitle = "Preferred base ${state.preferredBaseCurrency} · Ledger ${state.activeLedgerCurrency}",
                     )
 
                     Row(
