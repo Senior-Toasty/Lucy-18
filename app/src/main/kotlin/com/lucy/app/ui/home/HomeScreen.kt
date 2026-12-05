@@ -99,6 +99,7 @@ import com.lucy.app.ui.components.LucyGroupedSection
 import com.lucy.app.ui.components.LucyHairlineDivider
 import com.lucy.app.ui.components.LucyHeroSurface
 import com.lucy.app.ui.components.LucyStatusTag
+import com.lucy.app.ui.components.LucyScreenHeader
 import com.lucy.app.ui.components.LucyTonalContainer
 import com.lucy.app.ui.components.lucyAnimateSize
 import com.lucy.app.ui.components.lucyPillChipColors
@@ -227,56 +228,33 @@ private fun HomeDashboardViewMode(
             verticalArrangement = Arrangement.spacedBy(spacing.itemGapDp.dp),
         ) {
             item(key = "home_dashboard_header") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 36.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            text = "Dashboard",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "${config.widgets.size} active widgets · ${state.activeCurrency}",
-                            style = MaterialTheme.typography.bodySmall.tabular(),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    FilledTonalButton(
-                        onClick = {
-                            feedback.playTap()
-                            onEnterEditMode()
-                        },
-                        shape = RoundedCornerShape(LucyDimens.InputRadius),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("home_edit_dashboard_button"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Tune,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Text(
-                            text = "Edit Dashboard",
-                            modifier = Modifier.padding(start = 8.dp),
-                        )
-                    }
-                }
+                LucyScreenHeader(
+                    title = "Dashboard",
+                    subtitle = "${config.widgets.size} active widgets · ${state.activeCurrency}",
+                    trailing = {
+                        FilledTonalButton(
+                            onClick = {
+                                feedback.playTap()
+                                onEnterEditMode()
+                            },
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier
+                                .heightIn(min = LucyDimens.MinTouchTarget)
+                                .testTag("home_edit_dashboard_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Tune,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = "Edit",
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
+                    },
+                )
             }
 
             if (feedbackMessage != null) {
