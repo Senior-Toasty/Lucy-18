@@ -1004,7 +1004,7 @@ private fun OnboardingTopHeader(
             val percentInt = (progressFraction * 100f).toInt()
             LucyAnimatedProgressBar(
                 progress = progressFraction,
-                height = 6.dp,
+                height = 4.dp,
                 modifier = Modifier
                     .semantics {
                         contentDescription = "Onboarding progress $percentInt percent"
@@ -1031,7 +1031,7 @@ private fun OnboardingBottomDock(
     onContinueAsGuest: () -> Unit,
     onFinish: (Boolean) -> Unit,
 ) {
-    val ctaShape = RoundedCornerShape(12.dp)
+    val ctaShape = RoundedCornerShape(LucyDimens.InputRadius)
     when (step) {
         0 -> {
             Row(
