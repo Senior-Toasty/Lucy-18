@@ -72,6 +72,7 @@ import com.lucy.app.ui.components.LucyHairlineDivider
 import com.lucy.app.ui.components.LucyHeroSurface
 import com.lucy.app.ui.components.LucyInfoNotice
 import com.lucy.app.ui.components.LucyStatusTag
+import com.lucy.app.ui.components.LucyScreenHeader
 import com.lucy.app.ui.components.MascotItemMiniPreviewCanvas
 import com.lucy.app.ui.components.formatWholeNumber
 import com.lucy.app.ui.components.lucyAnimateSize
@@ -212,6 +213,15 @@ fun MascotCustomizationScreen(
             .fillMaxSize()
             .testTag("mascot_studio_screen"),
     ) {
+        LucyScreenHeader(
+            title = "Mascot Studio",
+            subtitle = "Preview and personalise Lucy's look",
+            modifier = Modifier.padding(
+                horizontal = LucyDimens.ScreenHorizontal,
+                vertical = 8.dp,
+            ),
+        )
+
         // Pinned Compact Live Preview + Accessible Category Navigation (stays visible while list scrolls)
         Column(
             modifier = Modifier
