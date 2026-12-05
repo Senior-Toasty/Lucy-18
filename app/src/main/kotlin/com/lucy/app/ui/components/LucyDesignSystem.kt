@@ -112,7 +112,7 @@ fun Modifier.lucyAnimateSize(): Modifier {
 }
 
 /**
- * Tier 1: Signature Hero Anchor Panel (Stitch elevated tonal card with subtle ambient depth).
+ * Tier 1: Signature Hero Anchor Panel with an accent rail and a thin tonal outline.
  */
 @Composable
 fun LucyHeroSurface(
@@ -154,8 +154,7 @@ fun LucyHeroSurface(
 }
 
 /**
- * Tier 2: Elevated Grouped Section Card (borderless tonal elevation per Stitch 2.0 Playful Minimalism,
- * supporting an optional highlight border only when explicitly passed for status or active focus).
+ * Tier 2: Grouped Section Card with a restrained hairline outline and no unnecessary shadow.
  */
 @Composable
 fun LucyGroupedSection(
@@ -188,7 +187,7 @@ fun LucyGroupedSection(
 }
 
 /**
- * Concentric nested tonal well (surface-container-low) for secondary containers, KPI strips, and forms.
+ * Concentric tonal well for secondary containers, KPI strips, and forms.
  */
 @Composable
 fun LucyTonalContainer(
@@ -401,7 +400,7 @@ fun <T> LucySegmentedSwitch(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 8.dp, vertical = 10.dp),
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -561,7 +560,7 @@ fun LucyFeedbackBanner(
                 imageVector = icon,
                 contentDescription = null,
                 tint = contentColor,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(20.dp),
             )
             Text(
                 text = message,
@@ -581,7 +580,7 @@ fun LucyFeedbackBanner(
                         imageVector = Icons.Filled.Close,
                         contentDescription = "Dismiss",
                         tint = contentColor,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
@@ -614,7 +613,7 @@ fun LucyInfoNotice(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(20.dp),
             )
             Text(
                 text = message,
@@ -684,7 +683,7 @@ fun LucyCompanionPanel(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -774,14 +773,14 @@ fun LucyGroupedActionRow(
             Surface(
                 shape = CircleShape,
                 color = leadingTint.copy(alpha = if (isDark) 0.22f else 0.12f),
-                modifier = Modifier.size(38.dp),
+                modifier = Modifier.size(40.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = leadingIcon,
                         contentDescription = null,
                         tint = safeTint,
-                        modifier = Modifier.size(19.dp),
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
