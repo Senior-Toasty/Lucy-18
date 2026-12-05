@@ -359,7 +359,7 @@ fun SettingsScreen(
 
         item {
             LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
                         value = displayName,
                         onValueChange = {
@@ -386,13 +386,13 @@ fun SettingsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(
                                 modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Text(
                                     text = "Default ledger currency",
@@ -769,7 +769,7 @@ fun SettingsScreen(
                                 color = tonal.containerLow,
                             ) {
                                 androidx.compose.foundation.layout.Box(
-                                    modifier = Modifier.padding(6.dp),
+                                    modifier = Modifier.padding(8.dp),
                                 ) {
                                     LucyCustomizedMascot(
                                         expression = LucyExpression.HAPPY,
@@ -782,7 +782,7 @@ fun SettingsScreen(
                             }
                             Column(
                                 modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(3.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Text(
                                     text = "Active: ${activeTheme.name}",
@@ -975,7 +975,7 @@ fun SettingsScreen(
                         )
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             hiddenTabs.forEach { hiddenTab ->
                                 val meta = NavigationTabCatalog.metaFor(hiddenTab)
@@ -1122,7 +1122,7 @@ fun SettingsScreen(
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                             .clickable { onSetMotionPreference(pref) }
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(
@@ -1254,10 +1254,10 @@ fun RestoreBackupConfirmationDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = tonal.cardElevated,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         title = { Text("Restore local backup?") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "Restoring this backup will replace all current local records and preferences on this device.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -1360,7 +1360,7 @@ private fun SettingsToggleRow(
             .fillMaxWidth()
             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1368,7 +1368,7 @@ private fun SettingsToggleRow(
             modifier = Modifier
                 .weight(1f)
                 .padding(end = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = title,
