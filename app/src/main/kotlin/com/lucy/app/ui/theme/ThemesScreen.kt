@@ -441,7 +441,7 @@ fun ThemesScreen(
             item {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     ThemePolarityFilter.entries.forEach { option ->
@@ -591,7 +591,7 @@ fun ThemesScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         LucySectionHeader(title = "Recently Used")
                         LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             items(recentThemes, key = { "recent-${it.id}" }) { theme ->
@@ -616,7 +616,7 @@ fun ThemesScreen(
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Text(
                                 text = "No themes match your filters",
@@ -844,15 +844,15 @@ private fun ActiveThemeBannerCard(
 
     LucyHeroSurface(
         accentColor = if (livePreviewEnabled) draftTheme.colorScheme.primary else savedTheme.colorScheme.primary,
-        contentPadding = PaddingValues(10.dp),
+        contentPadding = PaddingValues(12.dp),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Surface(
@@ -868,10 +868,10 @@ private fun ActiveThemeBannerCard(
                         )
                     }
                 }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
                             text = if (hasPendingDraft) {
@@ -993,7 +993,7 @@ private fun ActiveThemeBannerCard(
             // Preview / Customize / Apply Theme on a single action row, with Live Preview directly below Apply
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 OutlinedButton(
@@ -1028,7 +1028,7 @@ private fun ActiveThemeBannerCard(
                     onClick = onApplyStudioDraft,
                     enabled = hasPendingDraft || livePreviewEnabled,
                     shape = RoundedCornerShape(LucyDimens.InputRadius),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     modifier = Modifier
                         .weight(1.1f)
                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -1071,7 +1071,7 @@ private fun ActiveThemeBannerCard(
                 ) {
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(1.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
                             text = "Live Preview",
@@ -1164,7 +1164,7 @@ private fun RecentThemeMiniCard(
                         tint = theme.colorScheme.onBackground,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .padding(6.dp)
+                            .padding(8.dp)
                             .size(16.dp),
                     )
                 }
@@ -1233,7 +1233,7 @@ private fun ThemeStudioRowCard(
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -1243,7 +1243,7 @@ private fun ThemeStudioRowCard(
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             SwatchDot(spec.colorScheme.primary)
@@ -1332,9 +1332,9 @@ private fun ThemeStudioRowCard(
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         text = "${spec.name} · ${if (spec.isDark) "Dark" else "Light"}",
                         style = MaterialTheme.typography.titleMedium,
@@ -1463,7 +1463,7 @@ private fun ThemeLivePreviewDialog(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth(0.94f)
-                        .clip(RoundedCornerShape(28.dp))
+                        .clip(RoundedCornerShape(20.dp))
                         .testTag("theme_live_preview_dialog"),
                     color = MaterialTheme.colorScheme.background,
                     contentColor = MaterialTheme.colorScheme.onBackground,
@@ -1479,7 +1479,7 @@ private fun ThemeLivePreviewDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .verticalScroll(rememberScrollState())
-                                .padding(18.dp),
+                                .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Row(
@@ -1578,7 +1578,7 @@ private fun ThemeLivePreviewDialog(
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
                                     OutlinedButton(
                                         onClick = onDismiss,
@@ -1612,7 +1612,7 @@ private fun ThemeLivePreviewDialog(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(RoundedCornerShape(12.dp))
                                         .clickable { appWideLivePreview = !appWideLivePreview },
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
@@ -1645,7 +1645,7 @@ private fun ThemePreviewComponentsCard(
     val semantic = LocalLucySemanticColors.current
     val tonal = LocalLucyTonalColors.current
     val isDark = LocalDarkTheme.current
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Dashboard Balance & Transactions card
         Surface(
             color = tonal.cardElevated,
@@ -1655,8 +1655,8 @@ private fun ThemePreviewComponentsCard(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -1713,7 +1713,7 @@ private fun ThemePreviewComponentsCard(
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 )
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     LucyStatusTag(
@@ -1765,7 +1765,7 @@ private fun ThemePreviewComponentsCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -1778,7 +1778,7 @@ private fun ThemePreviewComponentsCard(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                     )
                 }
                 Text(
@@ -1867,7 +1867,7 @@ fun ThemeCustomizerDialog(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .heightIn(max = 760.dp)
-                .clip(RoundedCornerShape(28.dp))
+                .clip(RoundedCornerShape(20.dp))
                 .testTag("theme_customizer_dialog"),
             color = MaterialTheme.colorScheme.background,
             contentColor = MaterialTheme.colorScheme.onBackground,
@@ -1876,7 +1876,7 @@ fun ThemeCustomizerDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(18.dp),
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(
@@ -1917,7 +1917,7 @@ fun ThemeCustomizerDialog(
                             .fillMaxWidth()
                             .testTag("customizer_live_preview"),
                     ) {
-                        Box(modifier = Modifier.padding(10.dp)) {
+                        Box(modifier = Modifier.padding(12.dp)) {
                             ThemePreviewComponentsCard(previewTheme = previewSpec)
                         }
                     }
@@ -1936,7 +1936,7 @@ fun ThemeCustomizerDialog(
                     )
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         AppearanceMode.entries.forEach { mode ->
                             FilterChip(
@@ -2087,7 +2087,7 @@ fun ThemeCustomizerDialog(
 
                 LucyHairlineDivider()
 
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -2136,7 +2136,7 @@ fun ThemeCustomizerDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .clickable { customizerLivePreviewEnabled = !customizerLivePreviewEnabled },
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
