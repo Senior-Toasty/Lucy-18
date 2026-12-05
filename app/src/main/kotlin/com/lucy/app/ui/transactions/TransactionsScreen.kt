@@ -139,7 +139,7 @@ fun TransactionsScreen(
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
                                 )
-                                Text("Categories", modifier = Modifier.padding(start = 6.dp))
+                                Text("Categories", modifier = Modifier.padding(start = 8.dp))
                             }
                         },
                     )
@@ -153,7 +153,7 @@ fun TransactionsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
                                     text = "Net (${state.activeCurrency})",
                                     style = MaterialTheme.typography.labelMedium,
@@ -212,7 +212,7 @@ fun TransactionsScreen(
                                     .fillMaxWidth()
                                     .height(7.dp)
                                     .clip(CircleShape),
-                                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 if (state.totals.incomeMinor > 0L) {
                                     Box(
@@ -488,7 +488,7 @@ fun TransactionsScreen(
                             modifier = Modifier.testTag("txn_filtered_summary_card"),
                             contentPadding = PaddingValues(LucyDimens.CardPadding),
                         ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
                                     text = "Filtered Summary (${summary.totalCount} ${if (summary.totalCount == 1) "entry" else "entries"})",
                                     style = MaterialTheme.typography.titleSmall,
@@ -501,7 +501,7 @@ fun TransactionsScreen(
                                     val net = CurrencyFormatter.formatMinor(single.netMinor, single.currency, state.currencies)
                                     FlowRow(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         LucyStatusTag(
                                             text = "+$inc income",
@@ -527,7 +527,7 @@ fun TransactionsScreen(
                                     )
                                     FlowRow(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         summary.perCurrencySummaries.forEach { per ->
                                             val net = CurrencyFormatter.formatMinor(per.netMinor, per.currency, state.currencies)
@@ -570,7 +570,7 @@ fun TransactionsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                                    .padding(horizontal = 4.dp, vertical = 4.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -724,7 +724,7 @@ private fun TransactionGroupedRow(
             .fillMaxWidth()
             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -743,7 +743,7 @@ private fun TransactionGroupedRow(
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(1.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = title,
