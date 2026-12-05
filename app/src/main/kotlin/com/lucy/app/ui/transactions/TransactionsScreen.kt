@@ -69,6 +69,8 @@ import com.lucy.app.ui.components.LucyInfoNotice
 import com.lucy.app.ui.components.LucyLoadingState
 import com.lucy.app.ui.components.LucyMetricTile
 import com.lucy.app.ui.components.LucyScreenHeader
+import com.lucy.app.ui.components.LucySectionHeader
+import com.lucy.app.ui.components.LucySegmentedSwitch
 import com.lucy.app.ui.components.LucyStatusTag
 import com.lucy.app.ui.components.lucyPillChipColors
 import com.lucy.app.ui.components.lucyTonalFieldColors
@@ -247,6 +249,10 @@ fun TransactionsScreen(
                 item {
                     LucyGroupedSection(contentPadding = PaddingValues(16.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            LucySectionHeader(
+                                title = "Find a transaction",
+                                subtitle = "Search and refine your history",
+                            )
                             OutlinedTextField(
                                 value = state.searchQuery,
                                 onValueChange = viewModel::setSearchQuery,
@@ -275,45 +281,16 @@ fun TransactionsScreen(
                                     .testTag("txn_search_field"),
                             )
 
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                FilterChip(
-                                    selected = state.typeFilter == TransactionTypeFilter.ALL,
-                                    onClick = { viewModel.setTypeFilter(TransactionTypeFilter.ALL) },
-                                    label = { Text("All") },
-                                    shape = CircleShape,
-                                    colors = pillColors,
-                                    border = null,
-                                    modifier = Modifier
-                                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                        .testTag("txn_type_ALL"),
-                                )
-                                FilterChip(
-                                    selected = state.typeFilter == TransactionTypeFilter.INCOME,
-                                    onClick = { viewModel.setTypeFilter(TransactionTypeFilter.INCOME) },
-                                    label = { Text("Income") },
-                                    shape = CircleShape,
-                                    colors = pillColors,
-                                    border = null,
-                                    modifier = Modifier
-                                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                        .testTag("txn_type_INCOME"),
-                                )
-                                FilterChip(
-                                    selected = state.typeFilter == TransactionTypeFilter.EXPENSE,
-                                    onClick = { viewModel.setTypeFilter(TransactionTypeFilter.EXPENSE) },
-                                    label = { Text("Expense") },
-                                    shape = CircleShape,
-                                    colors = pillColors,
-                                    border = null,
-                                    modifier = Modifier
-                                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                        .testTag("txn_type_EXPENSE"),
-                                )
-                            }
+                            LucySegmentedSwitch(
+                                options = listOf(
+                                    TransactionTypeFilter.ALL to "All",
+                                    TransactionTypeFilter.INCOME to "Income",
+                                    TransactionTypeFilter.EXPENSE to "Expense",
+                                ),
+                                selected = state.typeFilter,
+                                onSelect = viewModel::setTypeFilter,
+                                tagForOption = { "txn_type_${it.name}" },
+                            )
 
                             // Period Filter
                             LazyRow(
