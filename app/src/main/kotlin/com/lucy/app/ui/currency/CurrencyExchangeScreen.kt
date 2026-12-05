@@ -78,6 +78,7 @@ import com.lucy.app.ui.components.LucyHairlineDivider
 import com.lucy.app.ui.components.LucyHeroSurface
 import com.lucy.app.ui.components.LucyLoadingState
 import com.lucy.app.ui.components.LucySectionHeader
+import com.lucy.app.ui.components.LucyScreenHeader
 import com.lucy.app.ui.components.LucyStatusTag
 import com.lucy.app.ui.components.decimalPrecisionLabel
 import com.lucy.app.ui.components.lucyPillChipColors
@@ -186,6 +187,13 @@ fun CurrencyExchangeScreenContent(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        item {
+            LucyScreenHeader(
+                title = "Currency",
+                subtitle = "Convert amounts and follow reference rates",
+            )
+        }
+
         // 1. Freshness & Timestamp Status Strip
         item {
             RateStatusBannerCard(
@@ -199,7 +207,7 @@ fun CurrencyExchangeScreenContent(
         // 2. Instant Currency Converter Hero Deck
         item {
             LucyHeroSurface(accentColor = MaterialTheme.colorScheme.primary) {
-                LucySectionHeader(title = "Currency Converter")
+                LucySectionHeader(title = "Quick conversion", subtitle = "Choose a pair and enter an amount")
 
                 // Source & Target Currency Selectors with Swap Button
                 Row(
