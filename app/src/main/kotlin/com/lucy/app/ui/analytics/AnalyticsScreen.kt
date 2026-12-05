@@ -605,7 +605,7 @@ private fun DeltaMiniColumn(
     LucyTonalContainer(
         modifier = modifier,
         shape = RoundedCornerShape(LucyDimens.TileRadius),
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
