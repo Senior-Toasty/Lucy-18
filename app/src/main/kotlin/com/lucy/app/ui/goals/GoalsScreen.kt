@@ -425,25 +425,6 @@ fun GoalsContent(
                                 LazyRow(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    items(GoalOrganizationFilter.entries, key = { it.name }) { option ->
-                                        FilterChip(
-                                            selected = state.filter == option,
-                                            onClick = { onFilterChange(option) },
-                                            label = { Text(option.label) },
-                                            shape = CircleShape,
-                                            colors = pillColors,
-                                            border = null,
-                                            modifier = Modifier
-                                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                                .testTag("goal_filter_${option.name}"),
-                                        )
-                                    }
-                                }
-
-                                LazyRow(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     item(key = "sort_label") {
@@ -465,6 +446,25 @@ fun GoalsContent(
                                             modifier = Modifier
                                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                                 .testTag("goal_sort_${sort.name}"),
+                                        )
+                                    }
+                                }
+
+                                LazyRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    items(GoalOrganizationFilter.entries, key = { it.name }) { option ->
+                                        FilterChip(
+                                            selected = state.filter == option,
+                                            onClick = { onFilterChange(option) },
+                                            label = { Text(option.label) },
+                                            shape = CircleShape,
+                                            colors = pillColors,
+                                            border = null,
+                                            modifier = Modifier
+                                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                                .testTag("goal_filter_${option.name}"),
                                         )
                                     }
                                 }
