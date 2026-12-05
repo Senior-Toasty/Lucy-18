@@ -148,13 +148,19 @@ class Phase12GoalsAndIntelligenceUiTest {
         }
 
         composeRule.onNodeWithTag("goals_deadlines_card").assertIsDisplayed()
+        composeRule.onNodeWithTag("goals_lazy_column")
+            .performScrollToNode(hasTestTag("goal_filter_${GoalOrganizationFilter.UPCOMING_DEADLINES.name}"))
         composeRule.onNodeWithTag("goal_filter_${GoalOrganizationFilter.UPCOMING_DEADLINES.name}")
             .assertHeightIsAtLeast(48.dp)
+            .assertIsDisplayed()
             .performClick()
         assertEquals(GoalOrganizationFilter.UPCOMING_DEADLINES, selectedFilter)
 
+        composeRule.onNodeWithTag("goals_lazy_column")
+            .performScrollToNode(hasTestTag("goal_sort_${GoalSortOption.DEADLINE_SOONEST.name}"))
         composeRule.onNodeWithTag("goal_sort_${GoalSortOption.DEADLINE_SOONEST.name}")
             .assertHeightIsAtLeast(48.dp)
+            .assertIsDisplayed()
             .performClick()
         assertEquals(GoalSortOption.DEADLINE_SOONEST, selectedSort)
 
