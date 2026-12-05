@@ -390,6 +390,10 @@ fun GoalsContent(
                         val pillColors = lucyPillChipColors()
                         LucyGroupedSection(contentPadding = PaddingValues(16.dp)) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                LucySectionHeader(
+                                    title = "Organise your goals",
+                                    subtitle = "Find, filter and sort your savings plans",
+                                )
                                 OutlinedTextField(
                                     value = state.searchQuery,
                                     onValueChange = onSearchQueryChange,
