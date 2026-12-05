@@ -184,7 +184,7 @@ fun CurrencyExchangeScreenContent(
             horizontal = LucyDimens.ScreenHorizontal,
             vertical = LucyDimens.ScreenVertical,
         ),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // 1. Freshness & Timestamp Status Strip
         item {
@@ -289,7 +289,7 @@ fun CurrencyExchangeScreenContent(
 
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     PRESET_AMOUNTS.forEach { preset ->
                         FilterChip(
@@ -312,7 +312,7 @@ fun CurrencyExchangeScreenContent(
                 )
 
                 if (state.recentPairs.isNotEmpty()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             text = "Recent Pairs",
                             style = MaterialTheme.typography.labelMedium,
@@ -320,7 +320,7 @@ fun CurrencyExchangeScreenContent(
                         )
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             state.recentPairs.forEach { pair ->
                                 AssistChip(
@@ -719,7 +719,7 @@ private fun CurrencySelectorChipButton(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = label,
@@ -757,7 +757,7 @@ private fun ConversionResultBox(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             when (state) {
@@ -837,14 +837,14 @@ private fun HistoricalMovementCard(
     onSelectRange: (HistoryRange) -> Unit,
 ) {
     LucyGroupedSection(contentPadding = PaddingValues(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             LucySectionHeader(
                 title = "Historical Movement ($sourceCurrency / $targetCurrency)",
             )
 
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 HistoryRange.entries.forEach { option ->
                     FilterChip(
@@ -937,7 +937,7 @@ private fun HistoricalRateLineChart(
         "${DateLabelFormatter.formatReadableDate(lastPoint.dateIso)} " +
         "(${CurrencyFormatter.formatRateDisplay(lastPoint.rateDecimal)})."
 
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -1048,13 +1048,13 @@ private fun WatchlistCurrencyRow(
             .defaultMinSize(minHeight = 60.dp)
             .clickable(onClick = onSelectForConverter)
             .testTag("watchlist_row_${row.currency.code}")
-            .padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = "${row.currency.code} · ${row.currency.name}",
