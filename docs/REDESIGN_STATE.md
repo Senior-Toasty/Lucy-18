@@ -11,7 +11,7 @@ Safety branch: `test`
 | Transactions | DONE | Normalized remaining micro-spacing to the 4dp grid (chip label, summary groups, transaction group header, row padding and title/detail gap); retained real filters, grouping, currency-safe summaries, edit actions and 48dp row target. CI intentionally not run per owner instruction. |
 | Goals / Savings | DONE | Normalized remaining 2dp/6dp vertical rhythm to the 4dp grid; retained real goal search/filter/sort, deadline and pace context, progress/milestone data, detail navigation and confirmed delete/contribute/withdraw actions. CI intentionally not run per owner instruction. |
 | Currency | DONE | Normalized section, recent-pair, chart/status and watchlist spacing to the 4dp grid; retained live conversion, pair selection, refresh/freshness states, historical ranges, watchlist and offline/cached disclosures. CI intentionally not run per owner instruction. |
-| Analytics | TODO | |
+| Analytics | DONE | Aligned analytics header, metric groups, chart labels and trends section spacing to the 4dp grid; retained period filters, real currency-safe totals/comparisons, charts, financial companion facts and navigation callbacks. CI intentionally not run per owner instruction. |
 | Settings | TODO | |
 | Theme Studio | TODO | |
 | Mascot Studio | TODO | |
