@@ -117,7 +117,6 @@ fun Modifier.lucyAnimateSize(): Modifier {
 @Composable
 fun LucyHeroSurface(
     modifier: Modifier = Modifier,
-    @Suppress("UNUSED_PARAMETER")
     accentColor: Color = MaterialTheme.colorScheme.primary,
     containerColor: Color? = null,
     contentPadding: PaddingValues = PaddingValues(LucyDimens.CardPadding),
@@ -136,13 +135,21 @@ fun LucyHeroSurface(
         tonalElevation = 0.dp,
         border = BorderStroke(1.dp, tonal.hairline),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(contentPadding),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            content = content,
-        )
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .background(accentColor.copy(alpha = 0.82f)),
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(contentPadding),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                content = content,
+            )
+        }
     }
 }
 
@@ -446,6 +453,7 @@ fun LucyMetricTile(
             ),
         shape = RoundedCornerShape(LucyDimens.TileRadius),
         color = containerColor,
+        border = BorderStroke(1.dp, tonal.hairline.copy(alpha = 0.7f)),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
