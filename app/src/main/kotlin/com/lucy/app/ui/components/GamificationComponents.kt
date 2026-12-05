@@ -24,8 +24,6 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -280,10 +278,9 @@ fun DailyRewardDialog(
                 )
 
                 if (evaluation.willConsumeFreeze) {
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        ),
+                    Surface(
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(

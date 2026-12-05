@@ -138,10 +138,13 @@ import com.lucy.app.ui.components.ThemeBackground
 import com.lucy.app.ui.components.ThemePreviewMiniCanvas
 import com.lucy.app.ui.components.decimalPrecisionLabel
 import com.lucy.app.ui.components.filterCurrencies
+import com.lucy.app.ui.components.lucyPillChipColors
+import com.lucy.app.ui.components.lucyTonalFieldColors
 import com.lucy.app.ui.feedback.LocalLucyFeedback
 import com.lucy.app.ui.theme.AppearanceModeSelectorCard
 import com.lucy.app.ui.theme.CustomAccentPickerCard
 import com.lucy.app.ui.theme.LocalDarkTheme
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.LocalReducedMotion
 import com.lucy.app.ui.theme.LucyTheme
 import com.lucy.app.ui.theme.ThemeCatalog
@@ -499,7 +502,7 @@ fun OnboardingScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+                .background(LocalLucyTonalColors.current.canvas),
         ) {
             ThemeBackground(particlesEnabled = localParticlesEnabled)
 
@@ -1511,6 +1514,8 @@ private fun OnboardingNameSubstep(
                 placeholder = { Text("Defaults to Friend if left blank") },
                 singleLine = true,
                 isError = isTooLong,
+                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                colors = lucyTonalFieldColors(),
                 trailingIcon = {
                     if (displayName.isNotEmpty()) {
                         IconButton(
@@ -1707,7 +1712,8 @@ private fun OnboardingCurrencySubstep(
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(LucyDimens.InputRadius),
+        colors = lucyTonalFieldColors(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("onboarding_currency_search"),
@@ -1969,7 +1975,8 @@ private fun OnboardingThemeAndAppearanceStep(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(LucyDimens.InputRadius),
+        colors = lucyTonalFieldColors(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("onboarding_color_search_input"),
@@ -1988,6 +1995,9 @@ private fun OnboardingThemeAndAppearanceStep(
                 onClick = {
                     onQueryChange(if (selected) "" else chip.query)
                 },
+                shape = CircleShape,
+                colors = lucyPillChipColors(),
+                border = null,
                 leadingIcon = {
                     Box(
                         modifier = Modifier
@@ -2388,6 +2398,9 @@ private fun OnboardingOptionalAccountStep(
                     FilterChip(
                         selected = isCreateAccountMode,
                         onClick = { onToggleMode(true) },
+                        shape = CircleShape,
+                        colors = lucyPillChipColors(),
+                        border = null,
                         label = { Text("Create Account") },
                         modifier = Modifier
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -2396,6 +2409,9 @@ private fun OnboardingOptionalAccountStep(
                     FilterChip(
                         selected = !isCreateAccountMode,
                         onClick = { onToggleMode(false) },
+                        shape = CircleShape,
+                        colors = lucyPillChipColors(),
+                        border = null,
                         label = { Text("Sign In") },
                         modifier = Modifier
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -2416,7 +2432,8 @@ private fun OnboardingOptionalAccountStep(
                             emailValid -> Text("Valid email format")
                         }
                     },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
+                    colors = lucyTonalFieldColors(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .onFocusChanged { onEmailFocusChanged(it.isFocused) }
@@ -2453,7 +2470,8 @@ private fun OnboardingOptionalAccountStep(
                             )
                         }
                     },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(LucyDimens.InputRadius),
+                    colors = lucyTonalFieldColors(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("onboarding_account_password_input"),

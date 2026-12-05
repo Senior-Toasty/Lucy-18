@@ -50,7 +50,6 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -511,9 +510,7 @@ private fun HomeDashboardEditMode(
                     }
                 }
 
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.16f),
-                )
+                LucyHairlineDivider()
 
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
