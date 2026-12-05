@@ -10,7 +10,7 @@ Safety branch: `test`
 | Home / Dashboard | DONE | Reviewed native dashboard view/edit modes; existing compact hero, 4/8dp rhythm, shared tonal surfaces, 48dp controls, reduced-motion-aware transitions, live preview and per-account persisted layout retained. CI intentionally not run per owner instruction. |
 | Transactions | DONE | Normalized remaining micro-spacing to the 4dp grid (chip label, summary groups, transaction group header, row padding and title/detail gap); retained real filters, grouping, currency-safe summaries, edit actions and 48dp row target. CI intentionally not run per owner instruction. |
 | Goals / Savings | DONE | Normalized remaining 2dp/6dp vertical rhythm to the 4dp grid; retained real goal search/filter/sort, deadline and pace context, progress/milestone data, detail navigation and confirmed delete/contribute/withdraw actions. CI intentionally not run per owner instruction. |
-| Currency | TODO | |
+| Currency | DONE | Normalized section, recent-pair, chart/status and watchlist spacing to the 4dp grid; retained live conversion, pair selection, refresh/freshness states, historical ranges, watchlist and offline/cached disclosures. CI intentionally not run per owner instruction. |
 | Analytics | TODO | |
 | Settings | TODO | |
 | Theme Studio | TODO | |
