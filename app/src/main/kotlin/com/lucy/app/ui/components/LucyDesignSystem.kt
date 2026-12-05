@@ -440,6 +440,7 @@ fun LucyMetricTile(
     containerColor: Color = LocalLucyTonalColors.current.containerLow,
     onClick: (() -> Unit)? = null,
 ) {
+    val tonal = LocalLucyTonalColors.current
     Surface(
         modifier = modifier
             .then(
