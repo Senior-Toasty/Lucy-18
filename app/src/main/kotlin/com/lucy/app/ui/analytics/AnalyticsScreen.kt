@@ -135,7 +135,7 @@ internal fun AnalyticsContent(
         verticalArrangement = Arrangement.spacedBy(LucyDimens.SectionGap),
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LucyScreenHeader(
                     title = "Analytics",
                     subtitle = "$startFormatted – $endFormatted · ${snapshot.range.dayCount} $dayWord (${snapshot.currency})",
@@ -260,7 +260,7 @@ internal fun AnalyticsContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = "Income",
                             style = MaterialTheme.typography.labelSmall,
@@ -277,7 +277,7 @@ internal fun AnalyticsContent(
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = "Expenses",
                             style = MaterialTheme.typography.labelSmall,
@@ -296,7 +296,7 @@ internal fun AnalyticsContent(
                     }
                     Column(
                         horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
                             text = "Net",
@@ -325,7 +325,7 @@ internal fun AnalyticsContent(
                             .fillMaxWidth()
                             .height(7.dp)
                             .clip(CircleShape),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         if (snapshot.totalIncomeMinor > 0L) {
                             Box(
@@ -432,7 +432,7 @@ private fun TrendsAndPatternsSection(
             .testTag("analytics_trends_patterns_card"),
         contentPadding = PaddingValues(LucyDimens.CardPadding),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             LucySectionHeader(title = "Trends & Spending Patterns")
 
             if (comparison == null) {
@@ -607,7 +607,7 @@ private fun DeltaMiniColumn(
         shape = RoundedCornerShape(LucyDimens.TileRadius),
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
