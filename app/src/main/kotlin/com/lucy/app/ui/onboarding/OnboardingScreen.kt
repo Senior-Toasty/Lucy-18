@@ -987,7 +987,7 @@ private fun OnboardingTopHeader(
                     }
                 }
 
-                if (step in 1..3) {
+                if (step < 4) {
                     TextButton(
                         onClick = onSkipSetup,
                         enabled = !isBusy,
