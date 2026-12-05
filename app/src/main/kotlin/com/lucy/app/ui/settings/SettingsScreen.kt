@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -30,7 +31,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CurrencyExchange
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material3.AlertDialog
@@ -80,6 +84,13 @@ import com.lucy.app.data.prefs.NavTabId
 import com.lucy.app.data.prefs.ThemePreferencesConfig
 import com.lucy.app.data.prefs.UserCustomTheme
 import com.lucy.app.ui.components.CurrencyPickerSheet
+import com.lucy.app.ui.components.Lucy2
+import com.lucy.app.ui.components.Lucy2Card
+import com.lucy.app.ui.components.Lucy2Header
+import com.lucy.app.ui.components.Lucy2IconButton
+import com.lucy.app.ui.components.Lucy2SectionHeader
+import com.lucy.app.ui.components.Lucy2Segmented
+import com.lucy.app.ui.components.LucyCustomizedMascot
 import com.lucy.app.ui.components.LucyDimens
 import com.lucy.app.ui.components.LucyFeedbackBanner
 import com.lucy.app.ui.components.LucyGroupedActionRow
@@ -161,6 +172,7 @@ fun SettingsScreen(
     onResetDefaultTheme: (() -> Unit)? = null,
     onReplayTutorial: () -> Unit = {},
     onResumeTutorial: () -> Unit = {},
+    onBack: (() -> Unit)? = null,
     showHeader: Boolean = true,
 ) {
     val scope = rememberCoroutineScope()
@@ -338,23 +350,139 @@ fun SettingsScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(LucyDimens.SectionGap),
     ) {
-        item {
-            if (showHeader) {
-                LucyScreenHeader(
-                    title = "Settings",
-                    subtitle = "Profile, appearance, customization & data",
-                )
-            } else {
+        if (!showHeader) {
+            item {
                 Text(
                     text = "Profile, appearance, customization & data",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
+        if (showHeader) {
+            item {
+                Lucy2Header(
+                    title = "Settings",
+                    onBack = onBack,
+                    actions = {
+                        Lucy2IconButton(
+                            icon = if (isDark) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                            contentDescription = if (isDark) "Switch to light mode" else "Switch to dark mode",
+                            onClick = {
+                                onSetAppearanceMode(
+                                    if (isDark) AppearanceMode.LIGHT else AppearanceMode.DARK,
+                                )
+                            },
+                        )
+                    },
+                )
+            }
+
+            item {
+                Lucy2Card(
+                    modifier = Modifier
+                        .clickable(onClick = onOpenCloudAccount)
+                        .testTag("settings_profile_card"),
+                    contentPadding = PaddingValues(16.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Surface(shape = CircleShape, color = tonal.containerLow, modifier = Modifier.size(48.dp)) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    LucyCustomizedMascot(
+                                        expression = com.lucy.app.core.analytics.LucyExpression.HAPPY,
+                                        themeId = activeTheme.id,
+                                        size = 44.dp,
+                                    )
+                                }
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = state.profile?.displayName ?: "Your profile",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = "Local-first · ${state.preferences.lastCloudSyncStatus}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Lucy2SectionHeader(title = "Appearance")
+                    Lucy2Card(contentPadding = PaddingValues(16.dp)) {
+                        Lucy2Segmented(
+                            options = listOf("System", "Light", "Dark"),
+                            selectedIndex = when (state.preferences.appearanceMode) {
+                                AppearanceMode.SYSTEM -> 0
+                                AppearanceMode.LIGHT -> 1
+                                AppearanceMode.DARK -> 2
+                            },
+                            onSelect = { index ->
+                                onSetAppearanceMode(
+                                    when (index) {
+                                        0 -> AppearanceMode.SYSTEM
+                                        1 -> AppearanceMode.LIGHT
+                                        else -> AppearanceMode.DARK
+                                    },
+                                )
+                            },
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = Lucy2.TouchTarget)
+                                .clip(RoundedCornerShape(Lucy2.RadiusInput))
+                                .clickable(onClick = onOpenThemes)
+                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "Appearance & themes",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    text = activeTheme.name,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         item {
-            LucySectionHeader(title = "Profile & Currency")
+            Lucy2SectionHeader(title = "Preferences", subtitle = "Profile, currency & locale")
         }
 
         item {

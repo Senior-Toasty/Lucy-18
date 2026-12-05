@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -198,11 +199,15 @@ class Phase6UiRedesignTest {
             }
         }
 
-        composeRule.onNodeWithText("Progression & Rewards").assertIsDisplayed()
+        composeRule.onNodeWithText("Try asking").assertIsDisplayed()
+        composeRule.onNodeWithTag("rewards_list")
+            .performScrollToNode(hasText("Daily Check-In & Streak"))
         composeRule.onNodeWithText("Daily Check-In & Streak").assertIsDisplayed()
         composeRule.onNodeWithText("Claim Daily Reward")
             .assertIsDisplayed()
             .assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithTag("rewards_list")
+            .performScrollToNode(hasTestTag("rewards_tab_badges"))
         composeRule.onNodeWithText("Badges (1/250)")
             .assertIsDisplayed()
             .assertHeightIsAtLeast(48.dp)

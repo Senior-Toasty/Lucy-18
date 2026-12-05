@@ -131,6 +131,8 @@ class Phase1OnboardingAndTutorialUiTest {
         }
 
         // Dashboard hero is visible directly
+        composeRule.onNodeWithTag("home_dashboard_list")
+            .performScrollToNode(hasText("Total Saved (Active Goals)"))
         composeRule.onNodeWithText("Total Saved (Active Goals)").assertIsDisplayed()
         // Neither onboarding nor any automatic tutorial popup/banner appears
         composeRule.onAllNodesWithTag("onboarding_get_started_button").assertCountEquals(0)
@@ -173,6 +175,8 @@ class Phase1OnboardingAndTutorialUiTest {
             }
         }
 
+        composeRule.onNodeWithTag("home_dashboard_list")
+            .performScrollToNode(hasText("Total Saved (Active Goals)"))
         composeRule.onNodeWithText("Total Saved (Active Goals)").assertIsDisplayed()
         composeRule.onAllNodesWithTag("onboarding_get_started_button").assertCountEquals(0)
         composeRule.onAllNodesWithTag("tutorial_overlay_card").assertCountEquals(0)

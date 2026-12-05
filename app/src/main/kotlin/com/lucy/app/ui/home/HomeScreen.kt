@@ -121,6 +121,9 @@ fun HomeScreen(
     onOpenAddTransaction: () -> Unit,
     onEditTransaction: (TransactionEntity) -> Unit,
     onOpenThemes: () -> Unit = {},
+    onOpenCurrency: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+    onToggleTheme: () -> Unit = {},
     isEditMode: Boolean = false,
     onEditModeChange: (Boolean) -> Unit = {},
     onSaveDashboardConfig: suspend (DashboardPreferencesConfig) -> Unit = {},
@@ -186,6 +189,9 @@ fun HomeScreen(
             onEnterEditMode = { onEditModeChange(true) },
             onResetDefault = onResetDashboardConfig,
             onFeedback = { feedbackMessage = it },
+            onOpenCurrency = onOpenCurrency,
+            onOpenSettings = onOpenSettings,
+            onToggleTheme = onToggleTheme,
         )
     }
 }
@@ -199,143 +205,31 @@ private fun HomeDashboardViewMode(
     onEnterEditMode: () -> Unit,
     onResetDefault: suspend () -> Unit,
     onFeedback: (String) -> Unit,
+    onOpenCurrency: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+    onToggleTheme: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
-    val feedback = LocalLucyFeedback.current
-    val config = state.activeDashboardConfig
-    val spacing = config.spacing
-
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .testTag("home_dashboard_view"),
-    ) {
-        val isWideViewport = maxWidth >= 600.dp
-        val rows = remember(config.widgets, config.layoutMode, isWideViewport) {
-            buildDashboardRows(
-                widgets = config.widgets,
-                layoutMode = config.layoutMode,
-                isWideViewport = isWideViewport,
-            )
-        }
-
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("home_dashboard_list"),
-            contentPadding = PaddingValues(spacing.screenPaddingDp.dp),
-            verticalArrangement = Arrangement.spacedBy(spacing.itemGapDp.dp),
-        ) {
-            item(key = "home_dashboard_header") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 36.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(1.dp),
-                    ) {
-                        Text(
-                            text = "Dashboard",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "${config.widgets.size} active widgets · ${state.activeCurrency}",
-                            style = MaterialTheme.typography.bodySmall.tabular(),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    FilledTonalButton(
-                        onClick = {
-                            feedback.playTap()
-                            onEnterEditMode()
-                        },
-                        shape = RoundedCornerShape(LucyDimens.InputRadius),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("home_edit_dashboard_button"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Tune,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Text(
-                            text = "Edit Dashboard",
-                            modifier = Modifier.padding(start = 6.dp),
-                        )
-                    }
-                }
-            }
-
-            if (feedbackMessage != null) {
-                item(key = "home_dashboard_feedback") {
-                    DashboardFeedbackBanner(
-                        message = feedbackMessage,
-                        onDismiss = onDismissFeedback,
-                    )
-                }
-            }
-
-            if (config.widgets.isEmpty()) {
-                item(key = "home_dashboard_empty") {
-                    DashboardEmptyStateCard(
-                        onAddWidgets = {
-                            feedback.playTap()
-                            onEnterEditMode()
-                        },
-                        onRestoreDefault = {
-                            scope.launch {
-                                onResetDefault()
-                                feedback.playSuccess()
-                                onFeedback("Dashboard restored to default.")
-                            }
-                        },
-                    )
-                }
-            } else {
-                itemsIndexed(
-                    items = rows,
-                    key = { _, row -> row.joinToString("_") { it.id.storageKey } },
-                ) { _, row ->
-                    if (row.size == 1) {
-                        DashboardWidgetContent(
-                            placement = row.first(),
-                            state = state,
-                            callbacks = callbacks,
-                        )
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(spacing.itemGapDp.dp),
-                            verticalAlignment = Alignment.Top,
-                        ) {
-                            row.forEach { placement ->
-                                Box(modifier = Modifier.weight(1f)) {
-                                    DashboardWidgetContent(
-                                        placement = placement,
-                                        state = state,
-                                        callbacks = callbacks,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    val visibleWidgets = state.activeDashboardConfig.widgets.map { it.id }.toSet()
+    Lucy2HomeDashboard(
+        state = state,
+        onOpenGoalDetail = callbacks.onOpenGoalDetail,
+        onOpenGoalsTab = callbacks.onOpenGoalsTab,
+        onOpenTransactionsTab = callbacks.onOpenTransactionsTab,
+        onOpenAnalyticsTab = callbacks.onOpenAnalyticsTab,
+        onOpenAddTransaction = callbacks.onOpenAddTransaction,
+        onEditTransaction = callbacks.onEditTransaction,
+        onOpenCurrency = onOpenCurrency,
+        onOpenSettings = onOpenSettings,
+        onToggleTheme = onToggleTheme,
+        onOpenThemes = callbacks.onOpenThemes,
+        onEditDashboard = onEnterEditMode,
+        feedbackMessage = feedbackMessage,
+        onDismissFeedback = onDismissFeedback,
+        showCompanion = visibleWidgets.contains(com.lucy.app.data.prefs.DashboardWidgetId.LUCY_COMPANION),
+        visibleWidgets = visibleWidgets,
+        onResetDashboard = { scope.launch { onResetDefault() } },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

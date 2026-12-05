@@ -2,6 +2,7 @@ package com.lucy.app.ui
 
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -188,6 +189,7 @@ class Phase10GamificationUiTest {
         }
 
         // Compact tabs remain visible with >=48dp height
+        composeRule.onNodeWithTag("rewards_list").performScrollToNode(hasTestTag("rewards_tab_badges"))
         composeRule.onNodeWithTag("rewards_tab_badges").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("rewards_tab_missions").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("rewards_tab_collections").assertIsDisplayed().assertHeightIsAtLeast(48.dp)

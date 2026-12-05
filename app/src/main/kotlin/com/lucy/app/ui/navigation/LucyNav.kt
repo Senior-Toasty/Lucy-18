@@ -70,6 +70,7 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.lucy.app.ui.components.LucyDimens
 import com.lucy.app.ui.components.LucyHairlineDivider
+import com.lucy.app.ui.theme.LocalDarkTheme
 import com.lucy.app.ui.theme.LocalMascotConfig
 import com.lucy.app.ui.theme.LocalReducedMotion
 import com.lucy.app.MainUiState
@@ -555,6 +556,7 @@ private fun LucyMainShell(
     val activeThemeConfig = state.effectiveThemeConfig()
     val visualThemeConfig = livePreviewThemeConfig ?: activeThemeConfig
     val tonal = com.lucy.app.ui.theme.LocalLucyTonalColors.current
+    val isDarkTheme = LocalDarkTheme.current
 
     CompositionLocalProvider(LocalMascotConfig provides state.activeMascotConfig) {
     Box(
@@ -891,6 +893,20 @@ private fun LucyMainShell(
                             feedback.playTap()
                             navController.navigate(ThemesRoute)
                         },
+                        onOpenCurrency = {
+                            feedback.playTap()
+                            navController.navigate(CurrencyExchangeRoute)
+                        },
+                        onOpenSettings = {
+                            feedback.playTap()
+                            navController.navigate(SettingsRoute)
+                        },
+                        onToggleTheme = {
+                            feedback.playTap()
+                            onSetAppearanceMode(
+                                if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
+                            )
+                        },
                         isEditMode = homeEditMode,
                         onEditModeChange = { homeEditMode = it },
                         onSaveDashboardConfig = onSaveDashboardConfig,
@@ -911,7 +927,24 @@ private fun LucyMainShell(
                     if (destinationSlots.transactions != null) {
                         destinationSlots.transactions.invoke(onOpenAdd)
                     } else {
-                        TransactionsScreen(onOpenAddTransaction = onOpenAdd)
+                        TransactionsScreen(
+                            onOpenAddTransaction = onOpenAdd,
+                            shellState = state,
+                            onOpenCurrency = {
+                                feedback.playTap()
+                                navController.navigate(CurrencyExchangeRoute)
+                            },
+                            onOpenSettings = {
+                                feedback.playTap()
+                                navController.navigate(SettingsRoute)
+                            },
+                            onToggleTheme = {
+                                feedback.playTap()
+                                onSetAppearanceMode(
+                                    if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
+                                )
+                            },
+                        )
                     }
                 }
                 composable<GoalsRoute>(
@@ -937,6 +970,21 @@ private fun LucyMainShell(
                             onOpenGoalDetail = onOpenDetail,
                             showCreateGoalSheet = showCreateGoalSheet,
                             onDismissCreateGoalSheet = { showCreateGoalSheet = false },
+                            shellState = state,
+                            onOpenCurrency = {
+                                feedback.playTap()
+                                navController.navigate(CurrencyExchangeRoute)
+                            },
+                            onOpenSettings = {
+                                feedback.playTap()
+                                navController.navigate(SettingsRoute)
+                            },
+                            onToggleTheme = {
+                                feedback.playTap()
+                                onSetAppearanceMode(
+                                    if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
+                                )
+                            },
                         )
                     }
                 }
@@ -981,6 +1029,17 @@ private fun LucyMainShell(
                                 navController.navigate(GoalDetailRoute(goalId))
                             },
                             onOpenTransactions = { navigateTopLevel(TransactionsRoute) },
+                            shellState = state,
+                            onOpenSettings = {
+                                feedback.playTap()
+                                navController.navigate(SettingsRoute)
+                            },
+                            onToggleTheme = {
+                                feedback.playTap()
+                                onSetAppearanceMode(
+                                    if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
+                                )
+                            },
                         )
                     }
                 }
@@ -1004,6 +1063,24 @@ private fun LucyMainShell(
                                 feedback.playTap()
                                 navController.navigate(MascotStudioRoute)
                             },
+                            shellState = state,
+                            onOpenCurrency = {
+                                feedback.playTap()
+                                navController.navigate(CurrencyExchangeRoute)
+                            },
+                            onOpenSettings = {
+                                feedback.playTap()
+                                navController.navigate(SettingsRoute)
+                            },
+                            onToggleTheme = {
+                                feedback.playTap()
+                                onSetAppearanceMode(
+                                    if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
+                                )
+                            },
+                            onOpenAnalytics = { navigateTopLevel(AnalyticsRoute) },
+                            onOpenGoals = { navigateTopLevel(GoalsRoute) },
+                            onOpenTransactions = { navigateTopLevel(TransactionsRoute) },
                         )
                     }
                 }
@@ -1016,6 +1093,7 @@ private fun LucyMainShell(
                 ) {
                     SettingsScreen(
                         state = state,
+                        onBack = { navController.popBackStack() },
                         onUpdateProfile = onUpdateProfile,
                         onOpenCategoryManager = {
                             feedback.playTap()

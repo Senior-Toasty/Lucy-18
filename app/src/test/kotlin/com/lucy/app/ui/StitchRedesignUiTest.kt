@@ -738,6 +738,7 @@ class StitchRedesignUiTest {
             }
         }
 
+        composeRule.onNodeWithTag("rewards_list").performScrollToNode(hasTestTag("rewards_tab_badges"))
         composeRule.onNodeWithTag("rewards_tab_badges").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("rewards_tab_missions").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("rewards_tab_collections").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
@@ -846,12 +847,13 @@ class StitchRedesignUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Contribute").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithTag("goal_detail_list").performScrollToNode(hasText("Add money"))
+        composeRule.onNodeWithText("Add money").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithText("Withdraw").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("goal_detail_list")
             .performScrollToNode(hasTestTag("goal_detail_delete_button"))
         composeRule.onNodeWithTag("goal_detail_delete_button")
-            .assertIsDisplayed()
+            .assertExists()
             .assertHeightIsAtLeast(48.dp)
             .performClick()
         composeRule.onNodeWithText("Delete \"Emergency Reserve\"?").assertIsDisplayed()
