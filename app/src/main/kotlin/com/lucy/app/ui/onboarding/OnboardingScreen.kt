@@ -1502,7 +1502,7 @@ private fun OnboardingNameSubstep(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(
                 value = displayName,
-                onValueChange = { raw ->
+                onValueChange = { raw: String ->
                     val hasNewline = raw.contains('\n') || raw.contains('\r')
                     val sanitized = raw.replace("\r", "").replace("\n", "")
                     onDisplayNameChange(sanitized)
