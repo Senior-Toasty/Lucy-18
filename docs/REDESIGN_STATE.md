@@ -13,5 +13,5 @@ Safety branch: `test`
 | Currency | DONE | Normalized section, recent-pair, chart/status and watchlist spacing to the 4dp grid; retained live conversion, pair selection, refresh/freshness states, historical ranges, watchlist and offline/cached disclosures. CI intentionally not run per owner instruction. |
 | Analytics | DONE | Aligned analytics header, metric groups, chart labels and trends section spacing to the 4dp grid; retained period filters, real currency-safe totals/comparisons, charts, financial companion facts and navigation callbacks. CI intentionally not run per owner instruction. |
 | Settings | DONE | Normalized remaining row, group and hidden-tab spacing to the 4dp grid; brought the restore dialog radius into the shared 8/12/16/20dp scale; preserved existing settings actions, backup/restore, account, notification and preference behavior. CI intentionally not run per owner instruction. |
-| Theme Studio | TODO | |
+| Theme Studio | DONE | Normalized Theme Studio's remaining spacing and content padding to the 4dp grid and corrected the 10dp/28dp custom radii to the shared 8/12/16/20dp scale; preserved theme search, filters, favorites, live previews, customizer and apply/reset behavior. CI intentionally not run per owner instruction. |
 | Mascot Studio | TODO | |
