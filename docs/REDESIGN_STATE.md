@@ -12,6 +12,6 @@ Safety branch: `test`
 | Goals / Savings | DONE | Normalized remaining 2dp/6dp vertical rhythm to the 4dp grid; retained real goal search/filter/sort, deadline and pace context, progress/milestone data, detail navigation and confirmed delete/contribute/withdraw actions. CI intentionally not run per owner instruction. |
 | Currency | DONE | Normalized section, recent-pair, chart/status and watchlist spacing to the 4dp grid; retained live conversion, pair selection, refresh/freshness states, historical ranges, watchlist and offline/cached disclosures. CI intentionally not run per owner instruction. |
 | Analytics | DONE | Aligned analytics header, metric groups, chart labels and trends section spacing to the 4dp grid; retained period filters, real currency-safe totals/comparisons, charts, financial companion facts and navigation callbacks. CI intentionally not run per owner instruction. |
-| Settings | TODO | |
+| Settings | DONE | Normalized remaining row, group and hidden-tab spacing to the 4dp grid; brought the restore dialog radius into the shared 8/12/16/20dp scale; preserved existing settings actions, backup/restore, account, notification and preference behavior. CI intentionally not run per owner instruction. |
 | Theme Studio | TODO | |
 | Mascot Studio | TODO | |
