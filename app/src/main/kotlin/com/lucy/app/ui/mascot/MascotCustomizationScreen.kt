@@ -686,7 +686,7 @@ fun MascotCustomizationScreen(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(if (isNarrow) 6.dp else 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (canResetToDefault) {
@@ -726,7 +726,7 @@ fun MascotCustomizationScreen(
                             onClick = onCancelClick,
                             enabled = !isSaving,
                             shape = RoundedCornerShape(LucyDimens.InputRadius),
-                            contentPadding = PaddingValues(horizontal = if (isNarrow) 10.dp else 16.dp),
+                            contentPadding = PaddingValues(horizontal = if (isNarrow) 12.dp else 16.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -744,7 +744,7 @@ fun MascotCustomizationScreen(
                             onClick = onApplyClick,
                             enabled = hasUnsavedChanges && lockedDraftItems.isEmpty() && !isSaving,
                             shape = RoundedCornerShape(LucyDimens.InputRadius),
-                            contentPadding = PaddingValues(horizontal = if (isNarrow) 10.dp else 16.dp),
+                            contentPadding = PaddingValues(horizontal = if (isNarrow) 12.dp else 16.dp),
                             modifier = Modifier
                                 .weight(1.15f)
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
