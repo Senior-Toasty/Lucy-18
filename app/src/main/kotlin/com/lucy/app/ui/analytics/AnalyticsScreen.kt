@@ -222,12 +222,17 @@ internal fun AnalyticsContent(
             }
         }
 
-        // KPI Split: Savings Rate & Avg Daily Spend
+        // Decision-ready KPI overview
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LucySectionHeader(
+                    title = "At a glance",
+                    subtitle = "A quick read on your saving and spending",
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                 LucyMetricTile(
                     label = "Savings Rate",
                     value = formatSavingsRateLabel(snapshot),
@@ -249,6 +254,7 @@ internal fun AnalyticsContent(
                     supporting = "Over ${snapshot.range.dayCount} $dayWord",
                     modifier = Modifier.weight(1f),
                 )
+                }
             }
         }
 
