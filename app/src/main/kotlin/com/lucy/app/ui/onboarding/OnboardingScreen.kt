@@ -1502,7 +1502,7 @@ private fun OnboardingNameSubstep(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(
                 value = displayName,
-                onValueChange = { raw: String ->
+                onValueChange = { raw ->
                     val hasNewline = raw.contains('\n') || raw.contains('\r')
                     val sanitized = raw.replace("\r", "").replace("\n", "")
                     onDisplayNameChange(sanitized)
@@ -1514,8 +1514,6 @@ private fun OnboardingNameSubstep(
                 placeholder = { Text("Defaults to Friend if left blank") },
                 singleLine = true,
                 isError = isTooLong,
-                shape = RoundedCornerShape(LucyDimens.InputRadius),
-                colors = lucyTonalFieldColors(),
                 trailingIcon = {
                     if (displayName.isNotEmpty()) {
                         IconButton(
