@@ -79,8 +79,8 @@ object LucyDimens {
     val CompactPadding: Dp = 8.dp
     val MinTouchTarget: Dp = 48.dp
     val HeroRadius: Dp = 20.dp
-    val SectionRadius: Dp = 20.dp
-    val InputRadius: Dp = 14.dp
+    val SectionRadius: Dp = 16.dp
+    val InputRadius: Dp = 12.dp
     val TileRadius: Dp = 12.dp
     val TagRadius: Dp = 999.dp
 }
@@ -126,20 +126,21 @@ fun LucyHeroSurface(
     val isDark = LocalDarkTheme.current
     val tonal = LocalLucyTonalColors.current
     val resolvedContainer = containerColor ?: tonal.cardElevated
-    val shadowDp = if (isDark) 1.dp else 4.dp
+    val shadowDp = if (isDark) 0.dp else 1.dp
 
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(LucyDimens.HeroRadius),
         color = resolvedContainer,
         shadowElevation = shadowDp,
-        tonalElevation = if (isDark) 2.dp else 0.dp,
+        tonalElevation = 0.dp,
+        border = BorderStroke(1.dp, tonal.hairline),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(contentPadding),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             content = content,
         )
     }
@@ -166,9 +167,9 @@ fun LucyGroupedSection(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(LucyDimens.SectionRadius),
         color = resolvedContainer,
-        border = borderStroke,
-        shadowElevation = if (isDark) 0.dp else 2.dp,
-        tonalElevation = if (isDark) 1.dp else 0.dp,
+        border = borderStroke ?: BorderStroke(1.dp, tonal.hairline),
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
     ) {
         Column(
             modifier = Modifier
@@ -276,7 +277,7 @@ fun LucySectionHeader(
             modifier = Modifier
                 .weight(1f)
                 .padding(end = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = title,
@@ -323,7 +324,7 @@ fun LucyScreenHeader(
             modifier = Modifier
                 .weight(1f)
                 .padding(end = if (trailing != null) 12.dp else 0.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = title,
@@ -447,8 +448,8 @@ fun LucyMetricTile(
         color = containerColor,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = label,
@@ -500,7 +501,7 @@ fun LucyStatusTag(
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
         )
     }
 }
@@ -537,13 +538,13 @@ fun LucyFeedbackBanner(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    start = 14.dp,
-                    end = if (onDismiss != null) 4.dp else 14.dp,
-                    top = 10.dp,
-                    bottom = 10.dp,
+                    start = 16.dp,
+                    end = if (onDismiss != null) 4.dp else 16.dp,
+                    top = 8.dp,
+                    bottom = 8.dp,
                 ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
                 imageVector = icon,
@@ -594,9 +595,9 @@ fun LucyInfoNotice(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
                 imageVector = icon,
@@ -677,10 +678,10 @@ fun LucyCompanionPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(12.dp),
                 color = tonal.cardElevated.copy(alpha = if (isDark) 0.72f else 0.88f),
             ) {
-                Box(modifier = Modifier.padding(6.dp)) {
+                Box(modifier = Modifier.padding(8.dp)) {
                     LucyCustomizedMascot(
                         expression = expression,
                         themeId = themeId,
@@ -754,7 +755,7 @@ fun LucyGroupedActionRow(
             .fillMaxWidth()
             .defaultMinSize(minHeight = 56.dp)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -776,7 +777,7 @@ fun LucyGroupedActionRow(
         }
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = title,
