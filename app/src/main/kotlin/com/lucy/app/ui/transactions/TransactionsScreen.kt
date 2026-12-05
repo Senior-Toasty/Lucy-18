@@ -245,7 +245,7 @@ fun TransactionsScreen(
 
                 // Search, Filters, Sorting & Grouping Controls
                 item {
-                    LucyGroupedSection(contentPadding = PaddingValues(14.dp)) {
+                    LucyGroupedSection(contentPadding = PaddingValues(16.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(
                                 value = state.searchQuery,
