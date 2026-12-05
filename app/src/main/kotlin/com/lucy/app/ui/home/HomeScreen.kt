@@ -238,7 +238,7 @@ private fun HomeDashboardViewMode(
                         modifier = Modifier
                             .weight(1f)
                             .padding(end = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(1.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
                             text = "Dashboard",
@@ -261,7 +261,7 @@ private fun HomeDashboardViewMode(
                             onEnterEditMode()
                         },
                         shape = RoundedCornerShape(LucyDimens.InputRadius),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("home_edit_dashboard_button"),
@@ -273,7 +273,7 @@ private fun HomeDashboardViewMode(
                         )
                         Text(
                             text = "Edit Dashboard",
-                            modifier = Modifier.padding(start = 6.dp),
+                            modifier = Modifier.padding(start = 8.dp),
                         )
                     }
                 }
@@ -435,7 +435,7 @@ private fun HomeDashboardEditMode(
                 ) {
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
                             text = "Editing Dashboard",
@@ -570,7 +570,7 @@ private fun HomeDashboardEditMode(
                             }
                         },
                         shape = RoundedCornerShape(LucyDimens.InputRadius),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         modifier = Modifier
                             .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                             .testTag("dashboard_open_add_widget"),
@@ -607,9 +607,9 @@ private fun HomeDashboardEditMode(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("dashboard_add_widget_panel"),
-                    contentPadding = PaddingValues(14.dp),
+                    contentPadding = PaddingValues(12.dp),
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -643,13 +643,13 @@ private fun HomeDashboardEditMode(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(vertical = 8.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Surface(
                                         shape = CircleShape,
                                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                        modifier = Modifier.size(38.dp),
+                                        modifier = Modifier.size(40.dp),
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Icon(
@@ -662,7 +662,7 @@ private fun HomeDashboardEditMode(
                                     }
                                     Column(
                                         modifier = Modifier.weight(1f),
-                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
                                         Text(
                                             text = widgetId.title,
@@ -730,7 +730,7 @@ private fun HomeDashboardEditMode(
                         .testTag("dashboard_layout_controls"),
                     contentPadding = PaddingValues(12.dp),
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             text = "Spacing & Columns",
                             style = MaterialTheme.typography.titleSmall,
@@ -742,7 +742,7 @@ private fun HomeDashboardEditMode(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             DashboardSpacing.entries.forEach { option ->
@@ -770,7 +770,7 @@ private fun HomeDashboardEditMode(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             DashboardLayoutMode.entries.forEach { mode ->
@@ -806,9 +806,9 @@ private fun HomeDashboardEditMode(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("dashboard_editor_empty_state"),
-                        contentPadding = PaddingValues(18.dp),
+                        contentPadding = PaddingValues(16.dp),
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
                                 text = "No widgets placed",
                                 style = MaterialTheme.typography.titleMedium,
@@ -921,13 +921,13 @@ private fun HomeDashboardEditMode(
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                                         ) {
                                             var handleCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
                                             var lastDragRootY by remember { mutableFloatStateOf(Float.NaN) }
@@ -1056,14 +1056,14 @@ private fun HomeDashboardEditMode(
                                                 imageVector = widgetId.icon(),
                                                 contentDescription = null,
                                                 modifier = Modifier
-                                                    .padding(end = 6.dp)
+                                                    .padding(end = 8.dp)
                                                     .size(20.dp),
                                                 tint = MaterialTheme.colorScheme.primary,
                                             )
 
                                             Column(
                                                 modifier = Modifier.weight(1f),
-                                                verticalArrangement = Arrangement.spacedBy(1.dp),
+                                                verticalArrangement = Arrangement.spacedBy(4.dp),
                                             ) {
                                                 Text(
                                                     text = widgetId.title,
@@ -1092,7 +1092,7 @@ private fun HomeDashboardEditMode(
                                                 },
                                                 enabled = canMoveUp,
                                                 modifier = Modifier
-                                                    .sizeIn(minWidth = 36.dp, minHeight = 48.dp)
+                                                    .sizeIn(minWidth = LucyDimens.MinTouchTarget, minHeight = LucyDimens.MinTouchTarget)
                                                     .semantics {
                                                         contentDescription = "Move ${widgetId.title} up"
                                                     }
@@ -1116,7 +1116,7 @@ private fun HomeDashboardEditMode(
                                                 },
                                                 enabled = canMoveDown,
                                                 modifier = Modifier
-                                                    .sizeIn(minWidth = 36.dp, minHeight = 48.dp)
+                                                    .sizeIn(minWidth = LucyDimens.MinTouchTarget, minHeight = LucyDimens.MinTouchTarget)
                                                     .semantics {
                                                         contentDescription = "Move ${widgetId.title} down"
                                                     }
@@ -1143,21 +1143,21 @@ private fun HomeDashboardEditMode(
                                                     editHint = "Removed ${widgetId.title}."
                                                 },
                                                 modifier = Modifier
-                                                    .sizeIn(minWidth = 36.dp, minHeight = 48.dp)
+                                                    .sizeIn(minWidth = LucyDimens.MinTouchTarget, minHeight = LucyDimens.MinTouchTarget)
                                                     .testTag("dashboard_remove_${widgetId.storageKey}"),
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Filled.DeleteOutline,
                                                     contentDescription = "Remove ${widgetId.title}",
                                                     tint = MaterialTheme.colorScheme.error,
-                                                    modifier = Modifier.size(19.dp),
+                                                    modifier = Modifier.size(20.dp),
                                                 )
                                             }
                                         }
 
                                         if (widgetId.supportedSizes.size > 1 || widgetId.supportedStyles.size > 1) {
                                             FlowRow(
-                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                                             ) {
                                                 widgetId.supportedSizes.forEach { sizeOption ->
@@ -1357,9 +1357,9 @@ private fun DashboardEmptyStateCard(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("dashboard_empty_state"),
-        contentPadding = PaddingValues(20.dp),
+        contentPadding = PaddingValues(16.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = "Your dashboard is empty",
                 style = MaterialTheme.typography.titleMedium,
@@ -1411,7 +1411,7 @@ private fun DashboardFeedbackBanner(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
