@@ -483,7 +483,7 @@ fun CurrencyExchangeScreenContent(
         item {
             LucyGroupedSection(
                 containerColor = LocalLucyTonalColors.current.containerLow,
-                contentPadding = PaddingValues(14.dp),
+                contentPadding = PaddingValues(16.dp),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
@@ -563,7 +563,7 @@ private fun RateStatusBannerCard(
     LucyGroupedSection(
         modifier = Modifier.testTag("rate_status_card"),
         borderColor = if (isAlert) MaterialTheme.colorScheme.error.copy(alpha = 0.45f) else null,
-        contentPadding = PaddingValues(14.dp),
+        contentPadding = PaddingValues(16.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (isRefreshing || ratesState is CurrencyRatesSectionState.Loading) {
