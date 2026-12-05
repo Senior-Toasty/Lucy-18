@@ -164,10 +164,9 @@ fun LucyGroupedSection(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val isDark = LocalDarkTheme.current
     val tonal = LocalLucyTonalColors.current
     val resolvedContainer = containerColor ?: tonal.cardElevated
-    val borderStroke = borderColor?.let { BorderStroke(1.2.dp, it) }
+    val borderStroke = borderColor?.let { BorderStroke(1.dp, it) }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
