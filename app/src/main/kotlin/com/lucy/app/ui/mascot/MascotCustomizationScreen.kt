@@ -220,21 +220,21 @@ fun MascotCustomizationScreen(
                     start = LucyDimens.ScreenHorizontal,
                     end = LucyDimens.ScreenHorizontal,
                     top = 8.dp,
-                    bottom = 6.dp,
+                    bottom = 8.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             LucyHeroSurface(
                 modifier = Modifier.testTag("mascot_pinned_preview"),
                 accentColor = resolvedPreview.primaryAccent,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
             ) {
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                     val isCompactWidth = maxWidth < 340.dp
                     val previewSize = if (isCompactWidth) 68.dp else 80.dp
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Surface(
@@ -259,11 +259,11 @@ fun MascotCustomizationScreen(
 
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
@@ -325,7 +325,7 @@ fun MascotCustomizationScreen(
 
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
@@ -348,7 +348,7 @@ fun MascotCustomizationScreen(
                 // Compact pose strip when Auto mood is active
                 if (draftConfig.preferredExpressionOrNull() == null) {
                     LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -380,7 +380,7 @@ fun MascotCustomizationScreen(
 
             // Accessible Pinned Category Navigation Tabs
             LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics { contentDescription = "Mascot cosmetic categories" }
@@ -419,7 +419,7 @@ fun MascotCustomizationScreen(
 
             // Compact Access Filter Row (All / Owned / Coin Shop)
             LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics { contentDescription = "Cosmetic availability filter" }
@@ -516,8 +516,8 @@ fun MascotCustomizationScreen(
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .padding(end = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    .padding(end = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Text(
                                     text = "Sync Glasses with App Theme",
@@ -695,7 +695,7 @@ fun MascotCustomizationScreen(
                                     onClick = onResetClick,
                                     enabled = !isSaving,
                                     shape = RoundedCornerShape(LucyDimens.InputRadius),
-                                    contentPadding = PaddingValues(horizontal = 10.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp),
                                     modifier = Modifier
                                         .defaultMinSize(
                                             minWidth = LucyDimens.MinTouchTarget,
@@ -784,9 +784,9 @@ fun MascotCustomizationScreen(
                 )
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Surface(
@@ -804,7 +804,7 @@ fun MascotCustomizationScreen(
                                 )
                             }
                         }
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
                                 text = pendingPurchaseItem.name,
                                 style = MaterialTheme.typography.titleSmall,
@@ -819,7 +819,7 @@ fun MascotCustomizationScreen(
                     }
 
                     LucyGroupedSection(contentPadding = PaddingValues(12.dp)) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1018,7 +1018,7 @@ private fun MascotCosmeticItemCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
@@ -1026,7 +1026,7 @@ private fun MascotCosmeticItemCard(
                 color = tonal.containerLow,
             ) {
                 Box(
-                    modifier = Modifier.padding(3.dp),
+                    modifier = Modifier.padding(4.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     MascotItemMiniPreviewCanvas(
@@ -1039,11 +1039,11 @@ private fun MascotCosmeticItemCard(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -1106,7 +1106,7 @@ private fun MascotCosmeticItemCard(
                     onClick = onBuyClick,
                     enabled = canAffordShop && !isPurchaseBusy,
                     shape = RoundedCornerShape(LucyDimens.InputRadius),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier
                         .defaultMinSize(minWidth = LucyDimens.MinTouchTarget, minHeight = LucyDimens.MinTouchTarget)
                         .testTag("mascot_buy_${item.id}"),
