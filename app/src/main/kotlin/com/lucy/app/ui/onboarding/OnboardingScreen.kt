@@ -533,7 +533,7 @@ fun OnboardingScreen(
                         modifier = Modifier
                             .weight(1f)
                             .verticalScroll(scrollState),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         val stepAnimMs = LucyMotion.duration(LucyMotion.FAST_MS)
                         AnimatedContent(
@@ -547,7 +547,7 @@ fun OnboardingScreen(
                             },
                             label = "onboardingStepTransition",
                         ) { activeStep ->
-                            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 when (activeStep) {
                                     0 -> OnboardingWelcomeStep(
                                         themeId = selectedTheme,
@@ -906,7 +906,7 @@ private fun OnboardingTopHeader(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = LucyDimens.ScreenHorizontal, vertical = 10.dp),
+                .padding(horizontal = LucyDimens.ScreenHorizontal, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
@@ -916,14 +916,14 @@ private fun OnboardingTopHeader(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f),
                 ) {
                     if (step == 0) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(38.dp),
+                            modifier = Modifier.size(40.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
@@ -958,7 +958,7 @@ private fun OnboardingTopHeader(
                         }
                     }
 
-                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (step == 0) {
                             Text(
                                 text = stringResource(R.string.app_name),
@@ -968,7 +968,7 @@ private fun OnboardingTopHeader(
                         }
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
                                 text = "Step ${step + 1} of 5",
@@ -987,7 +987,7 @@ private fun OnboardingTopHeader(
                     }
                 }
 
-                if (step < 4) {
+                if (step in 1..3) {
                     TextButton(
                         onClick = onSkipSetup,
                         enabled = !isBusy,
@@ -1031,7 +1031,7 @@ private fun OnboardingBottomDock(
     onContinueAsGuest: () -> Unit,
     onFinish: (Boolean) -> Unit,
 ) {
-    val ctaShape = RoundedCornerShape(14.dp)
+    val ctaShape = RoundedCornerShape(12.dp)
     when (step) {
         0 -> {
             Row(
@@ -1046,7 +1046,7 @@ private fun OnboardingBottomDock(
                     contentPadding = PaddingValues(horizontal = 12.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(52.dp)
+                        .height(LucyDimens.MinTouchTarget)
                         .testTag("onboarding_skip_setup_button"),
                 ) {
                     Text(
@@ -1062,7 +1062,7 @@ private fun OnboardingBottomDock(
                     contentPadding = PaddingValues(horizontal = 12.dp),
                     modifier = Modifier
                         .weight(1.35f)
-                        .height(52.dp)
+                        .height(LucyDimens.MinTouchTarget)
                         .testTag("onboarding_get_started_button"),
                 ) {
                     Text(
@@ -1091,7 +1091,7 @@ private fun OnboardingBottomDock(
                     shape = ctaShape,
                     modifier = Modifier
                         .weight(1f)
-                        .height(52.dp)
+                        .height(LucyDimens.MinTouchTarget)
                         .testTag("onboarding_back_button"),
                 ) {
                     Text("Back")
@@ -1102,7 +1102,7 @@ private fun OnboardingBottomDock(
                     shape = ctaShape,
                     modifier = Modifier
                         .weight(1.4f)
-                        .height(52.dp)
+                        .height(LucyDimens.MinTouchTarget)
                         .testTag("onboarding_next_button"),
                 ) {
                     Text(primaryLabel)
@@ -1122,7 +1122,7 @@ private fun OnboardingBottomDock(
                     shape = ctaShape,
                     modifier = Modifier
                         .weight(1f)
-                        .height(52.dp)
+                        .height(LucyDimens.MinTouchTarget)
                         .testTag("onboarding_back_button"),
                 ) {
                     Text("Back")
@@ -1134,7 +1134,7 @@ private fun OnboardingBottomDock(
                         shape = ctaShape,
                         modifier = Modifier
                             .weight(1.4f)
-                            .height(52.dp)
+                            .height(LucyDimens.MinTouchTarget)
                             .testTag("onboarding_next_button"),
                     ) {
                         Text("Continue")
@@ -1146,7 +1146,7 @@ private fun OnboardingBottomDock(
                         shape = ctaShape,
                         modifier = Modifier
                             .weight(1.4f)
-                            .height(52.dp)
+                            .height(LucyDimens.MinTouchTarget)
                             .testTag("onboarding_account_skip_button"),
                     ) {
                         Text(
@@ -1170,14 +1170,14 @@ private fun OnboardingBottomDock(
                     shape = ctaShape,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp)
+                        .height(LucyDimens.MinTouchTarget)
                         .testTag("onboarding_finish_button"),
                 ) {
                     Text("Start Using Lucy")
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     OutlinedButton(
                         onClick = onBack,
@@ -1229,7 +1229,7 @@ private fun OnboardingWelcomeStep(
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -1256,7 +1256,7 @@ private fun OnboardingWelcomeStep(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f),
                 modifier = Modifier.size(92.dp),
             ) {
@@ -1270,7 +1270,7 @@ private fun OnboardingWelcomeStep(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
                     text = "Welcome to Lucy",
@@ -1461,12 +1461,12 @@ private fun OnboardingNameSubstep(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.36f),
-                modifier = Modifier.size(70.dp),
+                modifier = Modifier.size(72.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     LucyMascot(
@@ -1496,7 +1496,7 @@ private fun OnboardingNameSubstep(
     }
 
     LucyGroupedSection(contentPadding = PaddingValues(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = displayName,
                 onValueChange = { raw ->
@@ -1556,7 +1556,7 @@ private fun OnboardingNameSubstep(
                     onNext = { onAdvanceFromName() },
                     onDone = { onAdvanceFromName() },
                 ),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .onPreviewKeyEvent { keyEvent ->
@@ -1642,7 +1642,7 @@ private fun OnboardingCurrencySubstep(
                     .widthIn(min = 52.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -1655,7 +1655,7 @@ private fun OnboardingCurrencySubstep(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
                     text = selectedInfo?.name ?: selectedCurrency,
@@ -1707,7 +1707,7 @@ private fun OnboardingCurrencySubstep(
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("onboarding_currency_search"),
@@ -1781,14 +1781,14 @@ private fun OnboardingCurrencySubstep(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Box(
                             modifier = Modifier
                                 .widthIn(min = 48.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(12.dp))
                                 .background(
                                     if (selected) {
                                         MaterialTheme.colorScheme.primaryContainer
@@ -1796,7 +1796,7 @@ private fun OnboardingCurrencySubstep(
                                         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
                                     },
                                 )
-                                .padding(horizontal = 8.dp, vertical = 7.dp),
+                                .padding(horizontal = 8.dp, vertical = 8.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
@@ -1835,7 +1835,7 @@ private fun OnboardingCurrencySubstep(
             text = "Comfort Preferences",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
         )
         OnboardingSwitchRow(
             label = "Sound Effects",
@@ -1870,7 +1870,7 @@ private fun OnboardingSwitchRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 52.dp)
+            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
             .clickable { onCheckedChange(!checked) }
             .padding(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1917,9 +1917,9 @@ private fun OnboardingThemeAndAppearanceStep(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.36f),
-            modifier = Modifier.size(62.dp),
+            modifier = Modifier.size(64.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 LucyMascot(
@@ -1929,7 +1929,7 @@ private fun OnboardingThemeAndAppearanceStep(
                 )
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = "Choose Your Look",
                 style = MaterialTheme.typography.headlineSmall,
@@ -1969,7 +1969,7 @@ private fun OnboardingThemeAndAppearanceStep(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("onboarding_color_search_input"),
@@ -2028,7 +2028,7 @@ private fun OnboardingThemeAndAppearanceStep(
                         .height(52.dp),
                 )
                 Column(
-                    modifier = Modifier.padding(14.dp),
+                    modifier = Modifier.padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Row(
@@ -2038,7 +2038,7 @@ private fun OnboardingThemeAndAppearanceStep(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.weight(1f),
                         ) {
                             Icon(
@@ -2073,7 +2073,7 @@ private fun OnboardingThemeAndAppearanceStep(
                     ) {
                         Column(
                             modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -2290,14 +2290,14 @@ private fun OnboardingOptionalAccountStep(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.CloudDone,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         text = if (signedInUser.isNewUser) "Account created" else "Signed in",
                         style = MaterialTheme.typography.titleMedium,
@@ -2346,7 +2346,7 @@ private fun OnboardingOptionalAccountStep(
         }
     } else {
         LucyGroupedSection(contentPadding = PaddingValues(16.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -2366,7 +2366,7 @@ private fun OnboardingOptionalAccountStep(
                 OutlinedButton(
                     onClick = onGoogleSignIn,
                     enabled = !isAuthBusy,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -2416,7 +2416,7 @@ private fun OnboardingOptionalAccountStep(
                             emailValid -> Text("Valid email format")
                         }
                     },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .onFocusChanged { onEmailFocusChanged(it.isFocused) }
@@ -2453,7 +2453,7 @@ private fun OnboardingOptionalAccountStep(
                             )
                         }
                     },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("onboarding_account_password_input"),
@@ -2462,7 +2462,7 @@ private fun OnboardingOptionalAccountStep(
                 Button(
                     onClick = onSubmitEmailAuth,
                     enabled = !isAuthBusy,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
@@ -2560,7 +2560,7 @@ private fun OnboardingGuideOverviewStep(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                 modifier = Modifier.size(68.dp),
             ) {
@@ -2649,7 +2649,7 @@ private fun OnboardingGuideOverviewStep(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 10.dp, vertical = 10.dp),
+                                .padding(horizontal = 8.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
@@ -2678,7 +2678,7 @@ private fun OnboardingGuideOverviewStep(
     }
 
     LucyGroupedSection(contentPadding = PaddingValues(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -2751,9 +2751,9 @@ private fun OnboardingThemeOption(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             RadioButton(selected = selected, onClick = null)
             Column(modifier = Modifier.weight(1f)) {
