@@ -1,6 +1,6 @@
 # Lucy 2.0 — Native Redesign State
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 Source of truth: `ux-audit/stitch_lucy_2.0_ux_redesign/stitch_lucy_2.0_ux_redesign (3)/stitch_lucy_2.0_ux_redesign/`
 (design tokens, component reference, and per-screen `code.html` mockups).
@@ -26,6 +26,23 @@ application. HTML mockups are reference material, not application code.
 - Shared page rhythm: 20dp page margin, 32dp section gap, 16dp card gap, 20dp card radius,
   14dp input/button radius, 48dp minimum touch targets.
 
+## Responsive adaptation
+
+- `ui/adaptive/LucyAdaptive.kt` provides native window-size classes, a
+  `LocalLucyWindowSize` composition local, `LucyResponsiveContent` (centres content and caps
+  readable width at 1200dp with edge padding on large windows) and `LucyAdaptiveTwoPane`
+  (side-by-side columns above 720dp, stacked below).
+- `ui/navigation/LucyNav.kt` keeps the existing bottom navigation on compact windows and
+  switches to a Material 3 `NavigationRail` on medium/expanded windows. Both navigation
+  surfaces reuse the same route catalog, selected-tab state and `bottom_nav_*` test tags.
+- The Home dashboard (`Lucy2Home.kt`) pairs widget cards into two columns at 720dp+ while
+  preserving the compact single-column order and every dashboard widget/state.
+- Settings (`SettingsScreen.kt`) uses a two-pane layout at 720dp+: profile details,
+  preferences and theme studio on the left; experience, help, privacy and about on the right.
+  The compact layout keeps the same order in one scrollable column.
+- All routes inside `LucyNav` are wrapped in `LucyResponsiveContent`, so screens without a
+  dedicated multi-column layout still avoid stretched phone layouts on tablets/foldables.
+
 ## Screen implementation status
 
 | Design screen | Native screen | Status |
@@ -37,7 +54,7 @@ application. HTML mockups are reference material, not application code.
 | `b_individual_goal_details` | `ui/goals/GoalDetailScreen.kt` | Implemented: hero, progress, contribute/withdraw sheets, contribution history, milestone guide, archive/delete footer with confirmation. |
 | `j_goal_action_sheets` | `ui/components/GoalSheets.kt` | Implemented: Lucy 2.0 sheet header, amount input, quick amount chips, remaining/available guidance and live submit callbacks. |
 | `lucy_companion_rewards` | `ui/rewards/RewardsScreen.kt` | Implemented: Lucy hero, companion guidance, wardrobe/palette/navigation entries, existing badges, missions, collections and stats. |
-| `c_settings_preferences` | `ui/settings/SettingsScreen.kt` | Implemented: profile, appearance, currency, reminders, navigation, themes and data sections using Lucy 2.0 components. |
+| `c_settings_preferences` | `ui/settings/SettingsScreen.kt` | Implemented: profile hero, profile details/currency, preferences, theme studio, experience/alerts, feedback/motion, help/tour, privacy/data and about sections using Lucy 2.0 components; two-pane on 720dp+. |
 | `d_navigation_customisation` | `ui/settings/NavigationCustomizationScreen.kt` | Implemented native reorder/hide screen connected to the existing navigation configuration. |
 | `e_theme_gallery_selection` | `ui/theme/ThemesScreen.kt`, `ui/theme/ThemeCatalog.kt` | Implemented native gallery with search, colour filters, favourites, custom themes and live preview; Lucy 2.0 typography and palettes wired in. |
 | `personalisation_themes_navigation` | `ui/theme/ThemesScreen.kt`, `ui/settings/NavigationCustomizationScreen.kt` | Implemented as native theme and navigation customization screens with shared Lucy 2.0 styling. |
@@ -70,10 +87,10 @@ application. HTML mockups are reference material, not application code.
 Verified on 2026-12-05 in this workspace:
 
 ```bash
-./gradlew :app:testDebugUnitTest        # BUILD SUCCESSFUL — 237 tests, 0 failures
+./gradlew :app:testDebugUnitTest        # BUILD SUCCESSFUL — 241 tests, 0 failures, 0 errors
 ./gradlew :app:lintDebug                # BUILD SUCCESSFUL
 ./gradlew :app:assembleDebug            # BUILD SUCCESSFUL
-cd lucy-core && cargo fmt --check       # passed
+cd lucy-core && cargo fmt -- --check    # passed
 cd lucy-core && cargo clippy --all-targets -- -D warnings  # passed
 cd lucy-core && cargo test              # 56 tests passed, 0 failed
 ```
@@ -85,4 +102,9 @@ cd lucy-core && cargo test              # 56 tests passed, 0 failed
   implements the cash-flow and category-analysis portions of the design without inventing
   budget records.
 - Device/emulator visual QA is not available in this environment. Verification above is
-  compile, unit/Compose test, lint, APK assembly and Rust checks only.
+  compile, unit/Compose test, lint, APK assembly and host Rust checks only.
+- The 3-ABI `cargo ndk` packaging step in `scripts/build-rust.sh` was not run in this
+  container; host `cargo test`, `cargo clippy` and `cargo fmt` passed. Android `assembleDebug`
+  succeeded with the existing JNI artifacts/fallback configuration.
+- New responsive coverage lives in `app/src/test/kotlin/com/lucy/app/ui/ResponsiveLayoutUiTest.kt`
+  (stacked compact panes, split expanded panes, centred max-width content and expanded rail).

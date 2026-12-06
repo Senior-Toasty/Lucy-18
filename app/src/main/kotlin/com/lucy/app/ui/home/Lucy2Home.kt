@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -143,120 +144,133 @@ fun Lucy2HomeDashboard(
     }
 
     Box(modifier = Modifier.fillMaxSize().testTag("home_dashboard_view")) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .testTag("home_dashboard_list"),
-        contentPadding = PaddingValues(
-            start = Lucy2.PageMargin,
-            end = Lucy2.PageMargin,
-            top = 24.dp,
-            bottom = 28.dp,
-        ),
-        verticalArrangement = Arrangement.spacedBy(Lucy2.SectionGap),
-    ) {
-        item(key = "lucy2_home_header") {
-            Lucy2HomeHeader(state = state, callbacks = callbacks, onEditDashboard = onEditDashboard)
-        }
-        if (!feedbackMessage.isNullOrBlank()) {
-            item(key = "lucy2_home_feedback") {
-                Lucy2Card(
-                    modifier = Modifier.testTag("dashboard_feedback_banner"),
-                    tonal = true,
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val expanded = maxWidth >= 720.dp
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("home_dashboard_list"),
+            contentPadding = PaddingValues(
+                start = Lucy2.PageMargin,
+                end = Lucy2.PageMargin,
+                top = 24.dp,
+                bottom = 28.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(Lucy2.SectionGap),
+        ) {
+            item(key = "lucy2_home_header") {
+                Lucy2HomeHeader(state = state, callbacks = callbacks, onEditDashboard = onEditDashboard)
+            }
+            if (!feedbackMessage.isNullOrBlank()) {
+                item(key = "lucy2_home_feedback") {
+                    Lucy2Card(
+                        modifier = Modifier.testTag("dashboard_feedback_banner"),
+                        tonal = true,
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                     ) {
-                        Text(
-                            text = feedbackMessage,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Lucy2TextButton(
-                            label = "Dismiss",
-                            onClick = onDismissFeedback,
-                            modifier = Modifier.testTag("dashboard_dismiss_feedback_button"),
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = feedbackMessage,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Lucy2TextButton(
+                                label = "Dismiss",
+                                onClick = onDismissFeedback,
+                                modifier = Modifier.testTag("dashboard_dismiss_feedback_button"),
+                            )
+                        }
                     }
                 }
             }
-        }
-        if (visibleWidgets.any {
-                it in setOf(
-                    com.lucy.app.data.prefs.DashboardWidgetId.ACCOUNT_BALANCE,
-                    com.lucy.app.data.prefs.DashboardWidgetId.INCOME_OVERVIEW,
-                    com.lucy.app.data.prefs.DashboardWidgetId.EXPENSE_OVERVIEW,
-                    com.lucy.app.data.prefs.DashboardWidgetId.SPENDING_CATEGORIES,
-                )
-            }
-        ) {
-            item(key = "lucy2_home_balance") {
-                Lucy2BalanceCard(state = state, visibleWidgets = visibleWidgets)
-            }
-        }
-        if (visibleWidgets.contains(com.lucy.app.data.prefs.DashboardWidgetId.QUICK_ACTIONS)) {
-            item(key = "lucy2_home_quick_actions") {
-                Lucy2QuickActions(
-                    onAddTransaction = callbacks.onOpenAddTransaction,
-                    onOpenGoals = callbacks.onOpenGoalsTab,
-                    onOpenThemes = callbacks.onOpenThemes,
-                    onOpenAnalytics = callbacks.onOpenAnalyticsTab,
-                )
-            }
-        }
-        if (showCompanion) {
-            item(key = "lucy2_home_insight") {
-                Lucy2CompanionInsightCard(state = state, callbacks = callbacks)
-            }
-        }
-        if (visibleWidgets.contains(com.lucy.app.data.prefs.DashboardWidgetId.SAVINGS_GOALS)) {
-            item(key = "lucy2_home_goal") {
-                Lucy2ActiveGoalSnapshot(state = state, callbacks = callbacks)
-            }
-        }
-        if (visibleWidgets.contains(com.lucy.app.data.prefs.DashboardWidgetId.SPENDING_CATEGORIES)) {
-            item(key = "lucy2_home_categories") {
-                Lucy2SpendingCategories(state = state)
-            }
-        }
-        if (visibleWidgets.contains(com.lucy.app.data.prefs.DashboardWidgetId.FINANCIAL_ACTIVITY)) {
-            item(key = "lucy2_home_financial_activity") {
-                Lucy2FinancialActivity(state = state)
-            }
-        }
-        if (visibleWidgets.contains(com.lucy.app.data.prefs.DashboardWidgetId.RECENT_TRANSACTIONS)) {
-            item(key = "lucy2_home_activity") {
-                Lucy2RecentActivity(state = state, callbacks = callbacks)
-            }
-        }
-        if (visibleWidgets.isEmpty()) {
-            item(key = "lucy2_home_empty") {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("dashboard_empty_state")
-                        .padding(vertical = 48.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+
+            val widgets = buildList<@Composable () -> Unit> {
+                if (visibleWidgets.any {
+                        it in setOf(
+                            com.lucy.app.data.prefs.DashboardWidgetId.ACCOUNT_BALANCE,
+                            com.lucy.app.data.prefs.DashboardWidgetId.INCOME_OVERVIEW,
+                            com.lucy.app.data.prefs.DashboardWidgetId.EXPENSE_OVERVIEW,
+                            com.lucy.app.data.prefs.DashboardWidgetId.SPENDING_CATEGORIES,
+                        )
+                    }
                 ) {
-                    Text(
-                        text = "Your dashboard is empty",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = "Add widgets from Customize, or restore the default arrangement.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                    Lucy2PrimaryButton(
-                        label = "Restore Default",
-                        onClick = onResetDashboard,
-                        modifier = Modifier.testTag("dashboard_empty_reset_button"),
-                    )
+                    add { Lucy2BalanceCard(state = state, visibleWidgets = visibleWidgets) }
+                }
+                if (visibleWidgets.contains(com.lucy.app.data.prefs.DashboardWidgetId.QUICK_ACTIONS)) {
+                    add {
+                        Lucy2QuickActions(
+                            onAddTransaction = callbacks.onOpenAddTransaction,
+                            onOpenGoals = callbacks.onOpenGoalsTab,
+                            onOpenThemes = callbacks.onOpenThemes,
+                            onOpenAnalytics = callbacks.onOpenAnalyticsTab,
+                        )
+                    }
+                }
+                if (showCompanion) {
+                    add { Lucy2CompanionInsightCard(state = state, callbacks = callbacks) }
+                }
+                if (visibleWidgets.contains(com.lucy.app.data.prefs.DashboardWidgetId.SAVINGS_GOALS)) {
+                    add { Lucy2ActiveGoalSnapshot(state = state, callbacks = callbacks) }
+                }
+                if (visibleWidgets.contains(com.lucy.app.data.prefs.DashboardWidgetId.SPENDING_CATEGORIES)) {
+                    add { Lucy2SpendingCategories(state = state) }
+                }
+                if (visibleWidgets.contains(com.lucy.app.data.prefs.DashboardWidgetId.FINANCIAL_ACTIVITY)) {
+                    add { Lucy2FinancialActivity(state = state) }
+                }
+                if (visibleWidgets.contains(com.lucy.app.data.prefs.DashboardWidgetId.RECENT_TRANSACTIONS)) {
+                    add { Lucy2RecentActivity(state = state, callbacks = callbacks) }
+                }
+            }
+
+            widgets.chunked(if (expanded) 2 else 1).forEachIndexed { index, rowWidgets ->
+                item(key = "lucy2_home_widget_row_$index") {
+                    if (rowWidgets.size == 2) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            rowWidgets.forEach { widget ->
+                                Box(modifier = Modifier.weight(1f)) { widget() }
+                            }
+                        }
+                    } else {
+                        rowWidgets.forEach { widget -> widget() }
+                    }
+                }
+            }
+
+            if (visibleWidgets.isEmpty()) {
+                item(key = "lucy2_home_empty") {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("dashboard_empty_state")
+                            .padding(vertical = 48.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            text = "Your dashboard is empty",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = "Add widgets from Customize, or restore the default arrangement.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                        Lucy2PrimaryButton(
+                            label = "Restore Default",
+                            onClick = onResetDashboard,
+                            modifier = Modifier.testTag("dashboard_empty_reset_button"),
+                        )
+                    }
                 }
             }
         }

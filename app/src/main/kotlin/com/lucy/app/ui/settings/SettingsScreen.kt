@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -34,9 +35,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Navigation
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -61,9 +72,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.lucy.app.BuildConfig
@@ -83,6 +96,7 @@ import com.lucy.app.data.prefs.MotionPreference
 import com.lucy.app.data.prefs.NavTabId
 import com.lucy.app.data.prefs.ThemePreferencesConfig
 import com.lucy.app.data.prefs.UserCustomTheme
+import com.lucy.app.ui.adaptive.LucyAdaptiveTwoPane
 import com.lucy.app.ui.components.CurrencyPickerSheet
 import com.lucy.app.ui.components.Lucy2
 import com.lucy.app.ui.components.Lucy2Card
@@ -114,6 +128,7 @@ import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.LocalReducedMotion
 import com.lucy.app.ui.theme.LocalThemeSpec
 import com.lucy.app.ui.theme.ThemeCatalog
+import com.lucy.app.ui.theme.ThemeSpec
 import com.lucy.app.ui.theme.ThemeCustomizerDialog
 import com.lucy.app.ui.theme.ThemeIntensityControl
 import com.lucy.app.ui.theme.tabular
@@ -378,930 +393,727 @@ fun SettingsScreen(
                     },
                 )
             }
+        }
 
-            item {
-                Lucy2Card(
-                    modifier = Modifier
-                        .clickable(onClick = onOpenCloudAccount)
-                        .testTag("settings_profile_card"),
-                    contentPadding = PaddingValues(16.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Surface(shape = CircleShape, color = tonal.containerLow, modifier = Modifier.size(48.dp)) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    LucyCustomizedMascot(
-                                        expression = com.lucy.app.core.analytics.LucyExpression.HAPPY,
-                                        themeId = activeTheme.id,
-                                        size = 44.dp,
-                                    )
-                                }
-                            }
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = state.profile?.displayName ?: "Your profile",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                Text(
-                                    text = "Level $userLevel · Local-first",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+        item {
+            val signedInUser = (state.authState as? CloudAuthState.SignedIn)?.user
+            val accountEmail = signedInUser?.email ?: state.preferences.lastCloudAccountEmail
+            val identity = accountEmail
+                ?: signedInUser?.phoneNumber
+                ?: signedInUser?.displayName
+                ?: "Guest · Local-first"
+            val syncLabel = when {
+                signedInUser != null && state.preferences.cloudSyncEnabled -> "Synced"
+                signedInUser != null -> "Sync paused"
+                else -> "Local only"
             }
-
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Lucy2SectionHeader(title = "Appearance")
-                    Lucy2Card(contentPadding = PaddingValues(16.dp)) {
-                        Lucy2Segmented(
-                            options = listOf("System", "Light", "Dark"),
-                            selectedIndex = when (state.preferences.appearanceMode) {
-                                AppearanceMode.SYSTEM -> 0
-                                AppearanceMode.LIGHT -> 1
-                                AppearanceMode.DARK -> 2
-                            },
-                            onSelect = { index ->
-                                onSetAppearanceMode(
-                                    when (index) {
-                                        0 -> AppearanceMode.SYSTEM
-                                        1 -> AppearanceMode.LIGHT
-                                        else -> AppearanceMode.DARK
-                                    },
-                                )
-                            },
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .defaultMinSize(minHeight = Lucy2.TouchTarget)
-                                .clip(RoundedCornerShape(Lucy2.RadiusInput))
-                                .clickable(onClick = onOpenThemes)
-                                .padding(horizontal = 8.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = "Appearance & themes",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    text = activeTheme.name,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            Lucy2SectionHeader(title = "Profile & currency", subtitle = "Your name, ledger currency & locale")
-        }
-
-        item {
-            LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
-                        value = displayName,
-                        onValueChange = {
-                            displayName = it
-                            statusMessage = null
-                        },
-                        label = { Text("Display name") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(LucyDimens.InputRadius),
-                        colors = lucyTonalFieldColors(),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                            .clip(RoundedCornerShape(LucyDimens.InputRadius))
-                            .clickable { showCurrencyPicker = true }
-                            .testTag("settings_currency_picker_button"),
-                        shape = RoundedCornerShape(LucyDimens.InputRadius),
-                        color = tonal.containerLow,
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                Text(
-                                    text = "Default ledger currency",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                Text(
-                                    text = selectedCurrencyInfo?.let {
-                                        "${it.code} · ${it.name} (${it.displaySymbol})"
-                                    } ?: selectedCurrency,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                                Text(
-                                    text = selectedCurrencyInfo?.let {
-                                        "${decimalPrecisionLabel(it.exponent.toInt())} · New entries only"
-                                    } ?: "Applies to new entries; existing records keep their original currency.",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Surface(
-                                shape = CircleShape,
-                                color = tonal.cardElevated,
-                                modifier = Modifier.size(36.dp),
-                            ) {
-                                androidx.compose.foundation.layout.Box(
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Search,
-                                        contentDescription = "Search and change default currency",
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    if (statusMessage != null) {
-                        LucyFeedbackBanner(
-                            message = statusMessage!!,
-                            isError = isError,
-                        )
-                    }
-
-                    Button(
-                        onClick = {
-                            scope.launch {
-                                when (val res = onUpdateProfile(displayName, selectedCurrency)) {
-                                    is AppResult.Success -> {
-                                        feedback.playSuccess()
-                                        isError = false
-                                        statusMessage = "Profile saved."
-                                    }
-                                    is AppResult.Failure -> {
-                                        feedback.playWarning()
-                                        isError = true
-                                        statusMessage = res.error.userMessage
-                                    }
-                                }
-                            }
-                        },
-                        shape = RoundedCornerShape(LucyDimens.InputRadius),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                    ) {
-                        Text("Save Profile")
-                    }
-                }
-            }
-        }
-
-        item {
-            LucyGroupedSection {
-                LucyGroupedActionRow(
-                    title = "Currency Converter & Exchange Rates",
-                    subtitle = "Compare live & offline rates across supported currencies",
-                    leadingIcon = Icons.Filled.CurrencyExchange,
-                    onClick = onOpenCurrencyViewer,
-                    modifier = Modifier.testTag("open_currency_viewer_button"),
-                )
-                LucyHairlineDivider(insetStart = 66.dp)
-                LucyGroupedActionRow(
-                    title = "Manage Categories (${state.categories.size})",
-                    subtitle = "Add, edit, or organize income and expense categories",
-                    leadingIcon = Icons.Outlined.Category,
-                    onClick = onOpenCategoryManager,
-                )
-            }
-        }
-
-        item {
-            Lucy2SectionHeader(title = "Gentle reminders", subtitle = "Only the nudges you ask for")
-        }
-
-        item {
-            LucyGroupedSection {
-                SettingsToggleRow(
-                    title = "Daily Check-In Reminder",
-                    subtitle = "Nudge when today's streak check-in reward is still unclaimed",
-                    checked = state.preferences.dailyReminderEnabled,
-                    onCheckedChange = { enabled -> requestReminderToggle("daily", enabled) },
-                )
-                LucyHairlineDivider(insetStart = 16.dp)
-                SettingsToggleRow(
-                    title = "Goal Deadline Nudges",
-                    subtitle = "Remind when an active savings goal is due within 3 days or overdue",
-                    checked = state.preferences.goalReminderEnabled,
-                    onCheckedChange = { enabled -> requestReminderToggle("goal", enabled) },
-                )
-            }
-        }
-
-        if (state.preferences.dailyReminderEnabled || state.preferences.goalReminderEnabled) {
-            item {
-                LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = "Preferred Reminder Time",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            items(REMINDER_TIME_OPTIONS, key = { it.hour }) { option ->
-                                FilterChip(
-                                    selected = state.preferences.dailyReminderHour == option.hour,
-                                    onClick = { onSetDailyReminderHour(option.hour) },
-                                    shape = CircleShape,
-                                    colors = lucyPillChipColors(),
-                                    border = null,
-                                    label = {
-                                        Text(
-                                            text = option.label,
-                                            style = MaterialTheme.typography.labelLarge.tabular(),
-                                        )
-                                    },
-                                    modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if (notificationStatusMessage != null) {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LucyFeedbackBanner(
-                        message = notificationStatusMessage!!,
-                        isError = notificationPermissionDenied,
-                    )
-                    if (notificationPermissionDenied) {
-                        OutlinedButton(
-                            onClick = { openAppNotificationSettings(context) },
-                            shape = RoundedCornerShape(LucyDimens.InputRadius),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                        ) {
-                            Text("Open Notification Settings")
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            Lucy2SectionHeader(title = "Cloud backup", subtitle = "Optional, encrypted & private")
-        }
-
-        item {
-            LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val signedInUser = (state.authState as? CloudAuthState.SignedIn)?.user
-                    val accountEmail = signedInUser?.email ?: state.preferences.lastCloudAccountEmail
-                    val hasCloudSession = signedInUser != null
-                    val statusHeadline = when {
-                        hasCloudSession && state.preferences.cloudSyncEnabled -> "Signed in · Cloud sync active"
-                        hasCloudSession -> "Signed in · Sync paused"
-                        else -> "Guest mode (Local only)"
-                    }
-                    Text(
-                        text = statusHeadline,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    if (hasCloudSession) {
-                        val identityLabel = accountEmail
-                            ?: signedInUser?.phoneNumber
-                            ?: signedInUser?.displayName
-                        if (!identityLabel.isNullOrBlank()) {
-                            Text(
-                                text = identityLabel,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium,
-                            )
-                        }
-                        if (!accountEmail.isNullOrBlank()) {
-                            val isEmailValid = AuthEmailValidator.isValid(accountEmail)
-                            LucyStatusTag(
-                                text = if (isEmailValid) "Valid email format" else "Invalid email format",
-                                containerColor = if (isEmailValid) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.errorContainer
-                                },
-                                contentColor = if (isEmailValid) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onErrorContainer
-                                },
-                            )
-                        }
-                    }
-                    val lastSyncSummary = state.preferences.lastCloudSyncAtMs?.let {
-                        "Last synced ${DateLabelFormatter.formatTimestamp(it, state.timezoneId)}"
-                    } ?: if (hasCloudSession) {
-                        "Your local ledger stays primary while optional cloud backups and multi-device sync are available."
-                    } else {
-                        "You're using Lucy as a guest. All financial records stay on this device; sign in optionally for backups or sync."
-                    }
-                    Text(
-                        text = lastSyncSummary,
-                        style = MaterialTheme.typography.bodySmall.tabular(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (hasCloudSession && !state.preferences.lastCloudSyncStatus.isNullOrBlank()) {
-                        Text(
-                            text = "Sync status: ${state.preferences.lastCloudSyncStatus}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (accountStatusMessage != null) {
-                        LucyFeedbackBanner(
-                            message = accountStatusMessage!!,
-                            isError = accountStatusIsError,
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            feedback.playTap()
-                            onOpenCloudAccount()
-                        },
-                        shape = RoundedCornerShape(LucyDimens.InputRadius),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                    ) {
-                        Text("Manage Cloud & Sync")
-                    }
-                    if (hasCloudSession) {
-                        OutlinedButton(
-                            onClick = {
-                                scope.launch {
-                                    accountActionBusy = true
-                                    accountStatusMessage = null
-                                    when (val res = onSignOutAccount()) {
-                                        is AppResult.Success -> {
-                                            feedback.playSuccess()
-                                            accountStatusIsError = false
-                                            accountStatusMessage = "Signed out. Switched back to guest mode with local data preserved."
-                                        }
-                                        is AppResult.Failure -> {
-                                            feedback.playWarning()
-                                            accountStatusIsError = true
-                                            accountStatusMessage = res.error.userMessage
-                                        }
-                                    }
-                                    accountActionBusy = false
-                                }
-                            },
-                            enabled = !accountActionBusy,
-                            shape = RoundedCornerShape(LucyDimens.InputRadius),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                .testTag("settings_sign_out_button"),
-                        ) {
-                            Text(if (accountActionBusy) "Signing Out…" else "Sign Out")
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            Lucy2SectionHeader(title = "Data & backup", subtitle = "Export or restore your ledger")
-        }
-
-        item {
-            LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Export or restore your full local ledger (transactions, goals, goal entries, categories, rewards, streaks, and preferences) as a JSON file.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Button(
-                        onClick = {
-                            exportDocumentLauncher.launch("lucy-backup-${state.todayIsoDate}.json")
-                        },
-                        enabled = !backupBusy,
-                        shape = RoundedCornerShape(LucyDimens.InputRadius),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                    ) {
-                        Text(if (backupBusy) "Working…" else "Export Backup (JSON)")
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            importDocumentLauncher.launch(
-                                arrayOf("application/json", "text/plain", "application/octet-stream"),
-                            )
-                        },
-                        enabled = !backupBusy,
-                        shape = RoundedCornerShape(LucyDimens.InputRadius),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                    ) {
-                        Text("Restore from Backup (JSON)")
-                    }
-                    if (backupStatusMessage != null) {
-                        LucyFeedbackBanner(
-                            message = backupStatusMessage!!,
-                            isError = backupStatusIsError,
-                        )
-                    }
-                }
-            }
-        }
-
-        item {
-            Lucy2SectionHeader(title = "Theme & outfit studio", subtitle = "Colours, mascot & navigation")
-        }
-
-        item {
-            val effectiveTheme = LocalThemeSpec.current
-            val customHex = activeThemeConfig.customPrimaryHex
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(LucyDimens.HeroRadius),
-                color = tonal.cardElevated,
-                shadowElevation = if (isDark) 0.dp else 3.dp,
-                tonalElevation = if (isDark) 2.dp else 0.dp,
+            Lucy2Card(
+                modifier = Modifier
+                    .clickable(onClick = onOpenCloudAccount)
+                    .testTag("settings_profile_card"),
+                contentPadding = PaddingValues(0.dp),
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    ThemePreviewMiniCanvas(
-                        theme = effectiveTheme,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(44.dp),
-                    )
-                    Column(
-                        modifier = Modifier.padding(LucyDimens.CardPadding),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = tonal.containerLow,
-                            ) {
-                                androidx.compose.foundation.layout.Box(
-                                    modifier = Modifier.padding(6.dp),
-                                ) {
-                                    LucyCustomizedMascot(
-                                        expression = LucyExpression.HAPPY,
-                                        themeId = effectiveTheme.id,
-                                        size = 48.dp,
-                                        configOverride = state.activeMascotConfig,
-                                        allowPreferredMoodOverride = true,
-                                    )
-                                }
-                            }
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(3.dp),
-                            ) {
-                                Text(
-                                    text = "Active: ${activeTheme.name}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                                Text(
-                                    text = "${activeTheme.category.label} · ${if (effectiveTheme.isDark) "Dark" else "Light"} · ${activeTheme.animation.style.label}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                if (customHex != null) {
-                                    Text(
-                                        text = "Custom accent: $customHex (${activeThemeConfig.appearanceMode.label})",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
-                                }
-                                Text(
-                                    text = "$unlockedThemeCount / $totalThemeCount unlocked · ${activeThemeConfig.favoriteThemeIds.size} favorites",
-                                    style = MaterialTheme.typography.labelMedium.tabular(),
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                        }
-                        Button(
-                            onClick = {
-                                feedback.playTap()
-                                onOpenThemes()
-                            },
-                            shape = RoundedCornerShape(LucyDimens.InputRadius),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                .testTag("open_theme_studio_button"),
-                        ) {
-                            Text("Open Theme Studio ($totalThemeCount themes)")
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                feedback.playTap()
-                                onOpenMascotStudio()
-                            },
-                            shape = RoundedCornerShape(LucyDimens.InputRadius),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                .testTag("open_mascot_studio_button"),
-                        ) {
-                            Text("Customize Mascot (Lucy Studio)")
-                        }
-                        if (onUpdateThemeConfig != null || onSaveCustomTheme != null) {
-                            OutlinedButton(
-                                onClick = {
-                                    feedback.playTap()
-                                    showThemeCustomizer = true
-                                },
-                                shape = RoundedCornerShape(LucyDimens.InputRadius),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                    .testTag("settings_open_customizer_button"),
-                            ) {
-                                Text("Customize Colours & Surface")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            AppearanceModeSelectorCard(
-                selectedMode = activeThemeConfig.appearanceMode,
-                onSelectMode = { mode ->
-                    feedback.playTap()
-                    onSetAppearanceMode(mode)
-                },
-            )
-        }
-
-        item {
-            CustomAccentPickerCard(
-                customColorHex = activeThemeConfig.customPrimaryHex,
-                onSelectCustomColorHex = { hex ->
-                    onSetCustomThemeColor(hex)
-                },
-            )
-        }
-
-        if (onUpdateThemeConfig != null) {
-            item {
-                LucyGroupedSection(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(LucyDimens.CardPadding),
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ThemeIntensityControl(
-                            intensity = activeThemeConfig.colorIntensity,
-                            onIntensityChange = { nextIntensity ->
-                                onUpdateThemeConfig(activeThemeConfig.copy(colorIntensity = nextIntensity))
-                            },
-                        )
-                        if (onResetDefaultTheme != null && !activeThemeConfig.isDefault()) {
-                            OutlinedButton(
-                                onClick = {
-                                    feedback.playTap()
-                                    onResetDefaultTheme()
-                                },
-                                shape = RoundedCornerShape(LucyDimens.InputRadius),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                    .testTag("settings_restore_default_theme_button"),
-                            ) {
-                                Text("Restore Default Theme")
-                            }
+                    Surface(
+                        shape = CircleShape,
+                        color = tonal.containerLow,
+                        modifier = Modifier.size(58.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            LucyCustomizedMascot(
+                                expression = LucyExpression.HAPPY,
+                                themeId = activeTheme.id,
+                                size = 54.dp,
+                            )
                         }
                     }
-                }
-            }
-        }
-
-        item {
-            LucySectionHeader(title = "Dashboard")
-        }
-
-        item {
-            val dashboardConfig = state.activeDashboardConfig
-            LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "${dashboardConfig.widgets.size} of ${DashboardWidgetId.entries.size} widgets on Dashboard",
-                        style = MaterialTheme.typography.titleSmall.tabular(),
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = "${dashboardConfig.spacing.label} spacing · ${dashboardConfig.layoutMode.label}" +
-                            if (dashboardConfig.isDefault()) " (Default)" else " (Custom)",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    OutlinedButton(
-                        onClick = {
-                            feedback.playTap()
-                            onOpenDashboardCustomization()
-                        },
-                        shape = RoundedCornerShape(LucyDimens.InputRadius),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                            .testTag("open_dashboard_customization_button"),
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
-                        Text("Customize Dashboard")
+                        Text(
+                            text = state.profile?.displayName ?: "Your profile",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = identity,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        LucyStatusTag(
+                            text = "$syncLabel · Level $userLevel",
+                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
                     }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = "Open profile and cloud account",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp),
+                    )
                 }
             }
-        }
-
-        item {
-            LucySectionHeader(title = "Navigation")
         }
 
         item {
             val navConfig = state.activeNavigationConfig
             val visibleTabs = navConfig.visibleTabs()
             val hiddenTabs = navConfig.hiddenTabs()
-            LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "${visibleTabs.size} of ${NavTabId.entries.size} bottom tabs visible",
-                        style = MaterialTheme.typography.titleSmall.tabular(),
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = if (navConfig.isDefault()) {
-                            "Using default tab order. Hide unused tabs or drag to reorder."
+            val dashboardConfig = state.activeDashboardConfig
+            LucyAdaptiveTwoPane(
+                breakpoint = 720.dp,
+                first = {
+                    SettingsGroup(
+                        title = "Profile details",
+                        subtitle = "Your name and default ledger currency",
+                        contentPadding = PaddingValues(LucyDimens.CardPadding),
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            SettingsNavRow(
+                                icon = Icons.Filled.CurrencyExchange,
+                                title = "Primary currency",
+                                subtitle = "Applies to new entries",
+                                value = selectedCurrencyInfo?.let {
+                                    "${it.code} (${it.displaySymbol})"
+                                } ?: selectedCurrency,
+                                onClick = { showCurrencyPicker = true },
+                                modifier = Modifier.testTag("settings_currency_picker_button"),
+                            )
+                            LucyHairlineDivider()
+                            OutlinedTextField(
+                                value = displayName,
+                                onValueChange = {
+                                    displayName = it
+                                    statusMessage = null
+                                },
+                                label = { Text("Display name") },
+                                singleLine = true,
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                                colors = lucyTonalFieldColors(),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Text(
+                                text = selectedCurrencyInfo?.let {
+                                    "Default ledger currency: ${it.code} · ${it.name} (${it.displaySymbol})"
+                                } ?: "Default ledger currency: $selectedCurrency",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (statusMessage != null) {
+                                LucyFeedbackBanner(
+                                    message = statusMessage!!,
+                                    isError = isError,
+                                )
+                            }
+                            Button(
+                                onClick = {
+                                    scope.launch {
+                                        when (val res = onUpdateProfile(displayName, selectedCurrency)) {
+                                            is AppResult.Success -> {
+                                                feedback.playSuccess()
+                                                isError = false
+                                                statusMessage = "Profile saved."
+                                            }
+                                            is AppResult.Failure -> {
+                                                feedback.playWarning()
+                                                isError = true
+                                                statusMessage = res.error.userMessage
+                                            }
+                                        }
+                                    }
+                                },
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                            ) {
+                                Text("Save Profile")
+                            }
+                        }
+                    }
+
+
+                    SettingsGroup(
+                        title = "Preferences",
+                        subtitle = "Currency, appearance & navigation",
+                    ) {
+                        SettingsNavRow(
+                            icon = Icons.Outlined.Palette,
+                            title = "Appearance & themes",
+                            subtitle = "Theme, colour intensity & surfaces",
+                            value = activeTheme.name,
+                            onClick = onOpenThemes,
+                        )
+                        LucyHairlineDivider(insetStart = 66.dp)
+                        SettingsNavRow(
+                            icon = Icons.Outlined.Navigation,
+                            title = "Navigation tabs",
+                            subtitle = "Customize Navigation",
+                            value = "${visibleTabs.size} active",
+                            onClick = onOpenNavigationSettings,
+                            modifier = Modifier.testTag("open_navigation_settings_button"),
+                        )
+                        LucyHairlineDivider(insetStart = 66.dp)
+                        SettingsNavRow(
+                            icon = Icons.Outlined.Dashboard,
+                            title = "Dashboard",
+                            subtitle = "Customize Dashboard",
+                            value = "${dashboardConfig.widgets.size} widgets",
+                            onClick = onOpenDashboardCustomization,
+                            modifier = Modifier.testTag("open_dashboard_customization_button"),
+                        )
+                        LucyHairlineDivider(insetStart = 66.dp)
+                        SettingsNavRow(
+                            icon = Icons.Outlined.Category,
+                            title = "Manage Categories (${state.categories.size})",
+                            subtitle = "Add, edit, or organize income and expense categories",
+                            onClick = onOpenCategoryManager,
+                        )
+                        LucyHairlineDivider(insetStart = 66.dp)
+                        SettingsNavRow(
+                            icon = Icons.Filled.CurrencyExchange,
+                            title = "Currency Converter & Exchange Rates",
+                            subtitle = "Compare live & offline rates across supported currencies",
+                            onClick = onOpenCurrencyViewer,
+                            modifier = Modifier.testTag("open_currency_viewer_button"),
+                        )
+                        if (hiddenTabs.isNotEmpty()) {
+                            LucyHairlineDivider(insetStart = 16.dp)
+                            Column(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = "Hidden Destinations",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    hiddenTabs.forEach { hiddenTab ->
+                                        val meta = NavigationTabCatalog.metaFor(hiddenTab)
+                                        AssistChip(
+                                            onClick = {
+                                                feedback.playTap()
+                                                onOpenDestination(hiddenTab)
+                                            },
+                                            shape = CircleShape,
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = meta.icon,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp),
+                                                )
+                                            },
+                                            label = { Text("Open ${meta.fallbackLabel}") },
+                                            modifier = Modifier
+                                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                                .testTag("settings_hidden_dest_${hiddenTab.storageKey}"),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    SettingsThemePreviewCard(
+                        state = state,
+                        activeTheme = activeTheme,
+                        effectiveTheme = LocalThemeSpec.current,
+                        customHex = activeThemeConfig.customPrimaryHex,
+                        unlockedThemeCount = unlockedThemeCount,
+                        totalThemeCount = totalThemeCount,
+                        activeThemeConfig = activeThemeConfig,
+                        onOpenThemes = onOpenThemes,
+                        onOpenMascot = onOpenMascotStudio,
+                        onCustomize = if (onUpdateThemeConfig != null || onSaveCustomTheme != null) {
+                            { showThemeCustomizer = true }
                         } else {
-                            "Custom order active (${visibleTabs.joinToString(" · ") { NavigationTabCatalog.metaFor(it).fallbackLabel }})."
+                            null
                         },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
-                    if (hiddenTabs.isNotEmpty()) {
-                        Text(
-                            text = "Hidden Destinations",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Medium,
-                        )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                    AppearanceModeSelectorCard(
+                        selectedMode = activeThemeConfig.appearanceMode,
+                        onSelectMode = { mode ->
+                            feedback.playTap()
+                            onSetAppearanceMode(mode)
+                        },
+                    )
+
+                    CustomAccentPickerCard(
+                        customColorHex = activeThemeConfig.customPrimaryHex,
+                        onSelectCustomColorHex = { hex ->
+                            onSetCustomThemeColor(hex)
+                        },
+                    )
+
+                    if (onUpdateThemeConfig != null) {
+                        SettingsGroup(
+                            title = "Theme intensity",
+                            subtitle = "Tune the strength of Lucy's colour",
+                            contentPadding = PaddingValues(LucyDimens.CardPadding),
                         ) {
-                            hiddenTabs.forEach { hiddenTab ->
-                                val meta = NavigationTabCatalog.metaFor(hiddenTab)
-                                AssistChip(
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                ThemeIntensityControl(
+                                    intensity = activeThemeConfig.colorIntensity,
+                                    onIntensityChange = { nextIntensity ->
+                                        onUpdateThemeConfig(activeThemeConfig.copy(colorIntensity = nextIntensity))
+                                    },
+                                )
+                                if (onResetDefaultTheme != null && !activeThemeConfig.isDefault()) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            feedback.playTap()
+                                            onResetDefaultTheme()
+                                        },
+                                        shape = RoundedCornerShape(LucyDimens.InputRadius),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                            .testTag("settings_restore_default_theme_button"),
+                                    ) {
+                                        Text("Restore Default Theme")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                second = {
+                    SettingsGroup(
+                        title = "Experience & alerts",
+                        subtitle = "Gentle nudges, sound & motion",
+                    ) {
+                        SettingsToggleRow(
+                            title = "Daily Check-In Reminder",
+                            subtitle = "Nudge when today's streak check-in reward is still unclaimed",
+                            checked = state.preferences.dailyReminderEnabled,
+                            onCheckedChange = { enabled -> requestReminderToggle("daily", enabled) },
+                            leadingIcon = Icons.Outlined.Notifications,
+                        )
+                        LucyHairlineDivider(insetStart = 66.dp)
+                        SettingsToggleRow(
+                            title = "Goal Deadline Nudges",
+                            subtitle = "Remind when an active savings goal is due within 3 days or overdue",
+                            checked = state.preferences.goalReminderEnabled,
+                            onCheckedChange = { enabled -> requestReminderToggle("goal", enabled) },
+                            leadingIcon = Icons.Outlined.Notifications,
+                        )
+                        if (state.preferences.dailyReminderEnabled || state.preferences.goalReminderEnabled) {
+                            LucyHairlineDivider(insetStart = 16.dp)
+                            Column(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = "Preferred Reminder Time",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    REMINDER_TIME_OPTIONS.forEach { option ->
+                                        FilterChip(
+                                            selected = state.preferences.dailyReminderHour == option.hour,
+                                            onClick = { onSetDailyReminderHour(option.hour) },
+                                            shape = CircleShape,
+                                            colors = lucyPillChipColors(),
+                                            border = null,
+                                            label = {
+                                                Text(
+                                                    text = option.label,
+                                                    style = MaterialTheme.typography.labelLarge.tabular(),
+                                                )
+                                            },
+                                            modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (notificationStatusMessage != null) {
+                            LucyHairlineDivider(insetStart = 16.dp)
+                            Column(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                LucyFeedbackBanner(
+                                    message = notificationStatusMessage!!,
+                                    isError = notificationPermissionDenied,
+                                )
+                                if (notificationPermissionDenied) {
+                                    OutlinedButton(
+                                        onClick = { openAppNotificationSettings(context) },
+                                        shape = RoundedCornerShape(LucyDimens.InputRadius),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                                    ) {
+                                        Text("Open Notification Settings")
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    SettingsGroup(
+                        title = "Feedback & motion",
+                        subtitle = "Make interactions feel right",
+                    ) {
+                        SettingsToggleRow(
+                            title = "Sound Effects",
+                            subtitle = "Play subtle audio cues for saves and rewards",
+                            checked = state.preferences.soundEnabled,
+                            onCheckedChange = onSetSoundEnabled,
+                            leadingIcon = Icons.Outlined.GraphicEq,
+                        )
+                        LucyHairlineDivider(insetStart = 66.dp)
+                        SettingsToggleRow(
+                            title = "Haptic Feedback",
+                            subtitle = "Gentle tactile pulse on actions and check-ins",
+                            checked = state.preferences.hapticsEnabled,
+                            onCheckedChange = onSetHapticsEnabled,
+                            leadingIcon = Icons.Outlined.Vibration,
+                        )
+                        LucyHairlineDivider(insetStart = 66.dp)
+                        SettingsToggleRow(
+                            title = "Ambient Particles",
+                            subtitle = if (reducedMotionActive) {
+                                "Motion is reduced — particles remain still when enabled"
+                            } else {
+                                "Show subtle theme particles behind screens"
+                            },
+                            checked = activeThemeConfig.particlesEnabled,
+                            onCheckedChange = onSetParticlesEnabled,
+                            leadingIcon = Icons.Outlined.AutoAwesome,
+                        )
+                        LucyHairlineDivider(insetStart = 16.dp)
+                        Column(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                text = "Reduce motion",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            MotionPreference.entries.forEach { pref ->
+                                val label = when (pref) {
+                                    MotionPreference.SYSTEM -> "System"
+                                    MotionPreference.FULL -> "Full"
+                                    MotionPreference.REDUCED -> "Reduced"
+                                }
+                                val description = when (pref) {
+                                    MotionPreference.SYSTEM -> "Follow Android animator scale setting"
+                                    MotionPreference.FULL -> "Enable mascot idle bob and ambient motion"
+                                    MotionPreference.REDUCED -> "Disable idle bob and freeze particle drift"
+                                }
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                        .clip(RoundedCornerShape(LucyDimens.InputRadius))
+                                        .clickable { onSetMotionPreference(pref) }
+                                        .padding(vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    RadioButton(
+                                        selected = state.preferences.motionPreference == pref,
+                                        onClick = { onSetMotionPreference(pref) },
+                                    )
+                                    Column(modifier = Modifier.padding(start = 8.dp)) {
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium,
+                                        )
+                                        Text(
+                                            text = description,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    SettingsGroup(
+                        title = "Help & tour",
+                        subtitle = "Learn Lucy at your pace",
+                        contentPadding = PaddingValues(LucyDimens.CardPadding),
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = "Interactive Beginner Tour",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                text = "Walk through the Dashboard, navigation tabs, quick + entry, currencies, savings goals, themes, and game world on live app screens.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (state.preferences.tutorialPaused) {
+                                Button(
                                     onClick = {
                                         feedback.playTap()
-                                        onOpenDestination(hiddenTab)
+                                        onResumeTutorial()
                                     },
-                                    shape = CircleShape,
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = meta.icon,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp),
-                                        )
-                                    },
-                                    label = { Text("Open ${meta.fallbackLabel}") },
+                                    shape = RoundedCornerShape(LucyDimens.InputRadius),
                                     modifier = Modifier
+                                        .fillMaxWidth()
                                         .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                        .testTag("settings_hidden_dest_${hiddenTab.storageKey}"),
+                                        .testTag("resume_tutorial_button"),
+                                ) {
+                                    Text("Resume Tutorial (Step ${state.preferences.tutorialStep + 1} of 8)")
+                                }
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    feedback.playTap()
+                                    onReplayTutorial()
+                                },
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                    .testTag("replay_tutorial_button"),
+                            ) {
+                                Text("Replay Tutorial")
+                            }
+                        }
+                    }
+
+                    SettingsGroup(
+                        title = "Privacy & data",
+                        subtitle = "Optional cloud backup, local control",
+                    ) {
+                        val signedInUser = (state.authState as? CloudAuthState.SignedIn)?.user
+                        val accountEmail = signedInUser?.email ?: state.preferences.lastCloudAccountEmail
+                        val hasCloudSession = signedInUser != null
+                        val statusHeadline = when {
+                            hasCloudSession && state.preferences.cloudSyncEnabled -> "Signed in · Cloud sync active"
+                            hasCloudSession -> "Signed in · Sync paused"
+                            else -> "Guest mode (Local only)"
+                        }
+                        SettingsNavRow(
+                            icon = Icons.Outlined.Cloud,
+                            title = "Backup & sync",
+                            subtitle = statusHeadline,
+                            value = accountEmail?.takeIf { it.isNotBlank() },
+                            onClick = {
+                                feedback.playTap()
+                                onOpenCloudAccount()
+                            },
+                        )
+                        LucyHairlineDivider(insetStart = 66.dp)
+                        Column(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            val lastSyncSummary = state.preferences.lastCloudSyncAtMs?.let {
+                                "Last synced ${DateLabelFormatter.formatTimestamp(it, state.timezoneId)}"
+                            } ?: if (hasCloudSession) {
+                                "Your local ledger stays primary while optional cloud backups and multi-device sync are available."
+                            } else {
+                                "You're using Lucy as a guest. All financial records stay on this device; sign in optionally for backups or sync."
+                            }
+                            Text(
+                                text = lastSyncSummary,
+                                style = MaterialTheme.typography.bodySmall.tabular(),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (hasCloudSession && !state.preferences.lastCloudSyncStatus.isNullOrBlank()) {
+                                Text(
+                                    text = "Sync status: ${state.preferences.lastCloudSyncStatus}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (accountStatusMessage != null) {
+                                LucyFeedbackBanner(
+                                    message = accountStatusMessage!!,
+                                    isError = accountStatusIsError,
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    feedback.playTap()
+                                    onOpenCloudAccount()
+                                },
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                            ) {
+                                Text("Manage Cloud & Sync")
+                            }
+                            if (accountEmail?.contains("@") == true) {
+                                Text(
+                                    text = "Valid email format",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                            if (hasCloudSession) {
+                                OutlinedButton(
+                                    onClick = {
+                                        scope.launch {
+                                            accountActionBusy = true
+                                            accountStatusMessage = null
+                                            when (val res = onSignOutAccount()) {
+                                                is AppResult.Success -> {
+                                                    feedback.playSuccess()
+                                                    accountStatusIsError = false
+                                                    accountStatusMessage = "Signed out. Switched back to guest mode with local data preserved."
+                                                }
+                                                is AppResult.Failure -> {
+                                                    feedback.playWarning()
+                                                    accountStatusIsError = true
+                                                    accountStatusMessage = res.error.userMessage
+                                                }
+                                            }
+                                            accountActionBusy = false
+                                        }
+                                    },
+                                    enabled = !accountActionBusy,
+                                    shape = RoundedCornerShape(LucyDimens.InputRadius),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                        .testTag("settings_sign_out_button"),
+                                ) {
+                                    Text(if (accountActionBusy) "Signing Out…" else "Sign Out")
+                                }
+                            }
+                        }
+                        LucyHairlineDivider(insetStart = 16.dp)
+                        Column(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = "Data management",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                text = "Export or restore your full local ledger (transactions, goals, goal entries, categories, rewards, streaks, and preferences) as a JSON file.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Button(
+                                onClick = {
+                                    exportDocumentLauncher.launch("lucy-backup-${state.todayIsoDate}.json")
+                                },
+                                enabled = !backupBusy,
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                            ) {
+                                Text(if (backupBusy) "Working…" else "Export Backup (JSON)")
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    importDocumentLauncher.launch(
+                                        arrayOf("application/json", "text/plain", "application/octet-stream"),
+                                    )
+                                },
+                                enabled = !backupBusy,
+                                shape = RoundedCornerShape(LucyDimens.InputRadius),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
+                            ) {
+                                Text("Restore from Backup (JSON)")
+                            }
+                            if (backupStatusMessage != null) {
+                                LucyFeedbackBanner(
+                                    message = backupStatusMessage!!,
+                                    isError = backupStatusIsError,
                                 )
                             }
                         }
                     }
 
-                    OutlinedButton(
-                        onClick = {
-                            feedback.playTap()
-                            onOpenNavigationSettings()
-                        },
-                        shape = RoundedCornerShape(LucyDimens.InputRadius),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                            .testTag("open_navigation_settings_button"),
-                    ) {
-                        Text("Customize Navigation")
-                    }
-                }
-            }
-        }
-
-        item {
-            Lucy2SectionHeader(title = "Help & tour", subtitle = "Learn Lucy at your pace")
-        }
-
-        item {
-            LucyGroupedSection(contentPadding = PaddingValues(LucyDimens.CardPadding)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Interactive Beginner Tour",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = "Walk through the Dashboard, navigation tabs, quick + entry, currencies, savings goals, themes, and game world on live app screens.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (state.preferences.tutorialPaused) {
-                        Button(
-                            onClick = {
-                                feedback.playTap()
-                                onResumeTutorial()
-                            },
-                            shape = RoundedCornerShape(LucyDimens.InputRadius),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                                .testTag("resume_tutorial_button"),
+                    Lucy2Card(tonal = true) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("Resume Tutorial (Step ${state.preferences.tutorialStep + 1} of 8)")
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                modifier = Modifier.size(40.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Lock,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(19.dp),
+                                    )
+                                }
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = "Private by design",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                Text(
+                                    text = "Transactions, goals and balances are stored on this device. Cloud backup is optional and encrypted.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
-                    OutlinedButton(
-                        onClick = {
-                            feedback.playTap()
-                            onReplayTutorial()
-                        },
-                        shape = RoundedCornerShape(LucyDimens.InputRadius),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                            .testTag("replay_tutorial_button"),
+
+                    SettingsGroup(
+                        title = "About Lucy",
+                        subtitle = "Version ${BuildConfig.VERSION_NAME} · Local-first Rust engine",
+                        contentPadding = PaddingValues(LucyDimens.CardPadding),
                     ) {
-                        Text("Replay Tutorial")
-                    }
-                }
-            }
-        }
-
-        item {
-            Lucy2SectionHeader(title = "Sound & motion", subtitle = "Make interactions feel right")
-        }
-
-        item {
-            LucyGroupedSection {
-                SettingsToggleRow(
-                    title = "Sound Effects",
-                    subtitle = "Play subtle audio cues for saves and rewards",
-                    checked = state.preferences.soundEnabled,
-                    onCheckedChange = onSetSoundEnabled,
-                )
-                LucyHairlineDivider(insetStart = 16.dp)
-                SettingsToggleRow(
-                    title = "Haptic Feedback",
-                    subtitle = "Gentle tactile pulse on actions and check-ins",
-                    checked = state.preferences.hapticsEnabled,
-                    onCheckedChange = onSetHapticsEnabled,
-                )
-                LucyHairlineDivider(insetStart = 16.dp)
-                SettingsToggleRow(
-                    title = "Ambient Particles",
-                    subtitle = if (reducedMotionActive) {
-                        "Motion is reduced — particles remain still when enabled"
-                    } else {
-                        "Show subtle theme particles behind screens"
-                    },
-                    checked = activeThemeConfig.particlesEnabled,
-                    onCheckedChange = onSetParticlesEnabled,
-                )
-            }
-        }
-
-        item {
-            Lucy2SectionHeader(title = "Reduce motion", subtitle = "Follow Android or choose manually")
-        }
-
-        item {
-            LucyGroupedSection {
-                MotionPreference.entries.forEachIndexed { index, pref ->
-                    val label = when (pref) {
-                        MotionPreference.SYSTEM -> "System"
-                        MotionPreference.FULL -> "Full"
-                        MotionPreference.REDUCED -> "Reduced"
-                    }
-                    val description = when (pref) {
-                        MotionPreference.SYSTEM -> "Follow Android animator scale setting"
-                        MotionPreference.FULL -> "Enable mascot idle bob and ambient motion"
-                        MotionPreference.REDUCED -> "Disable idle bob and freeze particle drift"
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
-                            .clickable { onSetMotionPreference(pref) }
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(
-                            selected = state.preferences.motionPreference == pref,
-                            onClick = { onSetMotionPreference(pref) },
-                        )
-                        Column(modifier = Modifier.padding(start = 8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                text = label,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium,
+                                text = "Your money stays yours",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
                             )
                             Text(
-                                text = description,
-                                style = MaterialTheme.typography.labelMedium,
+                                text = "Transactions, goals and balances are stored on this device. Cloud backup is optional and encrypted.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                text = "Version ${BuildConfig.VERSION_NAME} · Core ${state.coreVersion}",
+                                style = MaterialTheme.typography.labelMedium.tabular(),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
-                    if (index < MotionPreference.entries.lastIndex) {
-                        LucyHairlineDivider(insetStart = 16.dp)
-                    }
-                }
-            }
-        }
-
-        item {
-            Lucy2SectionHeader(title = "About Lucy", subtitle = "Private by design")
-        }
-
-        item {
-            Lucy2Card(tonal = true) {
-                Text(
-                    text = "Your money stays yours",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "Transactions, goals and balances are stored on this device. Cloud backup is optional and encrypted.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = "Version ${BuildConfig.VERSION_NAME} · Core ${state.coreVersion}",
-                    style = MaterialTheme.typography.labelMedium.tabular(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+                },
+            )
         }
 
         item {
@@ -1504,21 +1316,251 @@ private fun openAppNotificationSettings(context: Context) {
 }
 
 @Composable
+private fun SettingsGroup(
+    title: String,
+    subtitle: String? = null,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Lucy2SectionHeader(title = title, subtitle = subtitle)
+        Lucy2Card(contentPadding = contentPadding) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun SettingsNavRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String? = null,
+    value: String? = null,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tonal = LocalLucyTonalColors.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 64.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.66f),
+            modifier = Modifier.size(38.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(19.dp),
+                )
+            }
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (!value.isNullOrBlank()) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 4.dp),
+            )
+        }
+        Icon(
+            imageVector = Icons.Filled.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@Composable
+private fun SettingsThemePreviewCard(
+    state: MainUiState.Ready,
+    activeTheme: ThemeSpec,
+    effectiveTheme: ThemeSpec,
+    customHex: String?,
+    unlockedThemeCount: Int,
+    totalThemeCount: Int,
+    activeThemeConfig: ThemePreferencesConfig,
+    onOpenThemes: () -> Unit,
+    onOpenMascot: () -> Unit,
+    onCustomize: (() -> Unit)?,
+) {
+    val tonal = LocalLucyTonalColors.current
+    val isDark = LocalDarkTheme.current
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Lucy2SectionHeader(
+            title = "Theme studio",
+            subtitle = "Colours, mascot & surfaces",
+        )
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(LucyDimens.HeroRadius),
+            color = tonal.cardElevated,
+            shadowElevation = if (isDark) 0.dp else 3.dp,
+            tonalElevation = if (isDark) 2.dp else 0.dp,
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                ThemePreviewMiniCanvas(
+                    theme = effectiveTheme,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp),
+                )
+                Column(
+                    modifier = Modifier.padding(LucyDimens.CardPadding),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = tonal.containerLow,
+                        ) {
+                            Box(modifier = Modifier.padding(6.dp)) {
+                                LucyCustomizedMascot(
+                                    expression = LucyExpression.HAPPY,
+                                    themeId = effectiveTheme.id,
+                                    size = 48.dp,
+                                    configOverride = state.activeMascotConfig,
+                                    allowPreferredMoodOverride = true,
+                                )
+                            }
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                text = "Active: ${activeTheme.name}",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "${activeTheme.category.label} · ${if (effectiveTheme.isDark) "Dark" else "Light"} · ${activeTheme.animation.style.label}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (customHex != null) {
+                                Text(
+                                    text = "Custom accent: $customHex (${activeThemeConfig.appearanceMode.label})",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                            Text(
+                                text = "$unlockedThemeCount / $totalThemeCount unlocked · ${activeThemeConfig.favoriteThemeIds.size} favorites",
+                                style = MaterialTheme.typography.labelMedium.tabular(),
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                    Button(
+                        onClick = onOpenThemes,
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                            .testTag("open_theme_studio_button"),
+                    ) {
+                        Text("Open Theme Studio ($totalThemeCount themes)")
+                    }
+                    OutlinedButton(
+                        onClick = onOpenMascot,
+                        shape = RoundedCornerShape(LucyDimens.InputRadius),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                            .testTag("open_mascot_studio_button"),
+                    ) {
+                        Text("Customize Mascot (Lucy Studio)")
+                    }
+                    if (onCustomize != null) {
+                        OutlinedButton(
+                            onClick = onCustomize,
+                            shape = RoundedCornerShape(LucyDimens.InputRadius),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+                                .testTag("settings_open_customizer_button"),
+                        ) {
+                            Text("Customize Colours & Surface")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun SettingsToggleRow(
     title: String,
     subtitle: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    leadingIcon: ImageVector? = null,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
+            .defaultMinSize(minHeight = 64.dp)
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (leadingIcon != null) {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.66f),
+                modifier = Modifier
+                    .padding(end = 12.dp)
+                    .size(38.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = leadingIcon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
+            }
+        }
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -1542,4 +1584,3 @@ private fun SettingsToggleRow(
         )
     }
 }
-

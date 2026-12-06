@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -38,6 +39,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Surface
@@ -60,6 +64,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -68,9 +73,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
+import com.lucy.app.ui.adaptive.LucyResponsiveContent
+import com.lucy.app.ui.adaptive.LucyWindowSize
+import com.lucy.app.ui.adaptive.LocalLucyWindowSize
+import com.lucy.app.ui.adaptive.ProvideLucyWindowSize
 import com.lucy.app.ui.components.LucyDimens
 import com.lucy.app.ui.components.LucyHairlineDivider
 import com.lucy.app.ui.theme.LocalDarkTheme
+import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.LocalMascotConfig
 import com.lucy.app.ui.theme.LocalReducedMotion
 import com.lucy.app.MainUiState
@@ -559,803 +569,821 @@ private fun LucyMainShell(
     val isDarkTheme = LocalDarkTheme.current
 
     CompositionLocalProvider(LocalMascotConfig provides state.activeMascotConfig) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(tonal.canvas),
-    ) {
-        ThemeBackground(particlesEnabled = visualThemeConfig.particlesEnabled)
+        ProvideLucyWindowSize {
+            val windowSize = LocalLucyWindowSize.current
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(tonal.canvas),
+            ) {
+                ThemeBackground(particlesEnabled = visualThemeConfig.particlesEnabled)
 
-        Scaffold(
-            containerColor = Color.Transparent,
-            contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
-            topBar = {
-                val barColors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = tonal.canvas.copy(alpha = 0.96f),
-                )
-                if (isThemes) {
-                    // ThemesScreen provides its own custom Theme Studio TopAppBar
-                } else if (isSettings || isNavigationSettings || isMascotStudio || isGoalDetail || isCloudAccount || isCurrencyExchange) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        TopAppBar(
-                            colors = barColors,
-                            title = {
-                                Text(
-                                    text = when {
-                                        isSettings -> "Settings"
-                                        isNavigationSettings -> "Customize Navigation"
-                                        isMascotStudio -> "Mascot Studio"
-                                        isCloudAccount -> "Cloud & Sync"
-                                        isCurrencyExchange -> "Currency & Rates"
-                                        else -> "Goal Details"
-                                    },
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            },
-                            navigationIcon = {
-                                IconButton(
-                                    onClick = {
-                                        feedback.playTap()
-                                        navController.popBackStack()
-                                    },
-                                    modifier = Modifier
-                                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                                        .testTag("top_bar_back_button"),
-                                ) {
-                                    Surface(
-                                        shape = androidx.compose.foundation.shape.CircleShape,
-                                        color = tonal.containerLow,
-                                        modifier = Modifier.size(36.dp),
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                                contentDescription = "Back",
-                                                modifier = Modifier.size(20.dp),
-                                            )
-                                        }
-                                    }
-                                }
-                            },
+                Scaffold(
+                    containerColor = Color.Transparent,
+                    contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
+                    topBar = {
+                        val barColors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = tonal.canvas.copy(alpha = 0.96f),
                         )
-                        LucyHairlineDivider()
-                    }
-                } else {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        TopAppBar(
-                            colors = barColors,
-                            title = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        modifier = Modifier.size(34.dp),
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Text(
-                                                text = "L",
-                                                style = MaterialTheme.typography.titleMedium,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            )
-                                        }
-                                    }
-                                    Column {
+                        if (isThemes) {
+                            // ThemesScreen provides its own custom Theme Studio TopAppBar
+                        } else if (isSettings || isNavigationSettings || isMascotStudio || isGoalDetail || isCloudAccount || isCurrencyExchange) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                TopAppBar(
+                                    colors = barColors,
+                                    title = {
                                         Text(
-                                            text = stringResource(R.string.app_name),
+                                            text = when {
+                                                isSettings -> "Settings"
+                                                isNavigationSettings -> "Customize Navigation"
+                                                isMascotStudio -> "Mascot Studio"
+                                                isCloudAccount -> "Cloud & Sync"
+                                                isCurrencyExchange -> "Currency & Rates"
+                                                else -> "Goal Details"
+                                            },
                                             style = MaterialTheme.typography.titleLarge,
                                             fontWeight = FontWeight.Bold,
                                         )
+                                    },
+                                    navigationIcon = {
+                                        IconButton(
+                                            onClick = {
+                                                feedback.playTap()
+                                                navController.popBackStack()
+                                            },
+                                            modifier = Modifier
+                                                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                                .testTag("top_bar_back_button"),
+                                        ) {
+                                            Surface(
+                                                shape = androidx.compose.foundation.shape.CircleShape,
+                                                color = tonal.containerLow,
+                                                modifier = Modifier.size(36.dp),
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Icon(
+                                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                                        contentDescription = "Back",
+                                                        modifier = Modifier.size(20.dp),
+                                                    )
+                                                }
+                                        }
                                     }
+                                },
+                            )
+                            LucyHairlineDivider()
+                        }
+                    } else {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            TopAppBar(
+                                colors = barColors,
+                                title = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        Surface(
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            modifier = Modifier.size(34.dp),
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(
+                                                    text = "L",
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                )
+                                            }
+                                        }
+                                        Column {
+                                            Text(
+                                                text = stringResource(R.string.app_name),
+                                                style = MaterialTheme.typography.titleLarge,
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                        }
+                                    }
+                                },
+                                actions = {
+                                    IconButton(
+                                        onClick = {
+                                            feedback.playTap()
+                                            navController.navigate(CurrencyExchangeRoute)
+                                        },
+                                        modifier = Modifier
+                                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                            .testTag("top_bar_currency_button"),
+                                    ) {
+                                        Surface(
+                                            shape = androidx.compose.foundation.shape.CircleShape,
+                                            color = tonal.containerLow,
+                                            modifier = Modifier.size(36.dp),
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(
+                                                    imageVector = Icons.Filled.CurrencyExchange,
+                                                    contentDescription = "Currency & Rates",
+                                                    modifier = Modifier.size(19.dp),
+                                                )
+                                            }
+                                        }
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            feedback.playTap()
+                                            navController.navigate(SettingsRoute)
+                                        },
+                                        modifier = Modifier
+                                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                            .then(
+                                                if (tutorialSessionActive && state.preferences.tutorialStep == 7) {
+                                                    Modifier.border(
+                                                        2.dp,
+                                                        MaterialTheme.colorScheme.primary,
+                                                        androidx.compose.foundation.shape.CircleShape,
+                                                    )
+                                                } else {
+                                                    Modifier
+                                                },
+                                            )
+                                            .testTag("top_bar_settings_button"),
+                                    ) {
+                                        Surface(
+                                            shape = androidx.compose.foundation.shape.CircleShape,
+                                            color = tonal.containerLow,
+                                            modifier = Modifier.size(36.dp),
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(
+                                                    imageVector = Icons.Outlined.Settings,
+                                                    contentDescription = "Settings",
+                                                    modifier = Modifier.size(19.dp),
+                                                )
+                                            }
+                                        }
+                                    }
+                                },
+                            )
+                        }
+                    }
+                },
+                floatingActionButton = {
+                    if (isTopLevel && !(isHome && homeEditMode)) {
+                        FloatingActionButton(
+                            onClick = {
+                                feedback.playTap()
+                                if (isGoals) {
+                                    showCreateGoalSheet = true
+                                } else {
+                                    showAddTransactionSheet = true
                                 }
                             },
-                            actions = {
-                                IconButton(
-                                    onClick = {
+                            shape = RoundedCornerShape(16.dp),
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
+                            modifier = Modifier
+                                .then(
+                                    if (tutorialSessionActive && state.preferences.tutorialStep == 2) {
+                                        Modifier.border(
+                                            2.5.dp,
+                                            MaterialTheme.colorScheme.tertiary,
+                                            RoundedCornerShape(16.dp),
+                                        )
+                                    } else {
+                                        Modifier
+                                    },
+                                )
+                                .testTag("main_add_fab"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Add,
+                                contentDescription = stringResource(
+                                    if (isGoals) R.string.nav_add_goal_action else R.string.nav_add_action,
+                                ),
+                            )
+                        }
+                    }
+                },
+                bottomBar = {
+                    if (isTopLevel && windowSize == LucyWindowSize.COMPACT) {
+                        val visibleTabs = remember(state.activeNavigationConfig) {
+                            state.activeNavigationConfig.visibleTabs().map { NavigationTabCatalog.metaFor(it) }
+                        }
+                        Surface(
+                            color = tonal.cardElevated,
+                            shadowElevation = if (tonal.isDark) 0.dp else 8.dp,
+                            tonalElevation = if (tonal.isDark) 2.dp else 0.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .then(
+                                    if (tutorialSessionActive && state.preferences.tutorialStep == 1) {
+                                        Modifier.border(2.dp, MaterialTheme.colorScheme.primary)
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                LucyHairlineDivider()
+                                NavigationBar(
+                                    containerColor = Color.Transparent,
+                                    tonalElevation = 0.dp,
+                                    modifier = Modifier.testTag("main_bottom_navigation_bar"),
+                                ) {
+                                    visibleTabs.forEach { tab ->
+                                        val selected = when (tab.route) {
+                                            HomeRoute -> currentDestination?.hasRoute<HomeRoute>() == true
+                                            TransactionsRoute -> currentDestination?.hasRoute<TransactionsRoute>() == true
+                                            GoalsRoute -> currentDestination?.hasRoute<GoalsRoute>() == true
+                                            AnalyticsRoute -> currentDestination?.hasRoute<AnalyticsRoute>() == true
+                                            RewardsRoute -> currentDestination?.hasRoute<RewardsRoute>() == true
+                                            else -> false
+                                        }
+                                        NavigationBarItem(
+                                            selected = selected,
+                                            onClick = { navigateTopLevel(tab.route) },
+                                            colors = NavigationBarItemDefaults.colors(
+                                                indicatorColor = MaterialTheme.colorScheme.primary.copy(
+                                                    alpha = if (tonal.isDark) 0.22f else 0.14f,
+                                                ),
+                                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            ),
+                                            icon = {
+                                                Icon(
+                                                    imageVector = tab.icon,
+                                                    contentDescription = stringResource(tab.labelRes),
+                                                )
+                                            },
+                                            label = {
+                                                Text(
+                                                    text = stringResource(tab.labelRes),
+                                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                    maxLines = 1,
+                                                )
+                                            },
+                                            modifier = Modifier.testTag("bottom_nav_${tab.id.storageKey}"),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+            ) { innerPadding ->
+                val reducedMotion = LocalReducedMotion.current
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                ) {
+                    if (isTopLevel && windowSize != LucyWindowSize.COMPACT) {
+                        LucyAdaptiveNavigationRail(
+                            tabs = state.activeNavigationConfig.visibleTabs().map { NavigationTabCatalog.metaFor(it) },
+                            currentDestination = currentDestination,
+                            onSelect = { route -> navigateTopLevel(route) },
+                        )
+                    }
+                    LucyResponsiveContent(modifier = Modifier.weight(1f)) {
+                        NavHost(
+                            navController = navController,
+                            startDestination = HomeRoute,
+                            modifier = Modifier.fillMaxSize(),
+                            enterTransition = {
+                                if (reducedMotion) {
+                                    EnterTransition.None
+                                } else {
+                                    fadeIn(tween(180, easing = FastOutSlowInEasing)) +
+                                        slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { it / 20 }
+                                }
+                            },
+                            exitTransition = {
+                                if (reducedMotion) {
+                                    ExitTransition.None
+                                } else {
+                                    fadeOut(tween(140, easing = FastOutSlowInEasing))
+                                }
+                            },
+                            popEnterTransition = {
+                                if (reducedMotion) {
+                                    EnterTransition.None
+                                } else {
+                                    fadeIn(tween(180, easing = FastOutSlowInEasing)) +
+                                        slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { -it / 20 }
+                                }
+                            },
+                            popExitTransition = {
+                                if (reducedMotion) {
+                                    ExitTransition.None
+                                } else {
+                                    fadeOut(tween(140, easing = FastOutSlowInEasing)) +
+                                        slideOutHorizontally(tween(180, easing = FastOutSlowInEasing)) { it / 18 }
+                                }
+                            },
+                        ) {
+                            composable<HomeRoute>(
+                                deepLinks = listOf(
+                                    navDeepLink<HomeRoute>(
+                                        basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/home",
+                                    ),
+                                ),
+                            ) {
+                                HomeScreen(
+                                    state = state,
+                                    onOpenGoalDetail = { goalId ->
+                                        feedback.playTap()
+                                        navController.navigate(GoalDetailRoute(goalId))
+                                    },
+                                    onOpenGoalsTab = { navigateTopLevel(GoalsRoute) },
+                                    onOpenTransactionsTab = { navigateTopLevel(TransactionsRoute) },
+                                    onOpenAnalyticsTab = { navigateTopLevel(AnalyticsRoute) },
+                                    onOpenRewardsTab = { navigateTopLevel(RewardsRoute) },
+                                    onOpenDailyClaim = {
+                                        feedback.playTap()
+                                        onOpenDailyRewardDialog()
+                                    },
+                                    onOpenAddTransaction = {
+                                        feedback.playTap()
+                                        showAddTransactionSheet = true
+                                    },
+                                    onEditTransaction = { txn ->
+                                        feedback.playTap()
+                                        editingHomeTransaction = txn
+                                    },
+                                    onOpenThemes = {
+                                        feedback.playTap()
+                                        navController.navigate(ThemesRoute)
+                                    },
+                                    onOpenCurrency = {
                                         feedback.playTap()
                                         navController.navigate(CurrencyExchangeRoute)
                                     },
-                                    modifier = Modifier
-                                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                                        .testTag("top_bar_currency_button"),
-                                ) {
-                                    Surface(
-                                        shape = androidx.compose.foundation.shape.CircleShape,
-                                        color = tonal.containerLow,
-                                        modifier = Modifier.size(36.dp),
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                imageVector = Icons.Filled.CurrencyExchange,
-                                                contentDescription = "Currency & Rates",
-                                                modifier = Modifier.size(19.dp),
-                                            )
-                                        }
-                                    }
-                                }
-                                IconButton(
-                                    onClick = {
+                                    onOpenSettings = {
                                         feedback.playTap()
                                         navController.navigate(SettingsRoute)
                                     },
-                                    modifier = Modifier
-                                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                                        .then(
-                                            if (tutorialSessionActive && state.preferences.tutorialStep == 7) {
-                                                Modifier.border(
-                                                    2.dp,
-                                                    MaterialTheme.colorScheme.primary,
-                                                    androidx.compose.foundation.shape.CircleShape,
-                                                )
-                                            } else {
-                                                Modifier
-                                            },
+                                    onToggleTheme = {
+                                        feedback.playTap()
+                                        onSetAppearanceMode(
+                                            if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
                                         )
-                                        .testTag("top_bar_settings_button"),
-                                ) {
-                                    Surface(
-                                        shape = androidx.compose.foundation.shape.CircleShape,
-                                        color = tonal.containerLow,
-                                        modifier = Modifier.size(36.dp),
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                imageVector = Icons.Outlined.Settings,
-                                                contentDescription = "Settings",
-                                                modifier = Modifier.size(19.dp),
-                                            )
-                                        }
-                                    }
-                                }
-                            },
-                        )
-                    }
-                }
-            },
-            floatingActionButton = {
-                if (isTopLevel && !(isHome && homeEditMode)) {
-                    FloatingActionButton(
-                        onClick = {
-                            feedback.playTap()
-                            if (isGoals) {
-                                showCreateGoalSheet = true
-                            } else {
-                                showAddTransactionSheet = true
+                                    },
+                                    isEditMode = homeEditMode,
+                                    onEditModeChange = { homeEditMode = it },
+                                    onSaveDashboardConfig = onSaveDashboardConfig,
+                                    onResetDashboardConfig = onResetDashboardConfig,
+                                )
                             }
-                        },
-                        shape = RoundedCornerShape(16.dp),
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
-                        modifier = Modifier
-                            .then(
-                                if (tutorialSessionActive && state.preferences.tutorialStep == 2) {
-                                    Modifier.border(
-                                        2.5.dp,
-                                        MaterialTheme.colorScheme.tertiary,
-                                        RoundedCornerShape(16.dp),
-                                    )
-                                } else {
-                                    Modifier
-                                },
-                            )
-                            .testTag("main_add_fab"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Add,
-                            contentDescription = stringResource(
-                                if (isGoals) R.string.nav_add_goal_action else R.string.nav_add_action,
-                            ),
-                        )
-                    }
-                }
-            },
-            bottomBar = {
-                if (isTopLevel) {
-                    val visibleTabs = remember(state.activeNavigationConfig) {
-                        state.activeNavigationConfig.visibleTabs().map { NavigationTabCatalog.metaFor(it) }
-                    }
-                    Surface(
-                        color = tonal.cardElevated,
-                        shadowElevation = if (tonal.isDark) 0.dp else 8.dp,
-                        tonalElevation = if (tonal.isDark) 2.dp else 0.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(
-                                if (tutorialSessionActive && state.preferences.tutorialStep == 1) {
-                                    Modifier.border(2.dp, MaterialTheme.colorScheme.primary)
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            LucyHairlineDivider()
-                            NavigationBar(
-                                containerColor = Color.Transparent,
-                                tonalElevation = 0.dp,
-                                modifier = Modifier.testTag("main_bottom_navigation_bar"),
+                            composable<TransactionsRoute>(
+                                deepLinks = listOf(
+                                    navDeepLink<TransactionsRoute>(
+                                        basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/transactions",
+                                    ),
+                                ),
                             ) {
-                                visibleTabs.forEach { tab ->
-                                    val selected = when (tab.route) {
-                                        HomeRoute -> currentDestination?.hasRoute<HomeRoute>() == true
-                                        TransactionsRoute -> currentDestination?.hasRoute<TransactionsRoute>() == true
-                                        GoalsRoute -> currentDestination?.hasRoute<GoalsRoute>() == true
-                                        AnalyticsRoute -> currentDestination?.hasRoute<AnalyticsRoute>() == true
-                                        RewardsRoute -> currentDestination?.hasRoute<RewardsRoute>() == true
-                                        else -> false
-                                    }
-                                    NavigationBarItem(
-                                        selected = selected,
-                                        onClick = { navigateTopLevel(tab.route) },
-                                        colors = NavigationBarItemDefaults.colors(
-                                            indicatorColor = MaterialTheme.colorScheme.primary.copy(
-                                                alpha = if (tonal.isDark) 0.22f else 0.14f,
-                                            ),
-                                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        ),
-                                        icon = {
-                                            Icon(
-                                                imageVector = tab.icon,
-                                                contentDescription = stringResource(tab.labelRes),
+                                val onOpenAdd: () -> Unit = {
+                                    feedback.playTap()
+                                    showAddTransactionSheet = true
+                                }
+                                if (destinationSlots.transactions != null) {
+                                    destinationSlots.transactions.invoke(onOpenAdd)
+                                } else {
+                                    TransactionsScreen(
+                                        onOpenAddTransaction = onOpenAdd,
+                                        shellState = state,
+                                        onOpenCurrency = {
+                                            feedback.playTap()
+                                            navController.navigate(CurrencyExchangeRoute)
+                                        },
+                                        onOpenSettings = {
+                                            feedback.playTap()
+                                            navController.navigate(SettingsRoute)
+                                        },
+                                        onToggleTheme = {
+                                            feedback.playTap()
+                                            onSetAppearanceMode(
+                                                if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
                                             )
                                         },
-                                        label = {
-                                            Text(
-                                                text = stringResource(tab.labelRes),
-                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                                maxLines = 1,
-                                            )
-                                        },
-                                        modifier = Modifier.testTag("bottom_nav_${tab.id.storageKey}"),
                                     )
+                                }
+                            }
+                            composable<GoalsRoute>(
+                                deepLinks = listOf(
+                                    navDeepLink<GoalsRoute>(
+                                        basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/goals",
+                                    ),
+                                ),
+                            ) {
+                                val onOpenDetail: (String) -> Unit = { goalId ->
+                                    feedback.playTap()
+                                    navController.navigate(GoalDetailRoute(goalId))
+                                }
+                                if (destinationSlots.goalsWithCreate != null) {
+                                    destinationSlots.goalsWithCreate.invoke(
+                                        onOpenDetail,
+                                        showCreateGoalSheet,
+                                    ) { showCreateGoalSheet = false }
+                                } else if (destinationSlots.goals != null) {
+                                    destinationSlots.goals.invoke(onOpenDetail)
+                                } else {
+                                    GoalsScreen(
+                                        onOpenGoalDetail = onOpenDetail,
+                                        showCreateGoalSheet = showCreateGoalSheet,
+                                        onDismissCreateGoalSheet = { showCreateGoalSheet = false },
+                                        shellState = state,
+                                        onOpenCurrency = {
+                                            feedback.playTap()
+                                            navController.navigate(CurrencyExchangeRoute)
+                                        },
+                                        onOpenSettings = {
+                                            feedback.playTap()
+                                            navController.navigate(SettingsRoute)
+                                        },
+                                        onToggleTheme = {
+                                            feedback.playTap()
+                                            onSetAppearanceMode(
+                                                if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
+                                            )
+                                        },
+                                    )
+                                }
+                            }
+                            composable<GoalDetailRoute>(
+                                deepLinks = listOf(
+                                    navDeepLink<GoalDetailRoute>(
+                                        basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/goal",
+                                    ),
+                                ),
+                            ) { entry ->
+                                val onBack: () -> Unit = { navController.popBackStack() }
+                                if (destinationSlots.goalDetail != null) {
+                                    val route = entry.toRoute<GoalDetailRoute>()
+                                    destinationSlots.goalDetail.invoke(route.goalId, onBack)
+                                } else {
+                                    GoalDetailScreen(onNavigateBack = onBack)
+                                }
+                            }
+                            composable<AnalyticsRoute>(
+                                deepLinks = listOf(
+                                    navDeepLink<AnalyticsRoute>(
+                                        basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/analytics",
+                                    ),
+                                ),
+                            ) {
+                                val onOpenAdd: () -> Unit = {
+                                    feedback.playTap()
+                                    showAddTransactionSheet = true
+                                }
+                                if (destinationSlots.analytics != null) {
+                                    destinationSlots.analytics.invoke(onOpenAdd)
+                                } else {
+                                    AnalyticsScreen(
+                                        onOpenAddTransaction = onOpenAdd,
+                                        onOpenCurrencyViewer = {
+                                            feedback.playTap()
+                                            navController.navigate(CurrencyExchangeRoute)
+                                        },
+                                        onOpenGoals = { navigateTopLevel(GoalsRoute) },
+                                        onOpenGoalDetail = { goalId ->
+                                            feedback.playTap()
+                                            navController.navigate(GoalDetailRoute(goalId))
+                                        },
+                                        onOpenTransactions = { navigateTopLevel(TransactionsRoute) },
+                                        shellState = state,
+                                        onOpenSettings = {
+                                            feedback.playTap()
+                                            navController.navigate(SettingsRoute)
+                                        },
+                                        onToggleTheme = {
+                                            feedback.playTap()
+                                            onSetAppearanceMode(
+                                                if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
+                                            )
+                                        },
+                                    )
+                                }
+                            }
+                            composable<RewardsRoute>(
+                                deepLinks = listOf(
+                                    navDeepLink<RewardsRoute>(
+                                        basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/rewards",
+                                    ),
+                                ),
+                            ) {
+                                val onOpenClaim: () -> Unit = {
+                                    feedback.playTap()
+                                    onOpenDailyRewardDialog()
+                                }
+                                if (destinationSlots.rewards != null) {
+                                    destinationSlots.rewards.invoke(onOpenClaim)
+                                } else {
+                                    RewardsScreen(
+                                        onOpenDailyClaim = onOpenClaim,
+                                        onOpenMascotStudio = {
+                                            feedback.playTap()
+                                            navController.navigate(MascotStudioRoute)
+                                        },
+                                        shellState = state,
+                                        onOpenCurrency = {
+                                            feedback.playTap()
+                                            navController.navigate(CurrencyExchangeRoute)
+                                        },
+                                        onOpenSettings = {
+                                            feedback.playTap()
+                                            navController.navigate(SettingsRoute)
+                                        },
+                                        onToggleTheme = {
+                                            feedback.playTap()
+                                            onSetAppearanceMode(
+                                                if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
+                                            )
+                                        },
+                                        onOpenAnalytics = { navigateTopLevel(AnalyticsRoute) },
+                                        onOpenGoals = { navigateTopLevel(GoalsRoute) },
+                                        onOpenTransactions = { navigateTopLevel(TransactionsRoute) },
+                                    )
+                                }
+                            }
+                            composable<SettingsRoute>(
+                                deepLinks = listOf(
+                                    navDeepLink<SettingsRoute>(
+                                        basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/settings",
+                                    ),
+                                ),
+                            ) {
+                                SettingsScreen(
+                                    state = state,
+                                    onBack = { navController.popBackStack() },
+                                    onUpdateProfile = onUpdateProfile,
+                                    onOpenCategoryManager = {
+                                        feedback.playTap()
+                                        showCategoryManager = true
+                                    },
+                                    onSelectTheme = { themeId ->
+                                        feedback.playTap()
+                                        onSelectTheme(themeId)
+                                    },
+                                    onSetMotionPreference = { pref ->
+                                        feedback.playTap()
+                                        onSetMotionPreference(pref)
+                                    },
+                                    onSetSoundEnabled = { enabled ->
+                                        onSetSoundEnabled(enabled)
+                                    },
+                                    onSetHapticsEnabled = { enabled ->
+                                        onSetHapticsEnabled(enabled)
+                                    },
+                                    onSetParticlesEnabled = { enabled ->
+                                        feedback.playTap()
+                                        onSetParticlesEnabled(enabled)
+                                    },
+                                    onSetDailyReminderEnabled = { enabled ->
+                                        feedback.playTap()
+                                        onSetDailyReminderEnabled(enabled)
+                                    },
+                                    onSetGoalReminderEnabled = { enabled ->
+                                        feedback.playTap()
+                                        onSetGoalReminderEnabled(enabled)
+                                    },
+                                    onSetDailyReminderHour = { hour ->
+                                        feedback.playTap()
+                                        onSetDailyReminderHour(hour)
+                                    },
+                                    onExportBackupJson = onExportBackupJson,
+                                    onInspectBackupJson = onInspectBackupJson,
+                                    onImportBackupJson = onImportBackupJson,
+                                    onOpenCloudAccount = {
+                                        feedback.playTap()
+                                        navController.navigate(CloudAccountRoute)
+                                    },
+                                    onSignOutAccount = onSignOutAccount,
+                                    onOpenThemes = {
+                                        feedback.playTap()
+                                        navController.navigate(ThemesRoute)
+                                    },
+                                    onOpenMascotStudio = {
+                                        feedback.playTap()
+                                        navController.navigate(MascotStudioRoute)
+                                    },
+                                    onOpenNavigationSettings = {
+                                        navController.navigate(NavigationSettingsRoute)
+                                    },
+                                    onOpenDashboardCustomization = {
+                                        feedback.playTap()
+                                        homeEditMode = true
+                                        navigateTopLevel(HomeRoute)
+                                    },
+                                    onOpenCurrencyViewer = {
+                                        feedback.playTap()
+                                        navController.navigate(CurrencyExchangeRoute)
+                                    },
+                                    onOpenDestination = { tabId ->
+                                        navigateTopLevel(NavigationTabCatalog.metaFor(tabId).route)
+                                    },
+                                    onSetAppearanceMode = onSetAppearanceMode,
+                                    onSetCustomThemeColor = onSetCustomThemeColor,
+                                    onUpdateThemeConfig = onUpdateThemeConfig,
+                                    onSaveCustomTheme = onSaveCustomTheme,
+                                    onResetDefaultTheme = onResetDefaultTheme,
+                                    onReplayTutorial = {
+                                        navigateTopLevel(HomeRoute)
+                                        onStartTutorial(true)
+                                    },
+                                    onResumeTutorial = {
+                                        val target = LucyTutorialSteps.stepAt(state.preferences.tutorialStep).targetRoute
+                                        navigateTopLevel(target)
+                                        onStartTutorial(false)
+                                    },
+                                    showHeader = false,
+                                )
+                            }
+                            composable<MascotStudioRoute>(
+                                deepLinks = listOf(
+                                    navDeepLink<MascotStudioRoute>(
+                                        basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/mascot",
+                                    ),
+                                ),
+                            ) {
+                                MascotCustomizationScreen(
+                                    persistedConfig = state.activeMascotConfig,
+                                    progression = state.mascotProgressionContext(),
+                                    coinBalance = state.totalCoins,
+                                    isPendingAccountTransition = state.pendingAccountTransition != null,
+                                    onSaveConfig = onSaveMascotConfig,
+                                    onResetConfig = onResetMascotConfig,
+                                    onPurchaseItem = onPurchaseShopItem,
+                                    onNavigateBack = {
+                                        feedback.playTap()
+                                        navController.popBackStack()
+                                    },
+                                )
+                            }
+                            composable<NavigationSettingsRoute>(
+                                deepLinks = listOf(
+                                    navDeepLink<NavigationSettingsRoute>(
+                                        basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/settings/navigation",
+                                    ),
+                                ),
+                            ) {
+                                val signedInUser = (state.authState as? CloudAuthState.SignedIn)?.user
+                                NavigationCustomizationScreen(
+                                    persistedConfig = state.activeNavigationConfig,
+                                    ownerUid = state.activeNavigationOwnerUid,
+                                    authState = state.authState,
+                                    fallbackAccountEmail = signedInUser?.email ?: state.preferences.lastCloudAccountEmail,
+                                    onSaveConfig = onSaveNavigationConfig,
+                                    onResetConfig = onResetNavigationConfig,
+                                    onOpenDestination = { tabId ->
+                                        navigateTopLevel(NavigationTabCatalog.metaFor(tabId).route)
+                                    },
+                                    onNavigateBack = { navController.popBackStack() },
+                                )
+                            }
+                            composable<ThemesRoute>(
+                                deepLinks = listOf(
+                                    navDeepLink<ThemesRoute>(
+                                        basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/themes",
+                                    ),
+                                ),
+                            ) {
+                                ThemesScreen(
+                                    activeThemeId = activeThemeConfig.themeId,
+                                    favoriteThemeIds = activeThemeConfig.favoriteThemeIds,
+                                    recentThemeIds = activeThemeConfig.recentThemeIds,
+                                    userLevel = state.levelInfo?.level?.toInt() ?: 1,
+                                    entitlement = state.entitlement,
+                                    customColorHex = activeThemeConfig.customPrimaryHex,
+                                    onClearCustomColor = { onSetCustomThemeColor(null) },
+                                    themeConfig = activeThemeConfig,
+                                    onUpdateThemeConfig = onUpdateThemeConfig,
+                                    onSaveCustomTheme = onSaveCustomTheme,
+                                    onDeleteCustomTheme = onDeleteCustomTheme,
+                                    onResetDefaultTheme = onResetDefaultTheme,
+                                    onLivePreviewConfigChange = onLivePreviewThemeConfigChange,
+                                    onSelectTheme = { themeId ->
+                                        feedback.playTap()
+                                        onSelectTheme(themeId)
+                                    },
+                                    onToggleFavorite = { themeId ->
+                                        feedback.playTap()
+                                        onToggleFavoriteTheme(themeId)
+                                    },
+                                    onNavigateBack = {
+                                        feedback.playTap()
+                                        navController.popBackStack()
+                                    },
+                                )
+                            }
+                            composable<CloudAccountRoute>(
+                                deepLinks = listOf(
+                                    navDeepLink<CloudAccountRoute>(
+                                        basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/cloud",
+                                    ),
+                                ),
+                            ) {
+                                if (destinationSlots.cloudAccount != null) {
+                                    destinationSlots.cloudAccount.invoke()
+                                } else {
+                                    CloudAccountScreen(showHeader = false)
+                                }
+                            }
+                            composable<CurrencyExchangeRoute>(
+                                deepLinks = listOf(
+                                    navDeepLink<CurrencyExchangeRoute>(
+                                        basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/currency",
+                                    ),
+                                ),
+                            ) {
+                                if (destinationSlots.currencyExchange != null) {
+                                    destinationSlots.currencyExchange.invoke()
+                                } else {
+                                    CurrencyExchangeScreen(onNavigateBack = { navController.popBackStack() })
                                 }
                             }
                         }
                     }
                 }
-            },
-        ) { innerPadding ->
-            val reducedMotion = LocalReducedMotion.current
-            NavHost(
-                navController = navController,
-                startDestination = HomeRoute,
-                modifier = Modifier.padding(innerPadding),
-                enterTransition = {
-                    if (reducedMotion) {
-                        EnterTransition.None
-                    } else {
-                        fadeIn(tween(180, easing = FastOutSlowInEasing)) +
-                            slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { it / 20 }
-                    }
-                },
-                exitTransition = {
-                    if (reducedMotion) {
-                        ExitTransition.None
-                    } else {
-                        fadeOut(tween(140, easing = FastOutSlowInEasing))
-                    }
-                },
-                popEnterTransition = {
-                    if (reducedMotion) {
-                        EnterTransition.None
-                    } else {
-                        fadeIn(tween(180, easing = FastOutSlowInEasing)) +
-                            slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { -it / 20 }
-                    }
-                },
-                popExitTransition = {
-                    if (reducedMotion) {
-                        ExitTransition.None
-                    } else {
-                        fadeOut(tween(140, easing = FastOutSlowInEasing)) +
-                            slideOutHorizontally(tween(180, easing = FastOutSlowInEasing)) { it / 18 }
-                    }
-                },
-            ) {
-                composable<HomeRoute>(
-                    deepLinks = listOf(
-                        navDeepLink<HomeRoute>(
-                            basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/home",
-                        ),
-                    ),
-                ) {
-                    HomeScreen(
-                        state = state,
-                        onOpenGoalDetail = { goalId ->
-                            feedback.playTap()
-                            navController.navigate(GoalDetailRoute(goalId))
-                        },
-                        onOpenGoalsTab = { navigateTopLevel(GoalsRoute) },
-                        onOpenTransactionsTab = { navigateTopLevel(TransactionsRoute) },
-                        onOpenAnalyticsTab = { navigateTopLevel(AnalyticsRoute) },
-                        onOpenRewardsTab = { navigateTopLevel(RewardsRoute) },
-                        onOpenDailyClaim = {
-                            feedback.playTap()
-                            onOpenDailyRewardDialog()
-                        },
-                        onOpenAddTransaction = {
-                            feedback.playTap()
-                            showAddTransactionSheet = true
-                        },
-                        onEditTransaction = { txn ->
-                            feedback.playTap()
-                            editingHomeTransaction = txn
-                        },
-                        onOpenThemes = {
-                            feedback.playTap()
-                            navController.navigate(ThemesRoute)
-                        },
-                        onOpenCurrency = {
-                            feedback.playTap()
-                            navController.navigate(CurrencyExchangeRoute)
-                        },
-                        onOpenSettings = {
-                            feedback.playTap()
-                            navController.navigate(SettingsRoute)
-                        },
-                        onToggleTheme = {
-                            feedback.playTap()
-                            onSetAppearanceMode(
-                                if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
-                            )
-                        },
-                        isEditMode = homeEditMode,
-                        onEditModeChange = { homeEditMode = it },
-                        onSaveDashboardConfig = onSaveDashboardConfig,
-                        onResetDashboardConfig = onResetDashboardConfig,
-                    )
-                }
-                composable<TransactionsRoute>(
-                    deepLinks = listOf(
-                        navDeepLink<TransactionsRoute>(
-                            basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/transactions",
-                        ),
-                    ),
-                ) {
-                    val onOpenAdd: () -> Unit = {
-                        feedback.playTap()
-                        showAddTransactionSheet = true
-                    }
-                    if (destinationSlots.transactions != null) {
-                        destinationSlots.transactions.invoke(onOpenAdd)
-                    } else {
-                        TransactionsScreen(
-                            onOpenAddTransaction = onOpenAdd,
-                            shellState = state,
-                            onOpenCurrency = {
-                                feedback.playTap()
-                                navController.navigate(CurrencyExchangeRoute)
-                            },
-                            onOpenSettings = {
-                                feedback.playTap()
-                                navController.navigate(SettingsRoute)
-                            },
-                            onToggleTheme = {
-                                feedback.playTap()
-                                onSetAppearanceMode(
-                                    if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
-                                )
-                            },
-                        )
-                    }
-                }
-                composable<GoalsRoute>(
-                    deepLinks = listOf(
-                        navDeepLink<GoalsRoute>(
-                            basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/goals",
-                        ),
-                    ),
-                ) {
-                    val onOpenDetail: (String) -> Unit = { goalId ->
-                        feedback.playTap()
-                        navController.navigate(GoalDetailRoute(goalId))
-                    }
-                    if (destinationSlots.goalsWithCreate != null) {
-                        destinationSlots.goalsWithCreate.invoke(
-                            onOpenDetail,
-                            showCreateGoalSheet,
-                        ) { showCreateGoalSheet = false }
-                    } else if (destinationSlots.goals != null) {
-                        destinationSlots.goals.invoke(onOpenDetail)
-                    } else {
-                        GoalsScreen(
-                            onOpenGoalDetail = onOpenDetail,
-                            showCreateGoalSheet = showCreateGoalSheet,
-                            onDismissCreateGoalSheet = { showCreateGoalSheet = false },
-                            shellState = state,
-                            onOpenCurrency = {
-                                feedback.playTap()
-                                navController.navigate(CurrencyExchangeRoute)
-                            },
-                            onOpenSettings = {
-                                feedback.playTap()
-                                navController.navigate(SettingsRoute)
-                            },
-                            onToggleTheme = {
-                                feedback.playTap()
-                                onSetAppearanceMode(
-                                    if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
-                                )
-                            },
-                        )
-                    }
-                }
-                composable<GoalDetailRoute>(
-                    deepLinks = listOf(
-                        navDeepLink<GoalDetailRoute>(
-                            basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/goal",
-                        ),
-                    ),
-                ) { entry ->
-                    val onBack: () -> Unit = { navController.popBackStack() }
-                    if (destinationSlots.goalDetail != null) {
-                        val route = entry.toRoute<GoalDetailRoute>()
-                        destinationSlots.goalDetail.invoke(route.goalId, onBack)
-                    } else {
-                        GoalDetailScreen(onNavigateBack = onBack)
-                    }
-                }
-                composable<AnalyticsRoute>(
-                    deepLinks = listOf(
-                        navDeepLink<AnalyticsRoute>(
-                            basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/analytics",
-                        ),
-                    ),
-                ) {
-                    val onOpenAdd: () -> Unit = {
-                        feedback.playTap()
-                        showAddTransactionSheet = true
-                    }
-                    if (destinationSlots.analytics != null) {
-                        destinationSlots.analytics.invoke(onOpenAdd)
-                    } else {
-                        AnalyticsScreen(
-                            onOpenAddTransaction = onOpenAdd,
-                            onOpenCurrencyViewer = {
-                                feedback.playTap()
-                                navController.navigate(CurrencyExchangeRoute)
-                            },
-                            onOpenGoals = { navigateTopLevel(GoalsRoute) },
-                            onOpenGoalDetail = { goalId ->
-                                feedback.playTap()
-                                navController.navigate(GoalDetailRoute(goalId))
-                            },
-                            onOpenTransactions = { navigateTopLevel(TransactionsRoute) },
-                            shellState = state,
-                            onOpenSettings = {
-                                feedback.playTap()
-                                navController.navigate(SettingsRoute)
-                            },
-                            onToggleTheme = {
-                                feedback.playTap()
-                                onSetAppearanceMode(
-                                    if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
-                                )
-                            },
-                        )
-                    }
-                }
-                composable<RewardsRoute>(
-                    deepLinks = listOf(
-                        navDeepLink<RewardsRoute>(
-                            basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/rewards",
-                        ),
-                    ),
-                ) {
-                    val onOpenClaim: () -> Unit = {
-                        feedback.playTap()
-                        onOpenDailyRewardDialog()
-                    }
-                    if (destinationSlots.rewards != null) {
-                        destinationSlots.rewards.invoke(onOpenClaim)
-                    } else {
-                        RewardsScreen(
-                            onOpenDailyClaim = onOpenClaim,
-                            onOpenMascotStudio = {
-                                feedback.playTap()
-                                navController.navigate(MascotStudioRoute)
-                            },
-                            shellState = state,
-                            onOpenCurrency = {
-                                feedback.playTap()
-                                navController.navigate(CurrencyExchangeRoute)
-                            },
-                            onOpenSettings = {
-                                feedback.playTap()
-                                navController.navigate(SettingsRoute)
-                            },
-                            onToggleTheme = {
-                                feedback.playTap()
-                                onSetAppearanceMode(
-                                    if (isDarkTheme) AppearanceMode.LIGHT else AppearanceMode.DARK,
-                                )
-                            },
-                            onOpenAnalytics = { navigateTopLevel(AnalyticsRoute) },
-                            onOpenGoals = { navigateTopLevel(GoalsRoute) },
-                            onOpenTransactions = { navigateTopLevel(TransactionsRoute) },
-                        )
-                    }
-                }
-                composable<SettingsRoute>(
-                    deepLinks = listOf(
-                        navDeepLink<SettingsRoute>(
-                            basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/settings",
-                        ),
-                    ),
-                ) {
-                    SettingsScreen(
-                        state = state,
-                        onBack = { navController.popBackStack() },
-                        onUpdateProfile = onUpdateProfile,
-                        onOpenCategoryManager = {
-                            feedback.playTap()
-                            showCategoryManager = true
-                        },
-                        onSelectTheme = { themeId ->
-                            feedback.playTap()
-                            onSelectTheme(themeId)
-                        },
-                        onSetMotionPreference = { pref ->
-                            feedback.playTap()
-                            onSetMotionPreference(pref)
-                        },
-                        onSetSoundEnabled = { enabled ->
-                            onSetSoundEnabled(enabled)
-                        },
-                        onSetHapticsEnabled = { enabled ->
-                            onSetHapticsEnabled(enabled)
-                        },
-                        onSetParticlesEnabled = { enabled ->
-                            feedback.playTap()
-                            onSetParticlesEnabled(enabled)
-                        },
-                        onSetDailyReminderEnabled = { enabled ->
-                            feedback.playTap()
-                            onSetDailyReminderEnabled(enabled)
-                        },
-                        onSetGoalReminderEnabled = { enabled ->
-                            feedback.playTap()
-                            onSetGoalReminderEnabled(enabled)
-                        },
-                        onSetDailyReminderHour = { hour ->
-                            feedback.playTap()
-                            onSetDailyReminderHour(hour)
-                        },
-                        onExportBackupJson = onExportBackupJson,
-                        onInspectBackupJson = onInspectBackupJson,
-                        onImportBackupJson = onImportBackupJson,
-                        onOpenCloudAccount = {
-                            feedback.playTap()
-                            navController.navigate(CloudAccountRoute)
-                        },
-                        onSignOutAccount = onSignOutAccount,
-                        onOpenThemes = {
-                            feedback.playTap()
-                            navController.navigate(ThemesRoute)
-                        },
-                        onOpenMascotStudio = {
-                            feedback.playTap()
-                            navController.navigate(MascotStudioRoute)
-                        },
-                        onOpenNavigationSettings = {
-                            navController.navigate(NavigationSettingsRoute)
-                        },
-                        onOpenDashboardCustomization = {
-                            feedback.playTap()
-                            homeEditMode = true
-                            navigateTopLevel(HomeRoute)
-                        },
-                        onOpenCurrencyViewer = {
-                            feedback.playTap()
-                            navController.navigate(CurrencyExchangeRoute)
-                        },
-                        onOpenDestination = { tabId ->
-                            navigateTopLevel(NavigationTabCatalog.metaFor(tabId).route)
-                        },
-                        onSetAppearanceMode = onSetAppearanceMode,
-                        onSetCustomThemeColor = onSetCustomThemeColor,
-                        onUpdateThemeConfig = onUpdateThemeConfig,
-                        onSaveCustomTheme = onSaveCustomTheme,
-                        onResetDefaultTheme = onResetDefaultTheme,
-                        onReplayTutorial = {
-                            navigateTopLevel(HomeRoute)
-                            onStartTutorial(true)
-                        },
-                        onResumeTutorial = {
-                            val target = LucyTutorialSteps.stepAt(state.preferences.tutorialStep).targetRoute
-                            navigateTopLevel(target)
-                            onStartTutorial(false)
-                        },
-                        showHeader = false,
-                    )
-                }
-                composable<MascotStudioRoute>(
-                    deepLinks = listOf(
-                        navDeepLink<MascotStudioRoute>(
-                            basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/mascot",
-                        ),
-                    ),
-                ) {
-                    MascotCustomizationScreen(
-                        persistedConfig = state.activeMascotConfig,
-                        progression = state.mascotProgressionContext(),
-                        coinBalance = state.totalCoins,
-                        isPendingAccountTransition = state.pendingAccountTransition != null,
-                        onSaveConfig = onSaveMascotConfig,
-                        onResetConfig = onResetMascotConfig,
-                        onPurchaseItem = onPurchaseShopItem,
-                        onNavigateBack = {
-                            feedback.playTap()
-                            navController.popBackStack()
-                        },
-                    )
-                }
-                composable<NavigationSettingsRoute>(
-                    deepLinks = listOf(
-                        navDeepLink<NavigationSettingsRoute>(
-                            basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/settings/navigation",
-                        ),
-                    ),
-                ) {
-                    val signedInUser = (state.authState as? CloudAuthState.SignedIn)?.user
-                    NavigationCustomizationScreen(
-                        persistedConfig = state.activeNavigationConfig,
-                        ownerUid = state.activeNavigationOwnerUid,
-                        authState = state.authState,
-                        fallbackAccountEmail = signedInUser?.email ?: state.preferences.lastCloudAccountEmail,
-                        onSaveConfig = onSaveNavigationConfig,
-                        onResetConfig = onResetNavigationConfig,
-                        onOpenDestination = { tabId ->
-                            navigateTopLevel(NavigationTabCatalog.metaFor(tabId).route)
-                        },
-                        onNavigateBack = { navController.popBackStack() },
-                    )
-                }
-                composable<ThemesRoute>(
-                    deepLinks = listOf(
-                        navDeepLink<ThemesRoute>(
-                            basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/themes",
-                        ),
-                    ),
-                ) {
-                    ThemesScreen(
-                        activeThemeId = activeThemeConfig.themeId,
-                        favoriteThemeIds = activeThemeConfig.favoriteThemeIds,
-                        recentThemeIds = activeThemeConfig.recentThemeIds,
-                        userLevel = state.levelInfo?.level?.toInt() ?: 1,
-                        entitlement = state.entitlement,
-                        customColorHex = activeThemeConfig.customPrimaryHex,
-                        onClearCustomColor = { onSetCustomThemeColor(null) },
-                        themeConfig = activeThemeConfig,
-                        onUpdateThemeConfig = onUpdateThemeConfig,
-                        onSaveCustomTheme = onSaveCustomTheme,
-                        onDeleteCustomTheme = onDeleteCustomTheme,
-                        onResetDefaultTheme = onResetDefaultTheme,
-                        onLivePreviewConfigChange = onLivePreviewThemeConfigChange,
-                        onSelectTheme = { themeId ->
-                            feedback.playTap()
-                            onSelectTheme(themeId)
-                        },
-                        onToggleFavorite = { themeId ->
-                            feedback.playTap()
-                            onToggleFavoriteTheme(themeId)
-                        },
-                        onNavigateBack = {
-                            feedback.playTap()
-                            navController.popBackStack()
-                        },
-                    )
-                }
-                composable<CloudAccountRoute>(
-                    deepLinks = listOf(
-                        navDeepLink<CloudAccountRoute>(
-                            basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/cloud",
-                        ),
-                    ),
-                ) {
-                    if (destinationSlots.cloudAccount != null) {
-                        destinationSlots.cloudAccount.invoke()
-                    } else {
-                        CloudAccountScreen(showHeader = false)
-                    }
-                }
-                composable<CurrencyExchangeRoute>(
-                    deepLinks = listOf(
-                        navDeepLink<CurrencyExchangeRoute>(
-                            basePath = "${NavigationTabCatalog.DEEP_LINK_BASE_URI}/currency",
-                        ),
-                    ),
-                ) {
-                    if (destinationSlots.currencyExchange != null) {
-                        destinationSlots.currencyExchange.invoke()
-                    } else {
-                        CurrencyExchangeScreen(onNavigateBack = { navController.popBackStack() })
-                    }
+            }
+
+            var showTutorialCompletedBanner by rememberSaveable { mutableStateOf(false) }
+            LaunchedEffect(tutorialSessionActive) {
+                if (tutorialSessionActive) {
+                    showTutorialCompletedBanner = false
                 }
             }
-        }
 
-        var showTutorialCompletedBanner by rememberSaveable { mutableStateOf(false) }
-        LaunchedEffect(tutorialSessionActive) {
             if (tutorialSessionActive) {
-                showTutorialCompletedBanner = false
-            }
-        }
-
-        if (tutorialSessionActive) {
-            LucyTutorialOverlay(
-                currentStep = state.preferences.tutorialStep,
-                onStepChange = { nextStep ->
-                    feedback.playTap()
-                    onSetTutorialStep(nextStep)
-                },
-                onPause = { stepAtPause ->
-                    feedback.playTap()
-                    onPauseTutorial(stepAtPause)
-                },
-                onFinishOrSkip = {
-                    feedback.playSuccess()
-                    onFinishOrSkipTutorial()
-                },
-                onComplete = {
-                    feedback.playSuccess()
-                    showTutorialCompletedBanner = true
-                    onFinishOrSkipTutorial()
-                },
-            )
-        } else if (showTutorialCompletedBanner) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(start = 16.dp, end = 16.dp, bottom = 92.dp),
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(LucyDimens.SectionRadius),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    tonalElevation = 4.dp,
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                    ),
+                LucyTutorialOverlay(
+                    currentStep = state.preferences.tutorialStep,
+                    onStepChange = { nextStep ->
+                        feedback.playTap()
+                        onSetTutorialStep(nextStep)
+                    },
+                    onPause = { stepAtPause ->
+                        feedback.playTap()
+                        onPauseTutorial(stepAtPause)
+                    },
+                    onFinishOrSkip = {
+                        feedback.playSuccess()
+                        onFinishOrSkipTutorial()
+                    },
+                    onComplete = {
+                        feedback.playSuccess()
+                        showTutorialCompletedBanner = true
+                        onFinishOrSkipTutorial()
+                    },
+                )
+            } else if (showTutorialCompletedBanner) {
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("tutorial_completed_banner"),
+                        .align(Alignment.BottomCenter)
+                        .padding(start = 16.dp, end = 16.dp, bottom = 92.dp),
                 ) {
-                    Row(
+                    Surface(
+                        shape = RoundedCornerShape(LucyDimens.SectionRadius),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        tonalElevation = 4.dp,
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                            .testTag("tutorial_completed_banner"),
                     ) {
-                        Text(
-                            text = "App tour completed! Replay anytime in Settings.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.weight(1f),
-                        )
-                        androidx.compose.material3.TextButton(
-                            onClick = { showTutorialCompletedBanner = false },
+                        Row(
                             modifier = Modifier
-                                .defaultMinSize(minHeight = 48.dp)
-                                .testTag("tutorial_completed_dismiss"),
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("OK")
+                            Text(
+                                text = "App tour completed! Replay anytime in Settings.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.weight(1f),
+                            )
+                            androidx.compose.material3.TextButton(
+                                onClick = { showTutorialCompletedBanner = false },
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("tutorial_completed_dismiss"),
+                            ) {
+                                Text("OK")
+                            }
                         }
                     }
                 }
             }
         }
-    }
+        }
     }
 
     if (showAddTransactionSheet) {
@@ -1453,6 +1481,80 @@ private fun LucyMainShell(
             is GamificationCelebration.CollectibleUnlocked -> CollectibleUnlockDialog(
                 celebration = activeCelebration,
                 onDismiss = onDismissCurrentCelebration,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun LucyAdaptiveNavigationRail(
+    tabs: List<TopLevelDestinationMeta>,
+    currentDestination: NavDestination?,
+    onSelect: (Any) -> Unit,
+) {
+    val tonal = LocalLucyTonalColors.current
+    val windowSize = LocalLucyWindowSize.current
+    NavigationRail(
+        modifier = Modifier
+            .fillMaxHeight()
+            .testTag("adaptive_navigation_rail"),
+        containerColor = tonal.cardElevated,
+        header = {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier
+                    .padding(vertical = 12.dp)
+                    .size(42.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "L",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+            }
+        },
+    ) {
+        tabs.forEach { tab ->
+            val selected = when (tab.route) {
+                HomeRoute -> currentDestination?.hasRoute<HomeRoute>() == true
+                TransactionsRoute -> currentDestination?.hasRoute<TransactionsRoute>() == true
+                GoalsRoute -> currentDestination?.hasRoute<GoalsRoute>() == true
+                AnalyticsRoute -> currentDestination?.hasRoute<AnalyticsRoute>() == true
+                RewardsRoute -> currentDestination?.hasRoute<RewardsRoute>() == true
+                else -> false
+            }
+            NavigationRailItem(
+                selected = selected,
+                onClick = { onSelect(tab.route) },
+                colors = NavigationRailItemDefaults.colors(
+                    indicatorColor = MaterialTheme.colorScheme.primary.copy(
+                        alpha = if (tonal.isDark) 0.22f else 0.14f,
+                    ),
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+                icon = {
+                    Icon(
+                        imageVector = tab.icon,
+                        contentDescription = stringResource(tab.labelRes),
+                    )
+                },
+                label = {
+                    if (windowSize == LucyWindowSize.EXPANDED) {
+                        Text(
+                            text = stringResource(tab.labelRes),
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1,
+                        )
+                    }
+                },
+                modifier = Modifier.testTag("bottom_nav_${tab.id.storageKey}"),
             )
         }
     }
