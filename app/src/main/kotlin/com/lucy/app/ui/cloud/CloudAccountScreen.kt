@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -41,6 +42,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -57,10 +59,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lucy.app.core.time.DateLabelFormatter
+import com.lucy.app.data.cloud.CloudAuthUser
 import com.lucy.app.data.cloud.AccountTransitionKind
 import com.lucy.app.data.cloud.AuthEmailValidator
 import com.lucy.app.data.cloud.AuthProviderType
@@ -71,6 +75,13 @@ import com.lucy.app.data.cloud.CloudBackupSummary
 import com.lucy.app.data.cloud.ConflictResolutionChoice
 import com.lucy.app.data.cloud.PendingAccountTransition
 import com.lucy.app.data.local.SyncConflictEntity
+import com.lucy.app.ui.components.Lucy2
+import com.lucy.app.ui.components.Lucy2Card
+import com.lucy.app.ui.components.Lucy2Header
+import com.lucy.app.ui.components.Lucy2PrimaryButton
+import com.lucy.app.ui.components.Lucy2SecondaryButton
+import com.lucy.app.ui.components.Lucy2SectionHeader
+import com.lucy.app.ui.components.Lucy2StatusPill
 import com.lucy.app.ui.components.LucyDimens
 import com.lucy.app.ui.components.LucyFeedbackBanner
 import com.lucy.app.ui.components.LucyGroupedSection
@@ -177,6 +188,104 @@ fun CloudAccountScreen(
     )
 }
 
+@Composable
+private fun CloudAccountHero(
+    signedInUser: CloudAuthUser?,
+    state: CloudAccountUiState,
+    onSyncNow: () -> Unit,
+    onGoogleSignIn: () -> Unit,
+) {
+    val lastSync = state.preferences.lastCloudSyncAtMs?.let {
+        DateLabelFormatter.formatTimestamp(it, state.timezoneId)
+    }
+    Lucy2Card {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.size(52.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = if (signedInUser == null) Icons.Outlined.CloudOff else Icons.Outlined.CloudDone,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    text = signedInUser?.email
+                        ?: signedInUser?.phoneNumber
+                        ?: signedInUser?.displayName
+                        ?: "Guest mode (local only)",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = if (signedInUser == null) {
+                        "Stored only on this Android device"
+                    } else {
+                        "Google account connected"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Lucy2StatusPill(
+                text = if (signedInUser == null) "Guest" else "Active",
+                containerColor = if (signedInUser == null) {
+                    MaterialTheme.colorScheme.surfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.primaryContainer
+                },
+                contentColor = if (signedInUser == null) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                },
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(
+            text = if (signedInUser == null) {
+                "Offline-first guest mode — local device ledger stays primary. Link a Google account whenever you want an encrypted cloud backup across devices."
+            } else if (lastSync != null) {
+                "Last successful sync: $lastSync"
+            } else {
+                "Encrypted backup is ready. Sync when you want a fresh copy."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (signedInUser != null) {
+                Lucy2PrimaryButton(
+                    label = if (state.isSyncing) "Syncing…" else "Sync now",
+                    onClick = onSyncNow,
+                    enabled = !state.isSyncing,
+                    modifier = Modifier.weight(1f),
+                )
+            } else {
+                Lucy2SecondaryButton(
+                    label = "Link Google account",
+                    onClick = onGoogleSignIn,
+                    enabled = !state.isAuthBusy,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CloudAccountContent(
@@ -246,23 +355,32 @@ fun CloudAccountContent(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
-            val subtitle = if (signedInUser != null) {
+            val bodySubtitle = if (signedInUser != null) {
                 "Encrypted backups & optional multi-device sync"
             } else {
                 "Offline-first guest mode — local device ledger stays primary"
             }
             if (showHeader) {
-                LucyScreenHeader(
-                    title = "Cloud Account & Sync",
-                    subtitle = subtitle,
+                Lucy2Header(
+                    title = "Account",
+                    subtitle = "Cloud Account & Sync",
                 )
             } else {
                 Text(
-                    text = subtitle,
+                    text = bodySubtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+
+        item {
+            CloudAccountHero(
+                signedInUser = signedInUser,
+                state = state,
+                onSyncNow = onSyncNow,
+                onGoogleSignIn = onGoogleSignIn,
+            )
         }
 
         if (!state.statusMessage.isNullOrBlank()) {
@@ -305,9 +423,25 @@ fun CloudAccountContent(
             }
         }
 
+        item {
+            Lucy2Card(tonal = true) {
+                Text(
+                    text = "Recovering on a new phone",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Sign in with the same Google account during setup to restore your transactions, goals, and Lucy unlocks automatically.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
         // 1. Account Section
         item {
-            LucySectionHeader(title = "Optional Cloud Account")
+            Lucy2SectionHeader(title = "Cloud backup", subtitle = "Sign-in is optional")
         }
 
         item {
@@ -561,7 +695,7 @@ fun CloudAccountContent(
                                 verticalArrangement = Arrangement.spacedBy(3.dp),
                             ) {
                                 Text(
-                                    text = signedInUser.email ?: signedInUser.phoneNumber ?: signedInUser.displayName ?: "Signed in",
+                                    text = "Connected account",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -950,7 +1084,7 @@ fun CloudAccountContent(
 
             // 4. Encrypted Cloud Backups Section
             item {
-                LucySectionHeader(title = "Encrypted Cloud Backups")
+                Lucy2SectionHeader(title = "Encrypted cloud backups", subtitle = "Passphrase-protected snapshots")
             }
 
             item {

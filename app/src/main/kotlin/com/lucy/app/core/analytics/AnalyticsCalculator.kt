@@ -20,6 +20,8 @@ import java.util.TimeZone
 enum class AnalyticsPeriod(val label: String) {
     LAST_7_DAYS("7 Days"),
     THIS_MONTH("This Month"),
+    LAST_90_DAYS("3 Months"),
+    LAST_YEAR("1 Year"),
     LAST_30_DAYS("30 Days"),
     ALL_TIME("All Time"),
 }
@@ -92,6 +94,16 @@ data class SpendingPatternSummary(
     val largestExpenseCategoryName: String?,
 )
 
+data class WeeklyCashflowBucket(
+    val label: String,
+    val startIso: String,
+    val endIso: String,
+    val incomeMinor: Long,
+    val expenseMinor: Long,
+) {
+    val netMinor: Long get() = incomeMinor - expenseMinor
+}
+
 data class AnalyticsSnapshot(
     val period: AnalyticsPeriod,
     val range: PeriodRange,
@@ -107,6 +119,7 @@ data class AnalyticsSnapshot(
     val goalWithdrawnMinor: Long,
     val categorySlices: List<CategorySpendSlice>,
     val last7DaysSeries: List<DailyBarPoint>,
+    val weeklyCashflow: List<WeeklyCashflowBucket> = emptyList(),
     val previousPeriodComparison: PeriodComparisonSummary? = null,
     val spendingPatterns: SpendingPatternSummary? = null,
 )
@@ -128,6 +141,16 @@ object AnalyticsCalculator {
                 startIso = IsoDateValidator.shiftIsoDate(safeToday, -29) ?: safeToday,
                 endIso = safeToday,
                 dayCount = 30,
+            )
+            AnalyticsPeriod.LAST_90_DAYS -> PeriodRange(
+                startIso = IsoDateValidator.shiftIsoDate(safeToday, -89) ?: safeToday,
+                endIso = safeToday,
+                dayCount = 90,
+            )
+            AnalyticsPeriod.LAST_YEAR -> PeriodRange(
+                startIso = IsoDateValidator.shiftIsoDate(safeToday, -364) ?: safeToday,
+                endIso = safeToday,
+                dayCount = 365,
             )
             AnalyticsPeriod.THIS_MONTH -> {
                 val dayOfMonth = safeToday.substring(8, 10).toIntOrNull()?.coerceAtLeast(1) ?: 1
@@ -167,6 +190,16 @@ object AnalyticsCalculator {
                 val prevEnd = IsoDateValidator.shiftIsoDate(currentRange.startIso, -1) ?: return null
                 val prevStart = IsoDateValidator.shiftIsoDate(currentRange.startIso, -30) ?: return null
                 PeriodRange(startIso = prevStart, endIso = prevEnd, dayCount = 30)
+            }
+            AnalyticsPeriod.LAST_90_DAYS -> {
+                val prevEnd = IsoDateValidator.shiftIsoDate(currentRange.startIso, -1) ?: return null
+                val prevStart = IsoDateValidator.shiftIsoDate(currentRange.startIso, -90) ?: return null
+                PeriodRange(startIso = prevStart, endIso = prevEnd, dayCount = 90)
+            }
+            AnalyticsPeriod.LAST_YEAR -> {
+                val prevEnd = IsoDateValidator.shiftIsoDate(currentRange.startIso, -1) ?: return null
+                val prevStart = IsoDateValidator.shiftIsoDate(currentRange.startIso, -365) ?: return null
+                PeriodRange(startIso = prevStart, endIso = prevEnd, dayCount = 365)
             }
             AnalyticsPeriod.THIS_MONTH -> {
                 val endNorm = IsoDateValidator.normalizeAndValidate(currentRange.endIso) ?: return null
@@ -384,6 +417,29 @@ object AnalyticsCalculator {
             totalExpenseMinor = totals.expenseMinor,
         )
 
+        val weeklyCashflow = (3 downTo 0).map { weeksAgo ->
+            val weekEnd = IsoDateValidator.shiftIsoDate(todayIso, -weeksAgo * 7) ?: todayIso
+            val weekStart = IsoDateValidator.shiftIsoDate(weekEnd, -6) ?: weekEnd
+            var weekIncome = 0L
+            var weekExpense = 0L
+            for (txn in allTransactions) {
+                if (txn.currency != activeCurrency) continue
+                if (txn.localDate < weekStart || txn.localDate > weekEnd) continue
+                if (txn.kind.equals("income", ignoreCase = true)) {
+                    weekIncome += txn.amountMinor
+                } else {
+                    weekExpense += txn.amountMinor
+                }
+            }
+            WeeklyCashflowBucket(
+                label = "Wk ${4 - weeksAgo}",
+                startIso = weekStart,
+                endIso = weekEnd,
+                incomeMinor = weekIncome,
+                expenseMinor = weekExpense,
+            )
+        }
+
         val summaryByDate = dailySummaries.associateBy { it.localDate }
         val last7DaysSeries = (6 downTo 0).map { offset ->
             val dateIso = IsoDateValidator.shiftIsoDate(todayIso, -offset) ?: todayIso
@@ -412,6 +468,7 @@ object AnalyticsCalculator {
                 goalWithdrawnMinor = withdrawnMinor,
                 categorySlices = topSlices,
                 last7DaysSeries = last7DaysSeries,
+                weeklyCashflow = weeklyCashflow,
                 previousPeriodComparison = previousComparison,
                 spendingPatterns = spendingPatterns,
             ),

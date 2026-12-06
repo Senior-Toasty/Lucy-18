@@ -1,9 +1,9 @@
 package com.lucy.app.ui.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -41,9 +41,9 @@ object NavigationTabCatalog {
             id = NavTabId.TRANSACTIONS,
             route = TransactionsRoute,
             labelRes = R.string.nav_transactions,
-            fallbackLabel = "Transactions",
+            fallbackLabel = "History",
             description = "Full ledger, income/expense filters, and category history.",
-            icon = Icons.Outlined.AccountBalanceWallet,
+            icon = Icons.Outlined.ReceiptLong,
             deepLinkPath = "$DEEP_LINK_BASE_URI/transactions",
         ),
         TopLevelDestinationMeta(
@@ -59,18 +59,18 @@ object NavigationTabCatalog {
             id = NavTabId.ANALYTICS,
             route = AnalyticsRoute,
             labelRes = R.string.nav_analytics,
-            fallbackLabel = "Analytics",
+            fallbackLabel = "Insights",
             description = "Spending categories, cashflow charts, and real data insights.",
-            icon = Icons.Outlined.BarChart,
+            icon = Icons.Outlined.Insights,
             deepLinkPath = "$DEEP_LINK_BASE_URI/analytics",
         ),
         TopLevelDestinationMeta(
             id = NavTabId.REWARDS,
             route = RewardsRoute,
             labelRes = R.string.nav_rewards,
-            fallbackLabel = "Rewards",
+            fallbackLabel = "Lucy",
             description = "XP levels, daily check-ins, and 250 achievement badges.",
-            icon = Icons.Outlined.EmojiEvents,
+            icon = Icons.Filled.AutoAwesome,
             deepLinkPath = "$DEEP_LINK_BASE_URI/rewards",
         ),
     )

@@ -775,6 +775,40 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -790,6 +824,8 @@ internal interface UniffiLib : Library {
         
     }
 
+    fun uniffi_lucy_core_fn_func_ffi_achievement_category_label(`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun uniffi_lucy_core_fn_func_ffi_add_days(`isoDate`: RustBuffer.ByValue,`deltaDays`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_lucy_core_fn_func_ffi_aggregate_by_category(`records`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`currency`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -797,6 +833,14 @@ internal interface UniffiLib : Library {
     fun uniffi_lucy_core_fn_func_ffi_aggregate_by_day(`records`: RustBuffer.ByValue,`currency`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_lucy_core_fn_func_ffi_all_achievements(uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_lucy_core_fn_func_ffi_all_collectibles(uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_lucy_core_fn_func_ffi_all_collections(uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_lucy_core_fn_func_ffi_all_concept_lessons(uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_lucy_core_fn_func_ffi_all_missions(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_lucy_core_fn_func_ffi_calculate_financial_overview(`txnTotals`: RustBuffer.ByValue,`savings`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -816,13 +860,19 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_lucy_core_fn_func_ffi_evaluate_achievements(`snapshot`: RustBuffer.ByValue,`unlockedCodes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_lucy_core_fn_func_ffi_evaluate_collectibles(`unlockedBadgeCodes`: RustBuffer.ByValue,`currentLevel`: Int,`claimedMissionKeys`: RustBuffer.ByValue,`unlockedCollectibleIds`: RustBuffer.ByValue,`localDate`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun uniffi_lucy_core_fn_func_ffi_evaluate_goal_milestones(`goal`: RustBuffer.ByValue,`entries`: RustBuffer.ByValue,`existingStates`: RustBuffer.ByValue,`nowMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_lucy_core_fn_func_ffi_evaluate_missions(`input`: RustBuffer.ByValue,`claimedKeys`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_lucy_core_fn_func_ffi_evaluate_streak(`state`: RustBuffer.ByValue,`todayIso`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_lucy_core_fn_func_ffi_format_plain_decimal(`money`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_lucy_core_fn_func_ffi_goal_milestone_thresholds(uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_lucy_core_fn_func_ffi_iso_week_key(`localDate`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_lucy_core_fn_func_ffi_level_info(`totalXp`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -846,7 +896,11 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_lucy_core_fn_func_ffi_plan_goal_milestone_reward(`goalId`: RustBuffer.ByValue,`percent`: Byte,`targetMinor`: Long,`currency`: RustBuffer.ByValue,`localDate`: RustBuffer.ByValue,`milestoneRewardsToday`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_lucy_core_fn_func_ffi_plan_lesson_completion(`lessonId`: RustBuffer.ByValue,`selectedOptionIndex`: Int,`localDate`: RustBuffer.ByValue,`completedLessonIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun uniffi_lucy_core_fn_func_ffi_plan_level_up_rewards(`fromLevel`: Int,`toLevel`: Int,`localDate`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_lucy_core_fn_func_ffi_plan_mission_claim(`missionId`: RustBuffer.ByValue,`input`: RustBuffer.ByValue,`claimedKeys`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_lucy_core_fn_func_ffi_plan_onboarding_bonus(`localDate`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -867,26 +921,6 @@ internal interface UniffiLib : Library {
     fun uniffi_lucy_core_fn_func_ffi_validate_transaction(`draft`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_lucy_core_fn_func_lucy_core_version(uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_lucy_core_fn_func_ffi_iso_week_key(`localDate`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_lucy_core_fn_func_ffi_all_missions(uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_lucy_core_fn_func_ffi_evaluate_missions(`input`: RustBuffer.ByValue,`claimedKeys`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_lucy_core_fn_func_ffi_plan_mission_claim(`missionId`: RustBuffer.ByValue,`input`: RustBuffer.ByValue,`claimedKeys`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_lucy_core_fn_func_ffi_all_concept_lessons(uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_lucy_core_fn_func_ffi_plan_lesson_completion(`lessonId`: RustBuffer.ByValue,`selectedOptionIndex`: Int,`localDate`: RustBuffer.ByValue,`completedLessonIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_lucy_core_fn_func_ffi_achievement_category_label(`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_lucy_core_fn_func_ffi_all_collections(uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_lucy_core_fn_func_ffi_all_collectibles(uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_lucy_core_fn_func_ffi_evaluate_collectibles(`unlockedBadgeCodes`: RustBuffer.ByValue,`currentLevel`: Int,`claimedMissionKeys`: RustBuffer.ByValue,`unlockedCollectibleIds`: RustBuffer.ByValue,`localDate`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun ffi_lucy_core_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1000,6 +1034,8 @@ internal interface UniffiLib : Library {
     ): Unit
     fun ffi_lucy_core_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    fun uniffi_lucy_core_checksum_func_ffi_achievement_category_label(
+    ): Short
     fun uniffi_lucy_core_checksum_func_ffi_add_days(
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_aggregate_by_category(
@@ -1007,6 +1043,14 @@ internal interface UniffiLib : Library {
     fun uniffi_lucy_core_checksum_func_ffi_aggregate_by_day(
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_all_achievements(
+    ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_all_collectibles(
+    ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_all_collections(
+    ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_all_concept_lessons(
+    ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_all_missions(
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_calculate_financial_overview(
     ): Short
@@ -1016,13 +1060,21 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_checked_sub(
     ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_convert_money(
+    ): Short
     fun uniffi_lucy_core_checksum_func_ffi_currency_exponent(
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_days_between(
     ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_derive_cross_rate(
+    ): Short
     fun uniffi_lucy_core_checksum_func_ffi_evaluate_achievements(
     ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_evaluate_collectibles(
+    ): Short
     fun uniffi_lucy_core_checksum_func_ffi_evaluate_goal_milestones(
+    ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_evaluate_missions(
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_evaluate_streak(
     ): Short
@@ -1030,11 +1082,15 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_goal_milestone_thresholds(
     ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_iso_week_key(
+    ): Short
     fun uniffi_lucy_core_checksum_func_ffi_level_info(
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_parse_money(
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_parse_positive_money(
+    ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_plan_coin_purchase(
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_plan_contribution(
     ): Short
@@ -1044,13 +1100,25 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_plan_edit_entry(
     ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_plan_goal_completion_reward(
+    ): Short
     fun uniffi_lucy_core_checksum_func_ffi_plan_goal_contribution_reward(
+    ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_plan_goal_milestone_reward(
+    ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_plan_lesson_completion(
+    ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_plan_level_up_rewards(
+    ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_plan_mission_claim(
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_plan_onboarding_bonus(
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_plan_transaction_reward(
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_plan_withdrawal(
+    ): Short
+    fun uniffi_lucy_core_checksum_func_ffi_summarize_coin_ledger(
     ): Short
     fun uniffi_lucy_core_checksum_func_ffi_summarize_goal(
     ): Short
@@ -1081,6 +1149,9 @@ private fun uniffiCheckContractApiVersion(lib: UniffiLib) {
 
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: UniffiLib) {
+    if (lib.uniffi_lucy_core_checksum_func_ffi_achievement_category_label() != 728.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_lucy_core_checksum_func_ffi_add_days() != 59010.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1091,6 +1162,18 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lucy_core_checksum_func_ffi_all_achievements() != 38692.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_all_collectibles() != 54462.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_all_collections() != 45556.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_all_concept_lessons() != 12112.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_all_missions() != 51854.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lucy_core_checksum_func_ffi_calculate_financial_overview() != 4801.toShort()) {
@@ -1105,16 +1188,28 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_lucy_core_checksum_func_ffi_checked_sub() != 3238.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_convert_money() != 14900.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_lucy_core_checksum_func_ffi_currency_exponent() != 53264.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lucy_core_checksum_func_ffi_days_between() != 6713.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_derive_cross_rate() != 14467.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_lucy_core_checksum_func_ffi_evaluate_achievements() != 64030.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_evaluate_collectibles() != 44437.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_lucy_core_checksum_func_ffi_evaluate_goal_milestones() != 9408.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_evaluate_missions() != 1352.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lucy_core_checksum_func_ffi_evaluate_streak() != 7219.toShort()) {
@@ -1126,6 +1221,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_lucy_core_checksum_func_ffi_goal_milestone_thresholds() != 46970.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_iso_week_key() != 57699.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_lucy_core_checksum_func_ffi_level_info() != 26938.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1133,6 +1231,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lucy_core_checksum_func_ffi_parse_positive_money() != 58619.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_plan_coin_purchase() != 43420.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lucy_core_checksum_func_ffi_plan_contribution() != 21509.toShort()) {
@@ -1147,7 +1248,22 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_lucy_core_checksum_func_ffi_plan_edit_entry() != 48537.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lucy_core_checksum_func_ffi_plan_goal_contribution_reward() != 57274.toShort()) {
+    if (lib.uniffi_lucy_core_checksum_func_ffi_plan_goal_completion_reward() != 43068.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_plan_goal_contribution_reward() != 64126.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_plan_goal_milestone_reward() != 56329.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_plan_lesson_completion() != 10093.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_plan_level_up_rewards() != 31702.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_plan_mission_claim() != 60137.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lucy_core_checksum_func_ffi_plan_onboarding_bonus() != 48075.toShort()) {
@@ -1157,6 +1273,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lucy_core_checksum_func_ffi_plan_withdrawal() != 6346.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lucy_core_checksum_func_ffi_summarize_coin_ledger() != 7804.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lucy_core_checksum_func_ffi_summarize_goal() != 58532.toShort()) {
@@ -1440,6 +1559,66 @@ public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
 
 
 
+data class AchievementCollectionDefinition (
+    var `id`: kotlin.String, 
+    var `name`: kotlin.String, 
+    var `description`: kotlin.String, 
+    var `icon`: kotlin.String, 
+    var `categoryLabel`: kotlin.String, 
+    var `memberCodes`: List<kotlin.String>, 
+    var `collectibleId`: kotlin.String, 
+    var `bonusXp`: kotlin.Long, 
+    var `bonusCoins`: kotlin.Long
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAchievementCollectionDefinition: FfiConverterRustBuffer<AchievementCollectionDefinition> {
+    override fun read(buf: ByteBuffer): AchievementCollectionDefinition {
+        return AchievementCollectionDefinition(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AchievementCollectionDefinition) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`description`) +
+            FfiConverterString.allocationSize(value.`icon`) +
+            FfiConverterString.allocationSize(value.`categoryLabel`) +
+            FfiConverterSequenceString.allocationSize(value.`memberCodes`) +
+            FfiConverterString.allocationSize(value.`collectibleId`) +
+            FfiConverterLong.allocationSize(value.`bonusXp`) +
+            FfiConverterLong.allocationSize(value.`bonusCoins`)
+    )
+
+    override fun write(value: AchievementCollectionDefinition, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`description`, buf)
+            FfiConverterString.write(value.`icon`, buf)
+            FfiConverterString.write(value.`categoryLabel`, buf)
+            FfiConverterSequenceString.write(value.`memberCodes`, buf)
+            FfiConverterString.write(value.`collectibleId`, buf)
+            FfiConverterLong.write(value.`bonusXp`, buf)
+            FfiConverterLong.write(value.`bonusCoins`, buf)
+    }
+}
+
+
+
 data class AchievementDefinition (
     var `code`: kotlin.String, 
     var `name`: kotlin.String, 
@@ -1657,6 +1836,186 @@ public object FfiConverterTypeCoinPurchasePlan: FfiConverterRustBuffer<CoinPurch
             FfiConverterLong.write(value.`balanceBefore`, buf)
             FfiConverterLong.write(value.`balanceAfter`, buf)
             FfiConverterTypeRewardEventPlan.write(value.`rewardEvent`, buf)
+    }
+}
+
+
+
+data class CollectibleDefinition (
+    var `id`: kotlin.String, 
+    var `name`: kotlin.String, 
+    var `description`: kotlin.String, 
+    var `icon`: kotlin.String, 
+    var `rarity`: CollectibleRarity, 
+    var `sourceType`: CollectibleSourceType, 
+    var `sourceTypeCode`: kotlin.String, 
+    var `sourceId`: kotlin.String, 
+    var `collectionId`: kotlin.String?, 
+    var `lore`: kotlin.String, 
+    var `xpReward`: kotlin.Long, 
+    var `coinReward`: kotlin.Long, 
+    var `cosmeticItemId`: kotlin.String?, 
+    var `worldHookId`: kotlin.String?, 
+    var `worldAreaName`: kotlin.String?
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCollectibleDefinition: FfiConverterRustBuffer<CollectibleDefinition> {
+    override fun read(buf: ByteBuffer): CollectibleDefinition {
+        return CollectibleDefinition(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeCollectibleRarity.read(buf),
+            FfiConverterTypeCollectibleSourceType.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CollectibleDefinition) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`description`) +
+            FfiConverterString.allocationSize(value.`icon`) +
+            FfiConverterTypeCollectibleRarity.allocationSize(value.`rarity`) +
+            FfiConverterTypeCollectibleSourceType.allocationSize(value.`sourceType`) +
+            FfiConverterString.allocationSize(value.`sourceTypeCode`) +
+            FfiConverterString.allocationSize(value.`sourceId`) +
+            FfiConverterOptionalString.allocationSize(value.`collectionId`) +
+            FfiConverterString.allocationSize(value.`lore`) +
+            FfiConverterLong.allocationSize(value.`xpReward`) +
+            FfiConverterLong.allocationSize(value.`coinReward`) +
+            FfiConverterOptionalString.allocationSize(value.`cosmeticItemId`) +
+            FfiConverterOptionalString.allocationSize(value.`worldHookId`) +
+            FfiConverterOptionalString.allocationSize(value.`worldAreaName`)
+    )
+
+    override fun write(value: CollectibleDefinition, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`description`, buf)
+            FfiConverterString.write(value.`icon`, buf)
+            FfiConverterTypeCollectibleRarity.write(value.`rarity`, buf)
+            FfiConverterTypeCollectibleSourceType.write(value.`sourceType`, buf)
+            FfiConverterString.write(value.`sourceTypeCode`, buf)
+            FfiConverterString.write(value.`sourceId`, buf)
+            FfiConverterOptionalString.write(value.`collectionId`, buf)
+            FfiConverterString.write(value.`lore`, buf)
+            FfiConverterLong.write(value.`xpReward`, buf)
+            FfiConverterLong.write(value.`coinReward`, buf)
+            FfiConverterOptionalString.write(value.`cosmeticItemId`, buf)
+            FfiConverterOptionalString.write(value.`worldHookId`, buf)
+            FfiConverterOptionalString.write(value.`worldAreaName`, buf)
+    }
+}
+
+
+
+data class CollectibleUnlockPlan (
+    var `collectible`: CollectibleDefinition, 
+    var `rewardEvent`: RewardEventPlan
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCollectibleUnlockPlan: FfiConverterRustBuffer<CollectibleUnlockPlan> {
+    override fun read(buf: ByteBuffer): CollectibleUnlockPlan {
+        return CollectibleUnlockPlan(
+            FfiConverterTypeCollectibleDefinition.read(buf),
+            FfiConverterTypeRewardEventPlan.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CollectibleUnlockPlan) = (
+            FfiConverterTypeCollectibleDefinition.allocationSize(value.`collectible`) +
+            FfiConverterTypeRewardEventPlan.allocationSize(value.`rewardEvent`)
+    )
+
+    override fun write(value: CollectibleUnlockPlan, buf: ByteBuffer) {
+            FfiConverterTypeCollectibleDefinition.write(value.`collectible`, buf)
+            FfiConverterTypeRewardEventPlan.write(value.`rewardEvent`, buf)
+    }
+}
+
+
+
+data class ConceptLessonDefinition (
+    var `id`: kotlin.String, 
+    var `title`: kotlin.String, 
+    var `topic`: kotlin.String, 
+    var `summary`: kotlin.String, 
+    var `keyTakeaway`: kotlin.String, 
+    var `quizQuestion`: kotlin.String, 
+    var `options`: List<kotlin.String>, 
+    var `correctOptionIndex`: kotlin.UInt, 
+    var `xpReward`: kotlin.Long, 
+    var `coinReward`: kotlin.Long
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeConceptLessonDefinition: FfiConverterRustBuffer<ConceptLessonDefinition> {
+    override fun read(buf: ByteBuffer): ConceptLessonDefinition {
+        return ConceptLessonDefinition(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ConceptLessonDefinition) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`topic`) +
+            FfiConverterString.allocationSize(value.`summary`) +
+            FfiConverterString.allocationSize(value.`keyTakeaway`) +
+            FfiConverterString.allocationSize(value.`quizQuestion`) +
+            FfiConverterSequenceString.allocationSize(value.`options`) +
+            FfiConverterUInt.allocationSize(value.`correctOptionIndex`) +
+            FfiConverterLong.allocationSize(value.`xpReward`) +
+            FfiConverterLong.allocationSize(value.`coinReward`)
+    )
+
+    override fun write(value: ConceptLessonDefinition, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`topic`, buf)
+            FfiConverterString.write(value.`summary`, buf)
+            FfiConverterString.write(value.`keyTakeaway`, buf)
+            FfiConverterString.write(value.`quizQuestion`, buf)
+            FfiConverterSequenceString.write(value.`options`, buf)
+            FfiConverterUInt.write(value.`correctOptionIndex`, buf)
+            FfiConverterLong.write(value.`xpReward`, buf)
+            FfiConverterLong.write(value.`coinReward`, buf)
     }
 }
 
@@ -2272,6 +2631,46 @@ public object FfiConverterTypeGoalWithEntries: FfiConverterRustBuffer<GoalWithEn
 
 
 
+data class LessonCompletionPlan (
+    var `lessonId`: kotlin.String, 
+    var `weekKey`: kotlin.String, 
+    var `actionKey`: kotlin.String, 
+    var `rewardEvent`: RewardEventPlan
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLessonCompletionPlan: FfiConverterRustBuffer<LessonCompletionPlan> {
+    override fun read(buf: ByteBuffer): LessonCompletionPlan {
+        return LessonCompletionPlan(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeRewardEventPlan.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: LessonCompletionPlan) = (
+            FfiConverterString.allocationSize(value.`lessonId`) +
+            FfiConverterString.allocationSize(value.`weekKey`) +
+            FfiConverterString.allocationSize(value.`actionKey`) +
+            FfiConverterTypeRewardEventPlan.allocationSize(value.`rewardEvent`)
+    )
+
+    override fun write(value: LessonCompletionPlan, buf: ByteBuffer) {
+            FfiConverterString.write(value.`lessonId`, buf)
+            FfiConverterString.write(value.`weekKey`, buf)
+            FfiConverterString.write(value.`actionKey`, buf)
+            FfiConverterTypeRewardEventPlan.write(value.`rewardEvent`, buf)
+    }
+}
+
+
+
 /**
  * Canonical progression level metadata derived solely from total XP (ADR-010, AUD-20).
  */
@@ -2330,6 +2729,342 @@ public object FfiConverterTypeLevelInfo: FfiConverterRustBuffer<LevelInfo> {
             FfiConverterLong.write(value.`xpForNextLevel`, buf)
             FfiConverterUInt.write(value.`progressBps`, buf)
             FfiConverterBoolean.write(value.`isMaxLevel`, buf)
+    }
+}
+
+
+
+data class MissionClaimPlan (
+    var `missionId`: kotlin.String, 
+    var `cadence`: MissionCadence, 
+    var `cadenceCode`: kotlin.String, 
+    var `periodKey`: kotlin.String, 
+    var `stepIndex`: kotlin.UInt, 
+    var `claimKey`: kotlin.String, 
+    var `rewardEvent`: RewardEventPlan
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMissionClaimPlan: FfiConverterRustBuffer<MissionClaimPlan> {
+    override fun read(buf: ByteBuffer): MissionClaimPlan {
+        return MissionClaimPlan(
+            FfiConverterString.read(buf),
+            FfiConverterTypeMissionCadence.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeRewardEventPlan.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MissionClaimPlan) = (
+            FfiConverterString.allocationSize(value.`missionId`) +
+            FfiConverterTypeMissionCadence.allocationSize(value.`cadence`) +
+            FfiConverterString.allocationSize(value.`cadenceCode`) +
+            FfiConverterString.allocationSize(value.`periodKey`) +
+            FfiConverterUInt.allocationSize(value.`stepIndex`) +
+            FfiConverterString.allocationSize(value.`claimKey`) +
+            FfiConverterTypeRewardEventPlan.allocationSize(value.`rewardEvent`)
+    )
+
+    override fun write(value: MissionClaimPlan, buf: ByteBuffer) {
+            FfiConverterString.write(value.`missionId`, buf)
+            FfiConverterTypeMissionCadence.write(value.`cadence`, buf)
+            FfiConverterString.write(value.`cadenceCode`, buf)
+            FfiConverterString.write(value.`periodKey`, buf)
+            FfiConverterUInt.write(value.`stepIndex`, buf)
+            FfiConverterString.write(value.`claimKey`, buf)
+            FfiConverterTypeRewardEventPlan.write(value.`rewardEvent`, buf)
+    }
+}
+
+
+
+data class MissionDefinition (
+    var `id`: kotlin.String, 
+    var `cadence`: MissionCadence, 
+    var `title`: kotlin.String, 
+    var `description`: kotlin.String, 
+    var `icon`: kotlin.String, 
+    var `steps`: List<MissionStep>
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMissionDefinition: FfiConverterRustBuffer<MissionDefinition> {
+    override fun read(buf: ByteBuffer): MissionDefinition {
+        return MissionDefinition(
+            FfiConverterString.read(buf),
+            FfiConverterTypeMissionCadence.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeMissionStep.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MissionDefinition) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterTypeMissionCadence.allocationSize(value.`cadence`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`description`) +
+            FfiConverterString.allocationSize(value.`icon`) +
+            FfiConverterSequenceTypeMissionStep.allocationSize(value.`steps`)
+    )
+
+    override fun write(value: MissionDefinition, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterTypeMissionCadence.write(value.`cadence`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`description`, buf)
+            FfiConverterString.write(value.`icon`, buf)
+            FfiConverterSequenceTypeMissionStep.write(value.`steps`, buf)
+    }
+}
+
+
+
+data class MissionEvaluationInput (
+    var `localDate`: kotlin.String, 
+    var `weekKey`: kotlin.String, 
+    var `transactionsCount`: kotlin.ULong, 
+    var `transactionsToday`: kotlin.ULong, 
+    var `transactionsWeek`: kotlin.ULong, 
+    var `organizedTransactionsLifetime`: kotlin.ULong, 
+    var `organizedTransactionsToday`: kotlin.ULong, 
+    var `goalsCreated`: kotlin.ULong, 
+    var `goalsCompleted`: kotlin.ULong, 
+    var `goalsReviewedToday`: kotlin.ULong, 
+    var `goalsReviewedLifetime`: kotlin.ULong, 
+    var `goalContributionsLifetime`: kotlin.ULong, 
+    var `goalContributionsToday`: kotlin.ULong, 
+    var `goalContributionsWeek`: kotlin.ULong, 
+    var `dailyClaimsLifetime`: kotlin.ULong, 
+    var `dailyClaimsToday`: kotlin.ULong, 
+    var `dailyClaimsWeek`: kotlin.ULong, 
+    var `lessonsCompletedLifetime`: kotlin.ULong, 
+    var `distinctCategoriesUsed`: kotlin.ULong, 
+    var `level`: kotlin.UInt
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMissionEvaluationInput: FfiConverterRustBuffer<MissionEvaluationInput> {
+    override fun read(buf: ByteBuffer): MissionEvaluationInput {
+        return MissionEvaluationInput(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MissionEvaluationInput) = (
+            FfiConverterString.allocationSize(value.`localDate`) +
+            FfiConverterString.allocationSize(value.`weekKey`) +
+            FfiConverterULong.allocationSize(value.`transactionsCount`) +
+            FfiConverterULong.allocationSize(value.`transactionsToday`) +
+            FfiConverterULong.allocationSize(value.`transactionsWeek`) +
+            FfiConverterULong.allocationSize(value.`organizedTransactionsLifetime`) +
+            FfiConverterULong.allocationSize(value.`organizedTransactionsToday`) +
+            FfiConverterULong.allocationSize(value.`goalsCreated`) +
+            FfiConverterULong.allocationSize(value.`goalsCompleted`) +
+            FfiConverterULong.allocationSize(value.`goalsReviewedToday`) +
+            FfiConverterULong.allocationSize(value.`goalsReviewedLifetime`) +
+            FfiConverterULong.allocationSize(value.`goalContributionsLifetime`) +
+            FfiConverterULong.allocationSize(value.`goalContributionsToday`) +
+            FfiConverterULong.allocationSize(value.`goalContributionsWeek`) +
+            FfiConverterULong.allocationSize(value.`dailyClaimsLifetime`) +
+            FfiConverterULong.allocationSize(value.`dailyClaimsToday`) +
+            FfiConverterULong.allocationSize(value.`dailyClaimsWeek`) +
+            FfiConverterULong.allocationSize(value.`lessonsCompletedLifetime`) +
+            FfiConverterULong.allocationSize(value.`distinctCategoriesUsed`) +
+            FfiConverterUInt.allocationSize(value.`level`)
+    )
+
+    override fun write(value: MissionEvaluationInput, buf: ByteBuffer) {
+            FfiConverterString.write(value.`localDate`, buf)
+            FfiConverterString.write(value.`weekKey`, buf)
+            FfiConverterULong.write(value.`transactionsCount`, buf)
+            FfiConverterULong.write(value.`transactionsToday`, buf)
+            FfiConverterULong.write(value.`transactionsWeek`, buf)
+            FfiConverterULong.write(value.`organizedTransactionsLifetime`, buf)
+            FfiConverterULong.write(value.`organizedTransactionsToday`, buf)
+            FfiConverterULong.write(value.`goalsCreated`, buf)
+            FfiConverterULong.write(value.`goalsCompleted`, buf)
+            FfiConverterULong.write(value.`goalsReviewedToday`, buf)
+            FfiConverterULong.write(value.`goalsReviewedLifetime`, buf)
+            FfiConverterULong.write(value.`goalContributionsLifetime`, buf)
+            FfiConverterULong.write(value.`goalContributionsToday`, buf)
+            FfiConverterULong.write(value.`goalContributionsWeek`, buf)
+            FfiConverterULong.write(value.`dailyClaimsLifetime`, buf)
+            FfiConverterULong.write(value.`dailyClaimsToday`, buf)
+            FfiConverterULong.write(value.`dailyClaimsWeek`, buf)
+            FfiConverterULong.write(value.`lessonsCompletedLifetime`, buf)
+            FfiConverterULong.write(value.`distinctCategoriesUsed`, buf)
+            FfiConverterUInt.write(value.`level`, buf)
+    }
+}
+
+
+
+data class MissionStatus (
+    var `id`: kotlin.String, 
+    var `cadence`: MissionCadence, 
+    var `cadenceCode`: kotlin.String, 
+    var `title`: kotlin.String, 
+    var `description`: kotlin.String, 
+    var `icon`: kotlin.String, 
+    var `periodKey`: kotlin.String, 
+    var `currentValue`: kotlin.ULong, 
+    var `targetValue`: kotlin.ULong, 
+    var `currentStepIndex`: kotlin.UInt, 
+    var `totalSteps`: kotlin.UInt, 
+    var `claimedStepsCount`: kotlin.UInt, 
+    var `nextClaimStepIndex`: kotlin.UInt?, 
+    var `nextRewardXp`: kotlin.Long, 
+    var `nextRewardCoins`: kotlin.Long, 
+    var `isCompleted`: kotlin.Boolean, 
+    var `isClaimable`: kotlin.Boolean, 
+    var `allStepsClaimed`: kotlin.Boolean
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMissionStatus: FfiConverterRustBuffer<MissionStatus> {
+    override fun read(buf: ByteBuffer): MissionStatus {
+        return MissionStatus(
+            FfiConverterString.read(buf),
+            FfiConverterTypeMissionCadence.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MissionStatus) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterTypeMissionCadence.allocationSize(value.`cadence`) +
+            FfiConverterString.allocationSize(value.`cadenceCode`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`description`) +
+            FfiConverterString.allocationSize(value.`icon`) +
+            FfiConverterString.allocationSize(value.`periodKey`) +
+            FfiConverterULong.allocationSize(value.`currentValue`) +
+            FfiConverterULong.allocationSize(value.`targetValue`) +
+            FfiConverterUInt.allocationSize(value.`currentStepIndex`) +
+            FfiConverterUInt.allocationSize(value.`totalSteps`) +
+            FfiConverterUInt.allocationSize(value.`claimedStepsCount`) +
+            FfiConverterOptionalUInt.allocationSize(value.`nextClaimStepIndex`) +
+            FfiConverterLong.allocationSize(value.`nextRewardXp`) +
+            FfiConverterLong.allocationSize(value.`nextRewardCoins`) +
+            FfiConverterBoolean.allocationSize(value.`isCompleted`) +
+            FfiConverterBoolean.allocationSize(value.`isClaimable`) +
+            FfiConverterBoolean.allocationSize(value.`allStepsClaimed`)
+    )
+
+    override fun write(value: MissionStatus, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterTypeMissionCadence.write(value.`cadence`, buf)
+            FfiConverterString.write(value.`cadenceCode`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`description`, buf)
+            FfiConverterString.write(value.`icon`, buf)
+            FfiConverterString.write(value.`periodKey`, buf)
+            FfiConverterULong.write(value.`currentValue`, buf)
+            FfiConverterULong.write(value.`targetValue`, buf)
+            FfiConverterUInt.write(value.`currentStepIndex`, buf)
+            FfiConverterUInt.write(value.`totalSteps`, buf)
+            FfiConverterUInt.write(value.`claimedStepsCount`, buf)
+            FfiConverterOptionalUInt.write(value.`nextClaimStepIndex`, buf)
+            FfiConverterLong.write(value.`nextRewardXp`, buf)
+            FfiConverterLong.write(value.`nextRewardCoins`, buf)
+            FfiConverterBoolean.write(value.`isCompleted`, buf)
+            FfiConverterBoolean.write(value.`isClaimable`, buf)
+            FfiConverterBoolean.write(value.`allStepsClaimed`, buf)
+    }
+}
+
+
+
+data class MissionStep (
+    var `target`: kotlin.ULong, 
+    var `xpReward`: kotlin.Long, 
+    var `coinReward`: kotlin.Long
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMissionStep: FfiConverterRustBuffer<MissionStep> {
+    override fun read(buf: ByteBuffer): MissionStep {
+        return MissionStep(
+            FfiConverterULong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MissionStep) = (
+            FfiConverterULong.allocationSize(value.`target`) +
+            FfiConverterLong.allocationSize(value.`xpReward`) +
+            FfiConverterLong.allocationSize(value.`coinReward`)
+    )
+
+    override fun write(value: MissionStep, buf: ByteBuffer) {
+            FfiConverterULong.write(value.`target`, buf)
+            FfiConverterLong.write(value.`xpReward`, buf)
+            FfiConverterLong.write(value.`coinReward`, buf)
     }
 }
 
@@ -2495,17 +3230,17 @@ data class StatsSnapshot (
     var `txnAmountMinor`: kotlin.Long?, 
     var `txnIsExpense`: kotlin.Boolean, 
     var `previousNetCashflowMinor`: kotlin.Long?, 
-    var `newNetCashflowMinor`: kotlin.Long?,
-    var `incomeCount`: kotlin.ULong,
-    var `expenseCount`: kotlin.ULong,
-    var `distinctTxnDays`: kotlin.UInt,
-    var `distinctCategoriesUsed`: kotlin.UInt,
-    var `categoriesTotal`: kotlin.UInt,
-    var `contributionsCount`: kotlin.ULong,
-    var `totalIncomeMinor`: kotlin.Long,
-    var `totalExpenseMinor`: kotlin.Long,
-    var `longestStreak`: kotlin.UInt,
-    var `dailyClaimsTotal`: kotlin.UInt,
+    var `newNetCashflowMinor`: kotlin.Long?, 
+    var `incomeCount`: kotlin.ULong, 
+    var `expenseCount`: kotlin.ULong, 
+    var `distinctTxnDays`: kotlin.UInt, 
+    var `distinctCategoriesUsed`: kotlin.UInt, 
+    var `categoriesTotal`: kotlin.UInt, 
+    var `contributionsCount`: kotlin.ULong, 
+    var `totalIncomeMinor`: kotlin.Long, 
+    var `totalExpenseMinor`: kotlin.Long, 
+    var `longestStreak`: kotlin.UInt, 
+    var `dailyClaimsTotal`: kotlin.UInt, 
     var `totalCoinsEarned`: kotlin.Long
 ) {
     
@@ -2926,728 +3661,6 @@ public object FfiConverterTypeValidatedGoalInputs: FfiConverterRustBuffer<Valida
     }
 }
 
-enum class MissionCadence {
-    INTRO,
-    DAILY,
-    WEEKLY,
-    CHALLENGE;
-    companion object
-}
-
-public object FfiConverterTypeMissionCadence: FfiConverterRustBuffer<MissionCadence> {
-    override fun read(buf: ByteBuffer) = try {
-        MissionCadence.values()[buf.getInt() - 1]
-    } catch (e: IndexOutOfBoundsException) {
-        throw RuntimeException("invalid enum value, something is very wrong!!", e)
-    }
-
-    override fun allocationSize(value: MissionCadence) = 4UL
-
-    override fun write(value: MissionCadence, buf: ByteBuffer) {
-        buf.putInt(value.ordinal + 1)
-    }
-}
-
-data class MissionStep (
-    var `target`: kotlin.ULong,
-    var `xpReward`: kotlin.Long,
-    var `coinReward`: kotlin.Long
-) {
-    companion object
-}
-
-public object FfiConverterTypeMissionStep: FfiConverterRustBuffer<MissionStep> {
-    override fun read(buf: ByteBuffer): MissionStep {
-        return MissionStep(
-            FfiConverterULong.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterLong.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: MissionStep) = (
-        FfiConverterULong.allocationSize(value.`target`) +
-        FfiConverterLong.allocationSize(value.`xpReward`) +
-        FfiConverterLong.allocationSize(value.`coinReward`)
-    )
-
-    override fun write(value: MissionStep, buf: ByteBuffer) {
-        FfiConverterULong.write(value.`target`, buf)
-        FfiConverterLong.write(value.`xpReward`, buf)
-        FfiConverterLong.write(value.`coinReward`, buf)
-    }
-}
-
-public object FfiConverterSequenceTypeMissionStep: FfiConverterRustBuffer<List<MissionStep>> {
-    override fun read(buf: ByteBuffer): List<MissionStep> {
-        val len = buf.getInt()
-        return List(len) { FfiConverterTypeMissionStep.read(buf) }
-    }
-    override fun allocationSize(value: List<MissionStep>): ULong =
-        4UL + value.sumOf { FfiConverterTypeMissionStep.allocationSize(it) }
-    override fun write(value: List<MissionStep>, buf: ByteBuffer) {
-        buf.putInt(value.size)
-        value.forEach { FfiConverterTypeMissionStep.write(it, buf) }
-    }
-}
-
-data class MissionDefinition (
-    var `id`: kotlin.String,
-    var `cadence`: MissionCadence,
-    var `title`: kotlin.String,
-    var `description`: kotlin.String,
-    var `icon`: kotlin.String,
-    var `steps`: List<MissionStep>
-) {
-    companion object
-}
-
-public object FfiConverterTypeMissionDefinition: FfiConverterRustBuffer<MissionDefinition> {
-    override fun read(buf: ByteBuffer): MissionDefinition {
-        return MissionDefinition(
-            FfiConverterString.read(buf),
-            FfiConverterTypeMissionCadence.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterSequenceTypeMissionStep.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: MissionDefinition) = (
-        FfiConverterString.allocationSize(value.`id`) +
-        FfiConverterTypeMissionCadence.allocationSize(value.`cadence`) +
-        FfiConverterString.allocationSize(value.`title`) +
-        FfiConverterString.allocationSize(value.`description`) +
-        FfiConverterString.allocationSize(value.`icon`) +
-        FfiConverterSequenceTypeMissionStep.allocationSize(value.`steps`)
-    )
-
-    override fun write(value: MissionDefinition, buf: ByteBuffer) {
-        FfiConverterString.write(value.`id`, buf)
-        FfiConverterTypeMissionCadence.write(value.`cadence`, buf)
-        FfiConverterString.write(value.`title`, buf)
-        FfiConverterString.write(value.`description`, buf)
-        FfiConverterString.write(value.`icon`, buf)
-        FfiConverterSequenceTypeMissionStep.write(value.`steps`, buf)
-    }
-}
-
-data class MissionEvaluationInput (
-    var `localDate`: kotlin.String,
-    var `weekKey`: kotlin.String,
-    var `transactionsCount`: kotlin.ULong,
-    var `transactionsToday`: kotlin.ULong,
-    var `transactionsWeek`: kotlin.ULong,
-    var `organizedTransactionsLifetime`: kotlin.ULong,
-    var `organizedTransactionsToday`: kotlin.ULong,
-    var `goalsCreated`: kotlin.ULong,
-    var `goalsCompleted`: kotlin.ULong,
-    var `goalsReviewedToday`: kotlin.ULong,
-    var `goalsReviewedLifetime`: kotlin.ULong,
-    var `goalContributionsLifetime`: kotlin.ULong,
-    var `goalContributionsToday`: kotlin.ULong,
-    var `goalContributionsWeek`: kotlin.ULong,
-    var `dailyClaimsLifetime`: kotlin.ULong,
-    var `dailyClaimsToday`: kotlin.ULong,
-    var `dailyClaimsWeek`: kotlin.ULong,
-    var `lessonsCompletedLifetime`: kotlin.ULong,
-    var `distinctCategoriesUsed`: kotlin.ULong,
-    var `level`: kotlin.UInt
-) {
-    companion object
-}
-
-public object FfiConverterTypeMissionEvaluationInput: FfiConverterRustBuffer<MissionEvaluationInput> {
-    override fun read(buf: ByteBuffer): MissionEvaluationInput {
-        return MissionEvaluationInput(
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterUInt.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: MissionEvaluationInput) = (
-        FfiConverterString.allocationSize(value.`localDate`) +
-        FfiConverterString.allocationSize(value.`weekKey`) +
-        FfiConverterULong.allocationSize(value.`transactionsCount`) +
-        FfiConverterULong.allocationSize(value.`transactionsToday`) +
-        FfiConverterULong.allocationSize(value.`transactionsWeek`) +
-        FfiConverterULong.allocationSize(value.`organizedTransactionsLifetime`) +
-        FfiConverterULong.allocationSize(value.`organizedTransactionsToday`) +
-        FfiConverterULong.allocationSize(value.`goalsCreated`) +
-        FfiConverterULong.allocationSize(value.`goalsCompleted`) +
-        FfiConverterULong.allocationSize(value.`goalsReviewedToday`) +
-        FfiConverterULong.allocationSize(value.`goalsReviewedLifetime`) +
-        FfiConverterULong.allocationSize(value.`goalContributionsLifetime`) +
-        FfiConverterULong.allocationSize(value.`goalContributionsToday`) +
-        FfiConverterULong.allocationSize(value.`goalContributionsWeek`) +
-        FfiConverterULong.allocationSize(value.`dailyClaimsLifetime`) +
-        FfiConverterULong.allocationSize(value.`dailyClaimsToday`) +
-        FfiConverterULong.allocationSize(value.`dailyClaimsWeek`) +
-        FfiConverterULong.allocationSize(value.`lessonsCompletedLifetime`) +
-        FfiConverterULong.allocationSize(value.`distinctCategoriesUsed`) +
-        FfiConverterUInt.allocationSize(value.`level`)
-    )
-
-    override fun write(value: MissionEvaluationInput, buf: ByteBuffer) {
-        FfiConverterString.write(value.`localDate`, buf)
-        FfiConverterString.write(value.`weekKey`, buf)
-        FfiConverterULong.write(value.`transactionsCount`, buf)
-        FfiConverterULong.write(value.`transactionsToday`, buf)
-        FfiConverterULong.write(value.`transactionsWeek`, buf)
-        FfiConverterULong.write(value.`organizedTransactionsLifetime`, buf)
-        FfiConverterULong.write(value.`organizedTransactionsToday`, buf)
-        FfiConverterULong.write(value.`goalsCreated`, buf)
-        FfiConverterULong.write(value.`goalsCompleted`, buf)
-        FfiConverterULong.write(value.`goalsReviewedToday`, buf)
-        FfiConverterULong.write(value.`goalsReviewedLifetime`, buf)
-        FfiConverterULong.write(value.`goalContributionsLifetime`, buf)
-        FfiConverterULong.write(value.`goalContributionsToday`, buf)
-        FfiConverterULong.write(value.`goalContributionsWeek`, buf)
-        FfiConverterULong.write(value.`dailyClaimsLifetime`, buf)
-        FfiConverterULong.write(value.`dailyClaimsToday`, buf)
-        FfiConverterULong.write(value.`dailyClaimsWeek`, buf)
-        FfiConverterULong.write(value.`lessonsCompletedLifetime`, buf)
-        FfiConverterULong.write(value.`distinctCategoriesUsed`, buf)
-        FfiConverterUInt.write(value.`level`, buf)
-    }
-}
-
-public object FfiConverterOptionalUInt: FfiConverterRustBuffer<kotlin.UInt?> {
-    override fun read(buf: ByteBuffer): kotlin.UInt? {
-        if (buf.get().toInt() == 0) return null
-        return FfiConverterUInt.read(buf)
-    }
-    override fun allocationSize(value: kotlin.UInt?): ULong =
-        if (value == null) 1UL else 1UL + FfiConverterUInt.allocationSize(value)
-    override fun write(value: kotlin.UInt?, buf: ByteBuffer) {
-        if (value == null) buf.put(0) else { buf.put(1); FfiConverterUInt.write(value, buf) }
-    }
-}
-
-data class MissionStatus (
-    var `id`: kotlin.String,
-    var `cadence`: MissionCadence,
-    var `cadenceCode`: kotlin.String,
-    var `title`: kotlin.String,
-    var `description`: kotlin.String,
-    var `icon`: kotlin.String,
-    var `periodKey`: kotlin.String,
-    var `currentValue`: kotlin.ULong,
-    var `targetValue`: kotlin.ULong,
-    var `currentStepIndex`: kotlin.UInt,
-    var `totalSteps`: kotlin.UInt,
-    var `claimedStepsCount`: kotlin.UInt,
-    var `nextClaimStepIndex`: kotlin.UInt?,
-    var `nextRewardXp`: kotlin.Long,
-    var `nextRewardCoins`: kotlin.Long,
-    var `isCompleted`: kotlin.Boolean,
-    var `isClaimable`: kotlin.Boolean,
-    var `allStepsClaimed`: kotlin.Boolean
-) {
-    companion object
-}
-
-public object FfiConverterTypeMissionStatus: FfiConverterRustBuffer<MissionStatus> {
-    override fun read(buf: ByteBuffer): MissionStatus {
-        return MissionStatus(
-            FfiConverterString.read(buf),
-            FfiConverterTypeMissionCadence.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterOptionalUInt.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterBoolean.read(buf),
-            FfiConverterBoolean.read(buf),
-            FfiConverterBoolean.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: MissionStatus) = (
-        FfiConverterString.allocationSize(value.`id`) +
-        FfiConverterTypeMissionCadence.allocationSize(value.`cadence`) +
-        FfiConverterString.allocationSize(value.`cadenceCode`) +
-        FfiConverterString.allocationSize(value.`title`) +
-        FfiConverterString.allocationSize(value.`description`) +
-        FfiConverterString.allocationSize(value.`icon`) +
-        FfiConverterString.allocationSize(value.`periodKey`) +
-        FfiConverterULong.allocationSize(value.`currentValue`) +
-        FfiConverterULong.allocationSize(value.`targetValue`) +
-        FfiConverterUInt.allocationSize(value.`currentStepIndex`) +
-        FfiConverterUInt.allocationSize(value.`totalSteps`) +
-        FfiConverterUInt.allocationSize(value.`claimedStepsCount`) +
-        FfiConverterOptionalUInt.allocationSize(value.`nextClaimStepIndex`) +
-        FfiConverterLong.allocationSize(value.`nextRewardXp`) +
-        FfiConverterLong.allocationSize(value.`nextRewardCoins`) +
-        FfiConverterBoolean.allocationSize(value.`isCompleted`) +
-        FfiConverterBoolean.allocationSize(value.`isClaimable`) +
-        FfiConverterBoolean.allocationSize(value.`allStepsClaimed`)
-    )
-
-    override fun write(value: MissionStatus, buf: ByteBuffer) {
-        FfiConverterString.write(value.`id`, buf)
-        FfiConverterTypeMissionCadence.write(value.`cadence`, buf)
-        FfiConverterString.write(value.`cadenceCode`, buf)
-        FfiConverterString.write(value.`title`, buf)
-        FfiConverterString.write(value.`description`, buf)
-        FfiConverterString.write(value.`icon`, buf)
-        FfiConverterString.write(value.`periodKey`, buf)
-        FfiConverterULong.write(value.`currentValue`, buf)
-        FfiConverterULong.write(value.`targetValue`, buf)
-        FfiConverterUInt.write(value.`currentStepIndex`, buf)
-        FfiConverterUInt.write(value.`totalSteps`, buf)
-        FfiConverterUInt.write(value.`claimedStepsCount`, buf)
-        FfiConverterOptionalUInt.write(value.`nextClaimStepIndex`, buf)
-        FfiConverterLong.write(value.`nextRewardXp`, buf)
-        FfiConverterLong.write(value.`nextRewardCoins`, buf)
-        FfiConverterBoolean.write(value.`isCompleted`, buf)
-        FfiConverterBoolean.write(value.`isClaimable`, buf)
-        FfiConverterBoolean.write(value.`allStepsClaimed`, buf)
-    }
-}
-
-data class MissionClaimPlan (
-    var `missionId`: kotlin.String,
-    var `cadence`: MissionCadence,
-    var `cadenceCode`: kotlin.String,
-    var `periodKey`: kotlin.String,
-    var `stepIndex`: kotlin.UInt,
-    var `claimKey`: kotlin.String,
-    var `rewardEvent`: RewardEventPlan
-) {
-    companion object
-}
-
-public object FfiConverterTypeMissionClaimPlan: FfiConverterRustBuffer<MissionClaimPlan> {
-    override fun read(buf: ByteBuffer): MissionClaimPlan {
-        return MissionClaimPlan(
-            FfiConverterString.read(buf),
-            FfiConverterTypeMissionCadence.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterTypeRewardEventPlan.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: MissionClaimPlan) = (
-        FfiConverterString.allocationSize(value.`missionId`) +
-        FfiConverterTypeMissionCadence.allocationSize(value.`cadence`) +
-        FfiConverterString.allocationSize(value.`cadenceCode`) +
-        FfiConverterString.allocationSize(value.`periodKey`) +
-        FfiConverterUInt.allocationSize(value.`stepIndex`) +
-        FfiConverterString.allocationSize(value.`claimKey`) +
-        FfiConverterTypeRewardEventPlan.allocationSize(value.`rewardEvent`)
-    )
-
-    override fun write(value: MissionClaimPlan, buf: ByteBuffer) {
-        FfiConverterString.write(value.`missionId`, buf)
-        FfiConverterTypeMissionCadence.write(value.`cadence`, buf)
-        FfiConverterString.write(value.`cadenceCode`, buf)
-        FfiConverterString.write(value.`periodKey`, buf)
-        FfiConverterUInt.write(value.`stepIndex`, buf)
-        FfiConverterString.write(value.`claimKey`, buf)
-        FfiConverterTypeRewardEventPlan.write(value.`rewardEvent`, buf)
-    }
-}
-
-data class ConceptLessonDefinition (
-    var `id`: kotlin.String,
-    var `title`: kotlin.String,
-    var `topic`: kotlin.String,
-    var `summary`: kotlin.String,
-    var `keyTakeaway`: kotlin.String,
-    var `quizQuestion`: kotlin.String,
-    var `options`: List<kotlin.String>,
-    var `correctOptionIndex`: kotlin.UInt,
-    var `xpReward`: kotlin.Long,
-    var `coinReward`: kotlin.Long
-) {
-    companion object
-}
-
-public object FfiConverterTypeConceptLessonDefinition: FfiConverterRustBuffer<ConceptLessonDefinition> {
-    override fun read(buf: ByteBuffer): ConceptLessonDefinition {
-        return ConceptLessonDefinition(
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterSequenceString.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterLong.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: ConceptLessonDefinition) = (
-        FfiConverterString.allocationSize(value.`id`) +
-        FfiConverterString.allocationSize(value.`title`) +
-        FfiConverterString.allocationSize(value.`topic`) +
-        FfiConverterString.allocationSize(value.`summary`) +
-        FfiConverterString.allocationSize(value.`keyTakeaway`) +
-        FfiConverterString.allocationSize(value.`quizQuestion`) +
-        FfiConverterSequenceString.allocationSize(value.`options`) +
-        FfiConverterUInt.allocationSize(value.`correctOptionIndex`) +
-        FfiConverterLong.allocationSize(value.`xpReward`) +
-        FfiConverterLong.allocationSize(value.`coinReward`)
-    )
-
-    override fun write(value: ConceptLessonDefinition, buf: ByteBuffer) {
-        FfiConverterString.write(value.`id`, buf)
-        FfiConverterString.write(value.`title`, buf)
-        FfiConverterString.write(value.`topic`, buf)
-        FfiConverterString.write(value.`summary`, buf)
-        FfiConverterString.write(value.`keyTakeaway`, buf)
-        FfiConverterString.write(value.`quizQuestion`, buf)
-        FfiConverterSequenceString.write(value.`options`, buf)
-        FfiConverterUInt.write(value.`correctOptionIndex`, buf)
-        FfiConverterLong.write(value.`xpReward`, buf)
-        FfiConverterLong.write(value.`coinReward`, buf)
-    }
-}
-
-data class LessonCompletionPlan (
-    var `lessonId`: kotlin.String,
-    var `weekKey`: kotlin.String,
-    var `actionKey`: kotlin.String,
-    var `rewardEvent`: RewardEventPlan
-) {
-    companion object
-}
-
-public object FfiConverterTypeLessonCompletionPlan: FfiConverterRustBuffer<LessonCompletionPlan> {
-    override fun read(buf: ByteBuffer): LessonCompletionPlan {
-        return LessonCompletionPlan(
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterTypeRewardEventPlan.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: LessonCompletionPlan) = (
-        FfiConverterString.allocationSize(value.`lessonId`) +
-        FfiConverterString.allocationSize(value.`weekKey`) +
-        FfiConverterString.allocationSize(value.`actionKey`) +
-        FfiConverterTypeRewardEventPlan.allocationSize(value.`rewardEvent`)
-    )
-
-    override fun write(value: LessonCompletionPlan, buf: ByteBuffer) {
-        FfiConverterString.write(value.`lessonId`, buf)
-        FfiConverterString.write(value.`weekKey`, buf)
-        FfiConverterString.write(value.`actionKey`, buf)
-        FfiConverterTypeRewardEventPlan.write(value.`rewardEvent`, buf)
-    }
-}
-
-enum class CollectibleRarity {
-    COMMON,
-    UNCOMMON,
-    RARE,
-    EPIC,
-    LEGENDARY;
-    companion object
-}
-
-public object FfiConverterTypeCollectibleRarity: FfiConverterRustBuffer<CollectibleRarity> {
-    override fun read(buf: ByteBuffer) = try {
-        CollectibleRarity.values()[buf.getInt() - 1]
-    } catch (e: IndexOutOfBoundsException) {
-        throw RuntimeException("invalid enum value, something is very wrong!!", e)
-    }
-    override fun allocationSize(value: CollectibleRarity) = 4UL
-    override fun write(value: CollectibleRarity, buf: ByteBuffer) {
-        buf.putInt(value.ordinal + 1)
-    }
-}
-
-enum class CollectibleSourceType {
-    COLLECTION,
-    LEVEL,
-    MISSION_CHALLENGE,
-    ACHIEVEMENT;
-    companion object
-}
-
-public object FfiConverterTypeCollectibleSourceType: FfiConverterRustBuffer<CollectibleSourceType> {
-    override fun read(buf: ByteBuffer) = try {
-        CollectibleSourceType.values()[buf.getInt() - 1]
-    } catch (e: IndexOutOfBoundsException) {
-        throw RuntimeException("invalid enum value, something is very wrong!!", e)
-    }
-    override fun allocationSize(value: CollectibleSourceType) = 4UL
-    override fun write(value: CollectibleSourceType, buf: ByteBuffer) {
-        buf.putInt(value.ordinal + 1)
-    }
-}
-
-data class AchievementCollectionDefinition (
-    var `id`: kotlin.String,
-    var `name`: kotlin.String,
-    var `description`: kotlin.String,
-    var `icon`: kotlin.String,
-    var `categoryLabel`: kotlin.String,
-    var `memberCodes`: List<kotlin.String>,
-    var `collectibleId`: kotlin.String,
-    var `bonusXp`: kotlin.Long,
-    var `bonusCoins`: kotlin.Long
-) {
-    companion object
-}
-
-public object FfiConverterTypeAchievementCollectionDefinition: FfiConverterRustBuffer<AchievementCollectionDefinition> {
-    override fun read(buf: ByteBuffer): AchievementCollectionDefinition {
-        return AchievementCollectionDefinition(
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterSequenceString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterLong.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: AchievementCollectionDefinition) = (
-        FfiConverterString.allocationSize(value.`id`) +
-        FfiConverterString.allocationSize(value.`name`) +
-        FfiConverterString.allocationSize(value.`description`) +
-        FfiConverterString.allocationSize(value.`icon`) +
-        FfiConverterString.allocationSize(value.`categoryLabel`) +
-        FfiConverterSequenceString.allocationSize(value.`memberCodes`) +
-        FfiConverterString.allocationSize(value.`collectibleId`) +
-        FfiConverterLong.allocationSize(value.`bonusXp`) +
-        FfiConverterLong.allocationSize(value.`bonusCoins`)
-    )
-
-    override fun write(value: AchievementCollectionDefinition, buf: ByteBuffer) {
-        FfiConverterString.write(value.`id`, buf)
-        FfiConverterString.write(value.`name`, buf)
-        FfiConverterString.write(value.`description`, buf)
-        FfiConverterString.write(value.`icon`, buf)
-        FfiConverterString.write(value.`categoryLabel`, buf)
-        FfiConverterSequenceString.write(value.`memberCodes`, buf)
-        FfiConverterString.write(value.`collectibleId`, buf)
-        FfiConverterLong.write(value.`bonusXp`, buf)
-        FfiConverterLong.write(value.`bonusCoins`, buf)
-    }
-}
-
-data class CollectibleDefinition (
-    var `id`: kotlin.String,
-    var `name`: kotlin.String,
-    var `description`: kotlin.String,
-    var `icon`: kotlin.String,
-    var `rarity`: CollectibleRarity,
-    var `sourceType`: CollectibleSourceType,
-    var `sourceTypeCode`: kotlin.String,
-    var `sourceId`: kotlin.String,
-    var `collectionId`: kotlin.String?,
-    var `lore`: kotlin.String,
-    var `xpReward`: kotlin.Long,
-    var `coinReward`: kotlin.Long,
-    var `cosmeticItemId`: kotlin.String?,
-    var `worldHookId`: kotlin.String?,
-    var `worldAreaName`: kotlin.String?
-) {
-    companion object
-}
-
-public object FfiConverterTypeCollectibleDefinition: FfiConverterRustBuffer<CollectibleDefinition> {
-    override fun read(buf: ByteBuffer): CollectibleDefinition {
-        return CollectibleDefinition(
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterTypeCollectibleRarity.read(buf),
-            FfiConverterTypeCollectibleSourceType.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterOptionalString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterOptionalString.read(buf),
-            FfiConverterOptionalString.read(buf),
-            FfiConverterOptionalString.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: CollectibleDefinition) = (
-        FfiConverterString.allocationSize(value.`id`) +
-        FfiConverterString.allocationSize(value.`name`) +
-        FfiConverterString.allocationSize(value.`description`) +
-        FfiConverterString.allocationSize(value.`icon`) +
-        FfiConverterTypeCollectibleRarity.allocationSize(value.`rarity`) +
-        FfiConverterTypeCollectibleSourceType.allocationSize(value.`sourceType`) +
-        FfiConverterString.allocationSize(value.`sourceTypeCode`) +
-        FfiConverterString.allocationSize(value.`sourceId`) +
-        FfiConverterOptionalString.allocationSize(value.`collectionId`) +
-        FfiConverterString.allocationSize(value.`lore`) +
-        FfiConverterLong.allocationSize(value.`xpReward`) +
-        FfiConverterLong.allocationSize(value.`coinReward`) +
-        FfiConverterOptionalString.allocationSize(value.`cosmeticItemId`) +
-        FfiConverterOptionalString.allocationSize(value.`worldHookId`) +
-        FfiConverterOptionalString.allocationSize(value.`worldAreaName`)
-    )
-
-    override fun write(value: CollectibleDefinition, buf: ByteBuffer) {
-        FfiConverterString.write(value.`id`, buf)
-        FfiConverterString.write(value.`name`, buf)
-        FfiConverterString.write(value.`description`, buf)
-        FfiConverterString.write(value.`icon`, buf)
-        FfiConverterTypeCollectibleRarity.write(value.`rarity`, buf)
-        FfiConverterTypeCollectibleSourceType.write(value.`sourceType`, buf)
-        FfiConverterString.write(value.`sourceTypeCode`, buf)
-        FfiConverterString.write(value.`sourceId`, buf)
-        FfiConverterOptionalString.write(value.`collectionId`, buf)
-        FfiConverterString.write(value.`lore`, buf)
-        FfiConverterLong.write(value.`xpReward`, buf)
-        FfiConverterLong.write(value.`coinReward`, buf)
-        FfiConverterOptionalString.write(value.`cosmeticItemId`, buf)
-        FfiConverterOptionalString.write(value.`worldHookId`, buf)
-        FfiConverterOptionalString.write(value.`worldAreaName`, buf)
-    }
-}
-
-data class CollectibleUnlockPlan (
-    var `collectible`: CollectibleDefinition,
-    var `rewardEvent`: RewardEventPlan
-) {
-    companion object
-}
-
-public object FfiConverterTypeCollectibleUnlockPlan: FfiConverterRustBuffer<CollectibleUnlockPlan> {
-    override fun read(buf: ByteBuffer): CollectibleUnlockPlan {
-        return CollectibleUnlockPlan(
-            FfiConverterTypeCollectibleDefinition.read(buf),
-            FfiConverterTypeRewardEventPlan.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: CollectibleUnlockPlan) = (
-        FfiConverterTypeCollectibleDefinition.allocationSize(value.`collectible`) +
-        FfiConverterTypeRewardEventPlan.allocationSize(value.`rewardEvent`)
-    )
-
-    override fun write(value: CollectibleUnlockPlan, buf: ByteBuffer) {
-        FfiConverterTypeCollectibleDefinition.write(value.`collectible`, buf)
-        FfiConverterTypeRewardEventPlan.write(value.`rewardEvent`, buf)
-    }
-}
-
-public object FfiConverterSequenceTypeMissionDefinition: FfiConverterRustBuffer<List<MissionDefinition>> {
-    override fun read(buf: ByteBuffer): List<MissionDefinition> {
-        val len = buf.getInt()
-        return List(len) { FfiConverterTypeMissionDefinition.read(buf) }
-    }
-    override fun allocationSize(value: List<MissionDefinition>): ULong =
-        4UL + value.sumOf { FfiConverterTypeMissionDefinition.allocationSize(it) }
-    override fun write(value: List<MissionDefinition>, buf: ByteBuffer) {
-        buf.putInt(value.size)
-        value.forEach { FfiConverterTypeMissionDefinition.write(it, buf) }
-    }
-}
-
-public object FfiConverterSequenceTypeMissionStatus: FfiConverterRustBuffer<List<MissionStatus>> {
-    override fun read(buf: ByteBuffer): List<MissionStatus> {
-        val len = buf.getInt()
-        return List(len) { FfiConverterTypeMissionStatus.read(buf) }
-    }
-    override fun allocationSize(value: List<MissionStatus>): ULong =
-        4UL + value.sumOf { FfiConverterTypeMissionStatus.allocationSize(it) }
-    override fun write(value: List<MissionStatus>, buf: ByteBuffer) {
-        buf.putInt(value.size)
-        value.forEach { FfiConverterTypeMissionStatus.write(it, buf) }
-    }
-}
-
-public object FfiConverterSequenceTypeConceptLessonDefinition: FfiConverterRustBuffer<List<ConceptLessonDefinition>> {
-    override fun read(buf: ByteBuffer): List<ConceptLessonDefinition> {
-        val len = buf.getInt()
-        return List(len) { FfiConverterTypeConceptLessonDefinition.read(buf) }
-    }
-    override fun allocationSize(value: List<ConceptLessonDefinition>): ULong =
-        4UL + value.sumOf { FfiConverterTypeConceptLessonDefinition.allocationSize(it) }
-    override fun write(value: List<ConceptLessonDefinition>, buf: ByteBuffer) {
-        buf.putInt(value.size)
-        value.forEach { FfiConverterTypeConceptLessonDefinition.write(it, buf) }
-    }
-}
-
-public object FfiConverterSequenceTypeAchievementCollectionDefinition: FfiConverterRustBuffer<List<AchievementCollectionDefinition>> {
-    override fun read(buf: ByteBuffer): List<AchievementCollectionDefinition> {
-        val len = buf.getInt()
-        return List(len) { FfiConverterTypeAchievementCollectionDefinition.read(buf) }
-    }
-    override fun allocationSize(value: List<AchievementCollectionDefinition>): ULong =
-        4UL + value.sumOf { FfiConverterTypeAchievementCollectionDefinition.allocationSize(it) }
-    override fun write(value: List<AchievementCollectionDefinition>, buf: ByteBuffer) {
-        buf.putInt(value.size)
-        value.forEach { FfiConverterTypeAchievementCollectionDefinition.write(it, buf) }
-    }
-}
-
-public object FfiConverterSequenceTypeCollectibleDefinition: FfiConverterRustBuffer<List<CollectibleDefinition>> {
-    override fun read(buf: ByteBuffer): List<CollectibleDefinition> {
-        val len = buf.getInt()
-        return List(len) { FfiConverterTypeCollectibleDefinition.read(buf) }
-    }
-    override fun allocationSize(value: List<CollectibleDefinition>): ULong =
-        4UL + value.sumOf { FfiConverterTypeCollectibleDefinition.allocationSize(it) }
-    override fun write(value: List<CollectibleDefinition>, buf: ByteBuffer) {
-        buf.putInt(value.size)
-        value.forEach { FfiConverterTypeCollectibleDefinition.write(it, buf) }
-    }
-}
-
-public object FfiConverterSequenceTypeCollectibleUnlockPlan: FfiConverterRustBuffer<List<CollectibleUnlockPlan>> {
-    override fun read(buf: ByteBuffer): List<CollectibleUnlockPlan> {
-        val len = buf.getInt()
-        return List(len) { FfiConverterTypeCollectibleUnlockPlan.read(buf) }
-    }
-    override fun allocationSize(value: List<CollectibleUnlockPlan>): ULong =
-        4UL + value.sumOf { FfiConverterTypeCollectibleUnlockPlan.allocationSize(it) }
-    override fun write(value: List<CollectibleUnlockPlan>, buf: ByteBuffer) {
-        buf.putInt(value.size)
-        value.forEach { FfiConverterTypeCollectibleUnlockPlan.write(it, buf) }
-    }
-}
-
 
 
 
@@ -3726,6 +3739,71 @@ public object FfiConverterTypeAchievementRarity: FfiConverterRustBuffer<Achievem
     override fun allocationSize(value: AchievementRarity) = 4UL
 
     override fun write(value: AchievementRarity, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+enum class CollectibleRarity {
+    
+    COMMON,
+    UNCOMMON,
+    RARE,
+    EPIC,
+    LEGENDARY;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCollectibleRarity: FfiConverterRustBuffer<CollectibleRarity> {
+    override fun read(buf: ByteBuffer) = try {
+        CollectibleRarity.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: CollectibleRarity) = 4UL
+
+    override fun write(value: CollectibleRarity, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+enum class CollectibleSourceType {
+    
+    COLLECTION,
+    LEVEL,
+    MISSION_CHALLENGE,
+    ACHIEVEMENT;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCollectibleSourceType: FfiConverterRustBuffer<CollectibleSourceType> {
+    override fun read(buf: ByteBuffer) = try {
+        CollectibleSourceType.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: CollectibleSourceType) = 4UL
+
+    override fun write(value: CollectibleSourceType, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
     }
 }
@@ -4003,76 +4081,83 @@ sealed class LucyException: kotlin.Exception() {
         override val message
             get() = "rate=${ `rate` }"
     }
-
+    
     class InvalidShopItem(
-
+        
         val `itemId`: kotlin.String
         ) : LucyException() {
         override val message
             get() = "itemId=${ `itemId` }"
     }
-
+    
     class ItemAlreadyOwned(
-
+        
         val `itemId`: kotlin.String
         ) : LucyException() {
         override val message
             get() = "itemId=${ `itemId` }"
     }
-
+    
     class InsufficientCoins(
-
-        val `available`: kotlin.Long,
-
+        
+        val `available`: kotlin.Long, 
+        
         val `required`: kotlin.Long
         ) : LucyException() {
         override val message
             get() = "available=${ `available` }, required=${ `required` }"
     }
-
+    
     class InvalidMission(
+        
         val `missionId`: kotlin.String
         ) : LucyException() {
         override val message
             get() = "missionId=${ `missionId` }"
     }
-
+    
     class MissionNotReady(
+        
         val `missionId`: kotlin.String
         ) : LucyException() {
         override val message
             get() = "missionId=${ `missionId` }"
     }
-
+    
     class MissionAlreadyClaimed(
+        
         val `claimKey`: kotlin.String
         ) : LucyException() {
         override val message
             get() = "claimKey=${ `claimKey` }"
     }
-
+    
     class InvalidLesson(
+        
         val `lessonId`: kotlin.String
         ) : LucyException() {
         override val message
             get() = "lessonId=${ `lessonId` }"
     }
-
+    
     class LessonAlreadyCompleted(
+        
         val `lessonId`: kotlin.String
         ) : LucyException() {
         override val message
             get() = "lessonId=${ `lessonId` }"
     }
-
+    
     class LessonAnswerIncorrect(
+        
         val `lessonId`: kotlin.String
         ) : LucyException() {
         override val message
             get() = "lessonId=${ `lessonId` }"
     }
-
+    
     class InvalidCollectible(
+        
         val `collectibleId`: kotlin.String
         ) : LucyException() {
         override val message
@@ -4329,43 +4414,53 @@ public object FfiConverterTypeLucyError : FfiConverterRustBuffer<LucyException> 
                 + FfiConverterString.allocationSize(value.`rate`)
             )
             is LucyException.InvalidShopItem -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`itemId`)
             )
             is LucyException.ItemAlreadyOwned -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`itemId`)
             )
             is LucyException.InsufficientCoins -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterLong.allocationSize(value.`available`)
                 + FfiConverterLong.allocationSize(value.`required`)
             )
             is LucyException.InvalidMission -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`missionId`)
             )
             is LucyException.MissionNotReady -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`missionId`)
             )
             is LucyException.MissionAlreadyClaimed -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`claimKey`)
             )
             is LucyException.InvalidLesson -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`lessonId`)
             )
             is LucyException.LessonAlreadyCompleted -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`lessonId`)
             )
             is LucyException.LessonAnswerIncorrect -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`lessonId`)
             )
             is LucyException.InvalidCollectible -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`collectibleId`)
             )
@@ -4558,6 +4653,38 @@ public object FfiConverterTypeLucyError : FfiConverterRustBuffer<LucyException> 
 
 
 
+
+enum class MissionCadence {
+    
+    INTRO,
+    DAILY,
+    WEEKLY,
+    CHALLENGE;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMissionCadence: FfiConverterRustBuffer<MissionCadence> {
+    override fun read(buf: ByteBuffer) = try {
+        MissionCadence.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: MissionCadence) = 4UL
+
+    override fun write(value: MissionCadence, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
 /**
  * Parameterizes Q4 / AUD-12 savings model pending owner confirmation.
  */
@@ -4653,6 +4780,38 @@ public object FfiConverterOptionalUByte: FfiConverterRustBuffer<kotlin.UByte?> {
         } else {
             buf.put(1)
             FfiConverterUByte.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalUInt: FfiConverterRustBuffer<kotlin.UInt?> {
+    override fun read(buf: ByteBuffer): kotlin.UInt? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterUInt.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.UInt?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterUInt.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.UInt?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterUInt.write(value, buf)
         }
     }
 }
@@ -4759,6 +4918,34 @@ public object FfiConverterOptionalTypeRewardEventPlan: FfiConverterRustBuffer<Re
 /**
  * @suppress
  */
+public object FfiConverterSequenceLong: FfiConverterRustBuffer<List<kotlin.Long>> {
+    override fun read(buf: ByteBuffer): List<kotlin.Long> {
+        val len = buf.getInt()
+        return List<kotlin.Long>(len) {
+            FfiConverterLong.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.Long>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterLong.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.Long>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterLong.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.String>> {
     override fun read(buf: ByteBuffer): List<kotlin.String> {
         val len = buf.getInt()
@@ -4781,27 +4968,30 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
     }
 }
 
+
+
+
 /**
  * @suppress
  */
-public object FfiConverterSequenceLong: FfiConverterRustBuffer<List<kotlin.Long>> {
-    override fun read(buf: ByteBuffer): List<kotlin.Long> {
+public object FfiConverterSequenceTypeAchievementCollectionDefinition: FfiConverterRustBuffer<List<AchievementCollectionDefinition>> {
+    override fun read(buf: ByteBuffer): List<AchievementCollectionDefinition> {
         val len = buf.getInt()
-        return List<kotlin.Long>(len) {
-            FfiConverterLong.read(buf)
+        return List<AchievementCollectionDefinition>(len) {
+            FfiConverterTypeAchievementCollectionDefinition.read(buf)
         }
     }
 
-    override fun allocationSize(value: List<kotlin.Long>): ULong {
+    override fun allocationSize(value: List<AchievementCollectionDefinition>): ULong {
         val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterLong.allocationSize(it) }.sum()
+        val sizeForItems = value.map { FfiConverterTypeAchievementCollectionDefinition.allocationSize(it) }.sum()
         return sizeForLength + sizeForItems
     }
 
-    override fun write(value: List<kotlin.Long>, buf: ByteBuffer) {
+    override fun write(value: List<AchievementCollectionDefinition>, buf: ByteBuffer) {
         buf.putInt(value.size)
         value.iterator().forEach {
-            FfiConverterLong.write(it, buf)
+            FfiConverterTypeAchievementCollectionDefinition.write(it, buf)
         }
     }
 }
@@ -4886,6 +5076,90 @@ public object FfiConverterSequenceTypeCategoryTotal: FfiConverterRustBuffer<List
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCategoryTotal.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCollectibleDefinition: FfiConverterRustBuffer<List<CollectibleDefinition>> {
+    override fun read(buf: ByteBuffer): List<CollectibleDefinition> {
+        val len = buf.getInt()
+        return List<CollectibleDefinition>(len) {
+            FfiConverterTypeCollectibleDefinition.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CollectibleDefinition>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCollectibleDefinition.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CollectibleDefinition>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCollectibleDefinition.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCollectibleUnlockPlan: FfiConverterRustBuffer<List<CollectibleUnlockPlan>> {
+    override fun read(buf: ByteBuffer): List<CollectibleUnlockPlan> {
+        val len = buf.getInt()
+        return List<CollectibleUnlockPlan>(len) {
+            FfiConverterTypeCollectibleUnlockPlan.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CollectibleUnlockPlan>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCollectibleUnlockPlan.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CollectibleUnlockPlan>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCollectibleUnlockPlan.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeConceptLessonDefinition: FfiConverterRustBuffer<List<ConceptLessonDefinition>> {
+    override fun read(buf: ByteBuffer): List<ConceptLessonDefinition> {
+        val len = buf.getInt()
+        return List<ConceptLessonDefinition>(len) {
+            FfiConverterTypeConceptLessonDefinition.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ConceptLessonDefinition>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeConceptLessonDefinition.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ConceptLessonDefinition>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeConceptLessonDefinition.write(it, buf)
         }
     }
 }
@@ -5064,6 +5338,90 @@ public object FfiConverterSequenceTypeGoalWithEntries: FfiConverterRustBuffer<Li
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeMissionDefinition: FfiConverterRustBuffer<List<MissionDefinition>> {
+    override fun read(buf: ByteBuffer): List<MissionDefinition> {
+        val len = buf.getInt()
+        return List<MissionDefinition>(len) {
+            FfiConverterTypeMissionDefinition.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<MissionDefinition>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeMissionDefinition.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<MissionDefinition>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMissionDefinition.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeMissionStatus: FfiConverterRustBuffer<List<MissionStatus>> {
+    override fun read(buf: ByteBuffer): List<MissionStatus> {
+        val len = buf.getInt()
+        return List<MissionStatus>(len) {
+            FfiConverterTypeMissionStatus.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<MissionStatus>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeMissionStatus.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<MissionStatus>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMissionStatus.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeMissionStep: FfiConverterRustBuffer<List<MissionStep>> {
+    override fun read(buf: ByteBuffer): List<MissionStep> {
+        val len = buf.getInt()
+        return List<MissionStep>(len) {
+            FfiConverterTypeMissionStep.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<MissionStep>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeMissionStep.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<MissionStep>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMissionStep.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeRewardEventPlan: FfiConverterRustBuffer<List<RewardEventPlan>> {
     override fun read(buf: ByteBuffer): List<RewardEventPlan> {
         val len = buf.getInt()
@@ -5112,7 +5470,16 @@ public object FfiConverterSequenceTypeTransactionRecord: FfiConverterRustBuffer<
             FfiConverterTypeTransactionRecord.write(it, buf)
         }
     }
+} fun `ffiAchievementCategoryLabel`(`code`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_achievement_category_label(
+        FfiConverterString.lower(`code`),_status)
 }
+    )
+    }
+    
+
     @Throws(LucyException::class) fun `ffiAddDays`(`isoDate`: kotlin.String, `deltaDays`: kotlin.Int): kotlin.String {
             return FfiConverterString.lift(
     uniffiRustCallWithError(LucyException) { _status ->
@@ -5146,6 +5513,42 @@ public object FfiConverterSequenceTypeTransactionRecord: FfiConverterRustBuffer<
             return FfiConverterSequenceTypeAchievementDefinition.lift(
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_all_achievements(
+        _status)
+}
+    )
+    }
+    
+ fun `ffiAllCollectibles`(): List<CollectibleDefinition> {
+            return FfiConverterSequenceTypeCollectibleDefinition.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_all_collectibles(
+        _status)
+}
+    )
+    }
+    
+ fun `ffiAllCollections`(): List<AchievementCollectionDefinition> {
+            return FfiConverterSequenceTypeAchievementCollectionDefinition.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_all_collections(
+        _status)
+}
+    )
+    }
+    
+ fun `ffiAllConceptLessons`(): List<ConceptLessonDefinition> {
+            return FfiConverterSequenceTypeConceptLessonDefinition.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_all_concept_lessons(
+        _status)
+}
+    )
+    }
+    
+ fun `ffiAllMissions`(): List<MissionDefinition> {
+            return FfiConverterSequenceTypeMissionDefinition.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_all_missions(
         _status)
 }
     )
@@ -5242,11 +5645,31 @@ public object FfiConverterSequenceTypeTransactionRecord: FfiConverterRustBuffer<
     }
     
 
+    @Throws(LucyException::class) fun `ffiEvaluateCollectibles`(`unlockedBadgeCodes`: List<kotlin.String>, `currentLevel`: kotlin.UInt, `claimedMissionKeys`: List<kotlin.String>, `unlockedCollectibleIds`: List<kotlin.String>, `localDate`: kotlin.String): List<CollectibleUnlockPlan> {
+            return FfiConverterSequenceTypeCollectibleUnlockPlan.lift(
+    uniffiRustCallWithError(LucyException) { _status ->
+    UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_evaluate_collectibles(
+        FfiConverterSequenceString.lower(`unlockedBadgeCodes`),FfiConverterUInt.lower(`currentLevel`),FfiConverterSequenceString.lower(`claimedMissionKeys`),FfiConverterSequenceString.lower(`unlockedCollectibleIds`),FfiConverterString.lower(`localDate`),_status)
+}
+    )
+    }
+    
+
     @Throws(LucyException::class) fun `ffiEvaluateGoalMilestones`(`goal`: GoalState, `entries`: List<GoalEntry>, `existingStates`: List<GoalMilestoneState>, `nowMs`: kotlin.Long): GoalMilestonePlan {
             return FfiConverterTypeGoalMilestonePlan.lift(
     uniffiRustCallWithError(LucyException) { _status ->
     UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_evaluate_goal_milestones(
         FfiConverterTypeGoalState.lower(`goal`),FfiConverterSequenceTypeGoalEntry.lower(`entries`),FfiConverterSequenceTypeGoalMilestoneState.lower(`existingStates`),FfiConverterLong.lower(`nowMs`),_status)
+}
+    )
+    }
+    
+
+    @Throws(LucyException::class) fun `ffiEvaluateMissions`(`input`: MissionEvaluationInput, `claimedKeys`: List<kotlin.String>): List<MissionStatus> {
+            return FfiConverterSequenceTypeMissionStatus.lift(
+    uniffiRustCallWithError(LucyException) { _status ->
+    UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_evaluate_missions(
+        FfiConverterTypeMissionEvaluationInput.lower(`input`),FfiConverterSequenceString.lower(`claimedKeys`),_status)
 }
     )
     }
@@ -5280,6 +5703,16 @@ public object FfiConverterSequenceTypeTransactionRecord: FfiConverterRustBuffer<
     )
     }
     
+
+    @Throws(LucyException::class) fun `ffiIsoWeekKey`(`localDate`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(LucyException) { _status ->
+    UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_iso_week_key(
+        FfiConverterString.lower(`localDate`),_status)
+}
+    )
+    }
+    
  fun `ffiLevelInfo`(`totalXp`: kotlin.Long): LevelInfo {
             return FfiConverterTypeLevelInfo.lift(
     uniffiRustCall() { _status ->
@@ -5305,6 +5738,16 @@ public object FfiConverterSequenceTypeTransactionRecord: FfiConverterRustBuffer<
     uniffiRustCallWithError(LucyException) { _status ->
     UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_parse_positive_money(
         FfiConverterString.lower(`input`),FfiConverterString.lower(`currencyCode`),_status)
+}
+    )
+    }
+    
+
+    @Throws(LucyException::class) fun `ffiPlanCoinPurchase`(`itemId`: kotlin.String, `priceCoins`: kotlin.Long, `currentBalance`: kotlin.Long, `alreadyOwned`: kotlin.Boolean, `localDate`: kotlin.String): CoinPurchasePlan {
+            return FfiConverterTypeCoinPurchasePlan.lift(
+    uniffiRustCallWithError(LucyException) { _status ->
+    UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_plan_coin_purchase(
+        FfiConverterString.lower(`itemId`),FfiConverterLong.lower(`priceCoins`),FfiConverterLong.lower(`currentBalance`),FfiConverterBoolean.lower(`alreadyOwned`),FfiConverterString.lower(`localDate`),_status)
 }
     )
     }
@@ -5380,6 +5823,16 @@ public object FfiConverterSequenceTypeTransactionRecord: FfiConverterRustBuffer<
     }
     
 
+    @Throws(LucyException::class) fun `ffiPlanLessonCompletion`(`lessonId`: kotlin.String, `selectedOptionIndex`: kotlin.UInt, `localDate`: kotlin.String, `completedLessonIds`: List<kotlin.String>): LessonCompletionPlan {
+            return FfiConverterTypeLessonCompletionPlan.lift(
+    uniffiRustCallWithError(LucyException) { _status ->
+    UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_plan_lesson_completion(
+        FfiConverterString.lower(`lessonId`),FfiConverterUInt.lower(`selectedOptionIndex`),FfiConverterString.lower(`localDate`),FfiConverterSequenceString.lower(`completedLessonIds`),_status)
+}
+    )
+    }
+    
+
     @Throws(LucyException::class) fun `ffiPlanLevelUpRewards`(`fromLevel`: kotlin.UInt, `toLevel`: kotlin.UInt, `localDate`: kotlin.String): List<RewardEventPlan> {
             return FfiConverterSequenceTypeRewardEventPlan.lift(
     uniffiRustCallWithError(LucyException) { _status ->
@@ -5389,6 +5842,15 @@ public object FfiConverterSequenceTypeTransactionRecord: FfiConverterRustBuffer<
     )
     }
     
+
+    @Throws(LucyException::class) fun `ffiPlanMissionClaim`(`missionId`: kotlin.String, `input`: MissionEvaluationInput, `claimedKeys`: List<kotlin.String>): MissionClaimPlan {
+            return FfiConverterTypeMissionClaimPlan.lift(
+    uniffiRustCallWithError(LucyException) { _status ->
+    UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_plan_mission_claim(
+        FfiConverterString.lower(`missionId`),FfiConverterTypeMissionEvaluationInput.lower(`input`),FfiConverterSequenceString.lower(`claimedKeys`),_status)
+}
+    )
+    }
     
 
     @Throws(LucyException::class) fun `ffiPlanOnboardingBonus`(`localDate`: kotlin.String): RewardEventPlan {
@@ -5411,16 +5873,6 @@ public object FfiConverterSequenceTypeTransactionRecord: FfiConverterRustBuffer<
     }
     
 
-    @Throws(LucyException::class) fun `ffiPlanCoinPurchase`(`itemId`: kotlin.String, `priceCoins`: kotlin.Long, `currentBalance`: kotlin.Long, `alreadyOwned`: kotlin.Boolean, `localDate`: kotlin.String): CoinPurchasePlan {
-            return FfiConverterTypeCoinPurchasePlan.lift(
-    uniffiRustCallWithError(LucyException) { _status ->
-    UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_plan_coin_purchase(
-        FfiConverterString.lower(`itemId`),FfiConverterLong.lower(`priceCoins`),FfiConverterLong.lower(`currentBalance`),FfiConverterBoolean.lower(`alreadyOwned`),FfiConverterString.lower(`localDate`),_status)
-}
-    )
-    }
-
-
     @Throws(LucyException::class) fun `ffiPlanWithdrawal`(`goal`: GoalState, `entries`: List<GoalEntry>, `entryId`: kotlin.String, `amountInput`: kotlin.String, `note`: kotlin.String?, `occurredAtMs`: kotlin.Long): GoalMutationPlan {
             return FfiConverterTypeGoalMutationPlan.lift(
     uniffiRustCallWithError(LucyException) { _status ->
@@ -5429,7 +5881,7 @@ public object FfiConverterSequenceTypeTransactionRecord: FfiConverterRustBuffer<
 }
     )
     }
-
+    
 
     @Throws(LucyException::class) fun `ffiSummarizeCoinLedger`(`coinDeltas`: List<kotlin.Long>): CoinBalanceSummary {
             return FfiConverterTypeCoinBalanceSummary.lift(
@@ -5497,112 +5949,6 @@ public object FfiConverterSequenceTypeTransactionRecord: FfiConverterRustBuffer<
 }
     )
     }
+    
 
-    @Throws(LucyException::class) fun `ffiIsoWeekKey`(`localDate`: kotlin.String): kotlin.String {
-        return FfiConverterString.lift(
-            uniffiRustCallWithError(LucyException) { _status ->
-                UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_iso_week_key(
-                    FfiConverterString.lower(`localDate`),
-                    _status,
-                )
-            }
-        )
-    }
-
-    fun `ffiAllMissions`(): List<MissionDefinition> {
-        return FfiConverterSequenceTypeMissionDefinition.lift(
-            uniffiRustCall() { _status ->
-                UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_all_missions(_status)
-            }
-        )
-    }
-
-    @Throws(LucyException::class) fun `ffiEvaluateMissions`(`input`: MissionEvaluationInput, `claimedKeys`: List<kotlin.String>): List<MissionStatus> {
-        return FfiConverterSequenceTypeMissionStatus.lift(
-            uniffiRustCallWithError(LucyException) { _status ->
-                UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_evaluate_missions(
-                    FfiConverterTypeMissionEvaluationInput.lower(`input`),
-                    FfiConverterSequenceString.lower(`claimedKeys`),
-                    _status,
-                )
-            }
-        )
-    }
-
-    @Throws(LucyException::class) fun `ffiPlanMissionClaim`(`missionId`: kotlin.String, `input`: MissionEvaluationInput, `claimedKeys`: List<kotlin.String>): MissionClaimPlan {
-        return FfiConverterTypeMissionClaimPlan.lift(
-            uniffiRustCallWithError(LucyException) { _status ->
-                UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_plan_mission_claim(
-                    FfiConverterString.lower(`missionId`),
-                    FfiConverterTypeMissionEvaluationInput.lower(`input`),
-                    FfiConverterSequenceString.lower(`claimedKeys`),
-                    _status,
-                )
-            }
-        )
-    }
-
-    fun `ffiAllConceptLessons`(): List<ConceptLessonDefinition> {
-        return FfiConverterSequenceTypeConceptLessonDefinition.lift(
-            uniffiRustCall() { _status ->
-                UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_all_concept_lessons(_status)
-            }
-        )
-    }
-
-    @Throws(LucyException::class) fun `ffiPlanLessonCompletion`(`lessonId`: kotlin.String, `selectedOptionIndex`: kotlin.UInt, `localDate`: kotlin.String, `completedLessonIds`: List<kotlin.String>): LessonCompletionPlan {
-        return FfiConverterTypeLessonCompletionPlan.lift(
-            uniffiRustCallWithError(LucyException) { _status ->
-                UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_plan_lesson_completion(
-                    FfiConverterString.lower(`lessonId`),
-                    FfiConverterUInt.lower(`selectedOptionIndex`),
-                    FfiConverterString.lower(`localDate`),
-                    FfiConverterSequenceString.lower(`completedLessonIds`),
-                    _status,
-                )
-            }
-        )
-    }
-
-    fun `ffiAchievementCategoryLabel`(`code`: kotlin.String): kotlin.String {
-        return FfiConverterString.lift(
-            uniffiRustCall() { _status ->
-                UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_achievement_category_label(
-                    FfiConverterString.lower(`code`),
-                    _status,
-                )
-            }
-        )
-    }
-
-    fun `ffiAllCollections`(): List<AchievementCollectionDefinition> {
-        return FfiConverterSequenceTypeAchievementCollectionDefinition.lift(
-            uniffiRustCall() { _status ->
-                UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_all_collections(_status)
-            }
-        )
-    }
-
-    fun `ffiAllCollectibles`(): List<CollectibleDefinition> {
-        return FfiConverterSequenceTypeCollectibleDefinition.lift(
-            uniffiRustCall() { _status ->
-                UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_all_collectibles(_status)
-            }
-        )
-    }
-
-    @Throws(LucyException::class) fun `ffiEvaluateCollectibles`(`unlockedBadgeCodes`: List<kotlin.String>, `currentLevel`: kotlin.UInt, `claimedMissionKeys`: List<kotlin.String>, `unlockedCollectibleIds`: List<kotlin.String>, `localDate`: kotlin.String): List<CollectibleUnlockPlan> {
-        return FfiConverterSequenceTypeCollectibleUnlockPlan.lift(
-            uniffiRustCallWithError(LucyException) { _status ->
-                UniffiLib.INSTANCE.uniffi_lucy_core_fn_func_ffi_evaluate_collectibles(
-                    FfiConverterSequenceString.lower(`unlockedBadgeCodes`),
-                    FfiConverterUInt.lower(`currentLevel`),
-                    FfiConverterSequenceString.lower(`claimedMissionKeys`),
-                    FfiConverterSequenceString.lower(`unlockedCollectibleIds`),
-                    FfiConverterString.lower(`localDate`),
-                    _status,
-                )
-            }
-        )
-    }
 

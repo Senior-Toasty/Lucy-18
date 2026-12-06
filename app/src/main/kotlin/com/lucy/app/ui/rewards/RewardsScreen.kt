@@ -23,7 +23,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -64,11 +66,22 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lucy.app.core.analytics.LucyDashboardAdvisor
+import com.lucy.app.core.analytics.LucyExpression
 import com.lucy.app.core.error.AppError
 import com.lucy.app.core.error.AppResult
 import com.lucy.app.core.time.DateLabelFormatter
 import com.lucy.app.data.local.RewardEventEntity
+import com.lucy.app.MainUiState
 import com.lucy.app.ui.components.CoinBalanceChip
+import com.lucy.app.ui.components.Lucy2
+import com.lucy.app.ui.components.Lucy2AppShellHeader
+import com.lucy.app.ui.components.Lucy2Card
+import com.lucy.app.ui.components.Lucy2Chip
+import com.lucy.app.ui.components.Lucy2PrimaryButton
+import com.lucy.app.ui.components.Lucy2SecondaryButton
+import com.lucy.app.ui.components.Lucy2SectionHeader
+import com.lucy.app.ui.components.Lucy2StatusPill
+import com.lucy.app.ui.components.Lucy2TextButton
 import com.lucy.app.ui.components.LucyAnimatedProgressBar
 import com.lucy.app.ui.components.LucyDimens
 import com.lucy.app.ui.components.LucyErrorState
@@ -105,6 +118,13 @@ import uniffi.lucy_core.MissionStatus
 fun RewardsScreen(
     onOpenDailyClaim: () -> Unit,
     onOpenMascotStudio: (() -> Unit)? = null,
+    shellState: MainUiState.Ready? = null,
+    onOpenCurrency: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+    onToggleTheme: () -> Unit = {},
+    onOpenAnalytics: () -> Unit = {},
+    onOpenGoals: () -> Unit = {},
+    onOpenTransactions: () -> Unit = {},
     viewModel: RewardsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -136,6 +156,13 @@ fun RewardsScreen(
                 onClaimMission = viewModel::claimMission,
                 onCompleteLesson = viewModel::completeLesson,
                 onDismissActionMessages = viewModel::dismissActionMessages,
+                shellState = shellState,
+                onOpenCurrency = onOpenCurrency,
+                onOpenSettings = onOpenSettings,
+                onToggleTheme = onToggleTheme,
+                onOpenAnalytics = onOpenAnalytics,
+                onOpenGoals = onOpenGoals,
+                onOpenTransactions = onOpenTransactions,
             )
         }
     }
@@ -159,6 +186,13 @@ internal fun RewardsContent(
         AppResult.Failure(AppError.Validation("Lesson handler unavailable"))
     },
     onDismissActionMessages: () -> Unit = {},
+    shellState: MainUiState.Ready? = null,
+    onOpenCurrency: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+    onToggleTheme: () -> Unit = {},
+    onOpenAnalytics: () -> Unit = {},
+    onOpenGoals: () -> Unit = {},
+    onOpenTransactions: () -> Unit = {},
 ) {
     val streak = state.streakEvaluation
     val semantic = LocalLucySemanticColors.current
@@ -178,7 +212,23 @@ internal fun RewardsContent(
         ),
         verticalArrangement = Arrangement.spacedBy(LucyDimens.SectionGap),
     ) {
-        item(key = "rewards_header") {
+        if (shellState != null) {
+            item(key = "lucy_shell_header") {
+                Lucy2AppShellHeader(
+                    greeting = shellState.companionBrief?.greeting
+                        ?: greetingFor(shellState.hourOfDay, shellState.profile?.displayName),
+                    level = shellState.levelInfo?.level?.toInt() ?: 1,
+                    coins = shellState.totalCoins,
+                    currency = shellState.activeCurrency,
+                    expression = shellState.companionBrief?.expression ?: LucyExpression.HAPPY,
+                    onProfileClick = onOpenSettings,
+                    onCurrencyClick = onOpenCurrency,
+                    onToggleTheme = onToggleTheme,
+                )
+            }
+        }
+
+        item(key = "lucy_hero") {
             val activeThemeId = LocalThemeSpec.current.id
             val headerExpression = remember(streak.effectiveCurrentStreak, streak.canClaimToday, state.unlockedCount) {
                 LucyDashboardAdvisor.expressionForRewardsHeader(
@@ -187,44 +237,197 @@ internal fun RewardsContent(
                     unlockedCount = state.unlockedCount,
                 )
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Lucy2Card(contentPadding = PaddingValues(20.dp)) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = tonal.cardElevated,
-                        shadowElevation = if (isDark) 0.dp else 2.dp,
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(modifier = Modifier.padding(4.dp)) {
-                            LucyCustomizedMascot(
-                                expression = headerExpression,
-                                themeId = activeThemeId,
-                                size = 48.dp,
-                                allowPreferredMoodOverride = true,
+                        Surface(shape = CircleShape, color = tonal.containerLow, modifier = Modifier.size(72.dp)) {
+                            Box(contentAlignment = Alignment.Center) {
+                                LucyCustomizedMascot(
+                                    expression = headerExpression,
+                                    themeId = activeThemeId,
+                                    size = 64.dp,
+                                    allowPreferredMoodOverride = true,
+                                )
+                            }
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "Lucy",
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = "Level ${state.levelInfo.level} · ${state.levelInfo.title}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = "Progression & Rewards",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            text = "${state.unlockedCount} of ${state.totalBadgesCount} badges unlocked",
-                            style = MaterialTheme.typography.bodySmall.tabular(),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Lucy2StatusPill(
+                        text = "Ready to help",
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Lucy2StatusPill(
+                        text = "${state.totalCoins} coins",
+                        containerColor = tonal.containerLow,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Lucy2StatusPill(
+                        text = "${streak.effectiveCurrentStreak.toInt()}-day streak",
+                        containerColor = tonal.containerLow,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+
+        item(key = "lucy_try_asking") {
+            Lucy2Card(contentPadding = PaddingValues(16.dp)) {
+                Text(
+                    text = "Try asking",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(8.dp))
+                SuggestionRow("How much did I spend this month?", onOpenAnalytics)
+                SuggestionRow("Am I on track for my goals?", onOpenGoals)
+                SuggestionRow("Where did my money go recently?", onOpenTransactions)
+            }
+        }
+
+        item(key = "lucy_mood") {
+            Lucy2Card(contentPadding = PaddingValues(16.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("How I'm feeling", style = MaterialTheme.typography.titleMedium)
+                    Lucy2TextButton(
+                        label = "Customize",
+                        onClick = { onOpenMascotStudio?.invoke() },
+                        enabled = onOpenMascotStudio != null,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf("Happy", "Curious", "Calm", "Proud").forEach { mood ->
+                        Lucy2Chip(
+                            label = mood,
+                            selected = mood == "Happy",
+                            onClick = { onOpenMascotStudio?.invoke() },
+                            modifier = Modifier.weight(1f),
                         )
                     }
                 }
-                CoinBalanceChip(coins = state.totalCoins)
+            }
+        }
+
+        item(key = "lucy_memories") {
+            val briefItems = shellState?.companionBrief?.items.orEmpty().take(3)
+            Lucy2Card(contentPadding = PaddingValues(16.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Recent memories", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = "On-device",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                if (briefItems.isEmpty()) {
+                    Text(
+                        text = "Nothing recorded yet. Your transactions and goal updates will appear here.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    briefItems.forEachIndexed { index, item ->
+                        if (index > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(1.dp)
+                                    .background(tonal.hairline.copy(alpha = 0.4f)),
+                            )
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .padding(top = 4.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary),
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = item.title,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = item.message,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(
+                        imageVector = Icons.Filled.Lock,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = "Everything is kept on this device.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+
+        item(key = "lucy_boundaries") {
+            Lucy2Card(tonal = true, contentPadding = PaddingValues(16.dp)) {
+                Text(
+                    text = "\u201CI can explain what your recorded numbers show. I will never move money, and I will never pretend to know something you haven't logged.\u201D",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Lucy's boundaries",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
         }
 
@@ -1824,3 +2027,41 @@ private fun CollectibleShowcaseCard(
     }
 }
 
+
+
+@Composable
+private fun SuggestionRow(text: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = Lucy2.TouchTarget)
+            .clip(RoundedCornerShape(Lucy2.RadiusInput))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Icon(
+            imageVector = Icons.Filled.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+private fun greetingFor(hour: Int, name: String?): String = buildString {
+    append(
+        when (hour) {
+            in 5..11 -> "Good morning"
+            in 12..17 -> "Good afternoon"
+            else -> "Good evening"
+        },
+    )
+    val trimmed = name?.trim().orEmpty()
+    if (trimmed.isNotEmpty()) append(", $trimmed")
+}

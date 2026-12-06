@@ -2,9 +2,12 @@ package com.lucy.app.ui.goals
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,6 +62,15 @@ import com.lucy.app.ui.components.CreateEditGoalSheet
 import com.lucy.app.ui.components.EditGoalEntrySheet
 import com.lucy.app.ui.components.GoalMilestonesDetailCard
 import com.lucy.app.ui.components.GoalStyleCatalog
+import com.lucy.app.ui.components.Lucy2
+import com.lucy.app.ui.components.Lucy2Card
+import com.lucy.app.ui.components.Lucy2Header
+import com.lucy.app.ui.components.Lucy2Money
+import com.lucy.app.ui.components.Lucy2PrimaryButton
+import com.lucy.app.ui.components.Lucy2ProgressBar
+import com.lucy.app.ui.components.Lucy2SecondaryButton
+import com.lucy.app.ui.components.Lucy2SectionHeader
+import com.lucy.app.ui.components.Lucy2StatusPill
 import com.lucy.app.ui.components.LucyDimens
 import com.lucy.app.ui.components.LucyErrorState
 import com.lucy.app.ui.components.LucyFeedbackBanner
@@ -69,6 +81,7 @@ import com.lucy.app.ui.components.LucyLoadingState
 import com.lucy.app.ui.components.LucySectionHeader
 import com.lucy.app.ui.components.LucyStatusTag
 import com.lucy.app.ui.theme.LocalDarkTheme
+import com.lucy.app.ui.theme.LucyMono
 import com.lucy.app.ui.theme.LocalLucySemanticColors
 import com.lucy.app.ui.theme.LocalLucyTonalColors
 import com.lucy.app.ui.theme.tabular
@@ -176,74 +189,106 @@ fun GoalDetailContent(
             .fillMaxSize()
             .testTag("goal_detail_list"),
         contentPadding = PaddingValues(
-            horizontal = LucyDimens.ScreenHorizontal,
-            vertical = LucyDimens.ScreenVertical,
+            start = LucyDimens.ScreenHorizontal,
+            end = LucyDimens.ScreenHorizontal,
+            top = LucyDimens.ScreenVertical,
+            bottom = 96.dp,
         ),
                 verticalArrangement = Arrangement.spacedBy(LucyDimens.SectionGap),
             ) {
+                item(key = "goal_detail_header") {
+                    Lucy2Header(title = goal.name, onBack = onNavigateBack)
+                }
+
                 item {
-                    LucyHeroSurface(accentColor = accent) {
+                    Lucy2Card(contentPadding = PaddingValues(24.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            CircularProgressRing(
-                                progressBps = summary.progressBps.toInt(),
-                                accentColor = accent,
-                                icon = iconOption.icon,
-                                goalName = goal.name,
-                                size = 80.dp,
-                                strokeWidth = 8.dp,
-                            )
-                            Column(
+                            Row(
                                 modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(
-                                    text = goal.name,
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                                Text(
-                                    text = "$savedText of $targetText",
-                                    style = MaterialTheme.typography.titleMedium.tabular(),
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                                Text(
-                                    text = when {
-                                        isArchived -> "Archived (ledger preserved)"
-                                        summary.isOverfunded -> {
-                                            val over = CurrencyFormatter.formatMinor(
-                                                summary.overfundedMinor,
-                                                goal.currency,
-                                                state.currencies,
-                                            )
-                                            "Completed · +$over above target"
-                                        }
-                                        summary.remainingMinor == 0L -> "Target reached!"
-                                        else -> "$remainingText remaining"
-                                    },
-                                    style = MaterialTheme.typography.bodySmall.tabular(),
-                                    color = if (summary.remainingMinor == 0L && !isArchived) {
-                                        semanticColors.income
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                )
-                                if (!goal.deadlineDate.isNullOrBlank()) {
-                                    val isUrgent = state.paceEstimate?.urgency == GoalDeadlineUrgency.OVERDUE ||
-                                        state.paceEstimate?.urgency == GoalDeadlineUrgency.DUE_TODAY
-                                    LucyStatusTag(
-                                        text = "${DateLabelFormatter.formatReadableDate(goal.deadlineDate)} · ${DateLabelFormatter.deadlineStatusLabel(goal.deadlineDate, state.todayIsoDate)}",
-                                        containerColor = (if (isUrgent) semanticColors.warning else accent).copy(alpha = 0.14f),
-                                        contentColor = if (isUrgent) semanticColors.warning else accent,
+                                Surface(
+                                    shape = RoundedCornerShape(Lucy2.RadiusTile),
+                                    color = accent.copy(alpha = 0.14f),
+                                    modifier = Modifier.size(64.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(iconOption.icon, contentDescription = null, tint = accent, modifier = Modifier.size(30.dp))
+                                    }
+                                }
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = goal.name,
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = goal.deadlineDate?.let {
+                                            "Target date: ${DateLabelFormatter.formatReadableDate(it)}"
+                                        } ?: "No target date",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
+                            }
+                            Lucy2StatusPill(
+                                text = "${summary.progressPercent}%",
+                                containerColor = tonal.containerLow,
+                                contentColor = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+
+                        Spacer(Modifier.height(16.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.Bottom,
+                        ) {
+                            Lucy2Money(text = savedText, large = true)
+                            Text(
+                                text = "of $targetText",
+                                style = LucyMono.Small,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Lucy2ProgressBar(
+                            progress = (summary.progressBps.toInt().coerceIn(0, 10_000)) / 10_000f,
+                            color = accent,
+                            height = 12.dp,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = if (isArchived) "Archived (ledger preserved)"
+                                else "$remainingText remaining",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            val weeks = state.paceEstimate?.estimatedWeeklyNeededMinor
+                                ?.takeIf { it > 0L }
+                                ?.let { (summary.remainingMinor + it - 1) / it }
+                            if (weeks != null) {
+                                Text(
+                                    text = "Est. $weeks ${if (weeks == 1L) "week" else "weeks"} left",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
                         }
 
                         if (!goal.description.isNullOrBlank()) {
+                            Spacer(Modifier.height(8.dp))
                             Text(
                                 text = goal.description,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -252,92 +297,51 @@ fun GoalDetailContent(
                         }
 
                         if (!isArchived) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Button(
+                            Spacer(Modifier.height(16.dp))
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Lucy2PrimaryButton(
+                                    label = "Add money",
                                     onClick = {
                                         bannerError = null
                                         showContribute = true
                                     },
-                                    shape = RoundedCornerShape(LucyDimens.InputRadius),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                                ) {
-                                    Text("Contribute")
-                                }
-                                OutlinedButton(
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Lucy2SecondaryButton(
+                                    label = "Withdraw",
+                                    enabled = summary.balanceMinor > 0L,
                                     onClick = {
                                         bannerError = null
                                         showWithdraw = true
                                     },
-                                    enabled = summary.balanceMinor > 0L,
-                                    shape = RoundedCornerShape(LucyDimens.InputRadius),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                                ) {
-                                    Text("Withdraw")
-                                }
+                                    modifier = Modifier.weight(1f),
+                                )
                             }
                         }
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            OutlinedButton(
+                        Spacer(Modifier.height(8.dp))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Lucy2SecondaryButton(
+                                label = "Edit goal",
                                 onClick = {
                                     bannerError = null
                                     showEditGoal = true
                                 },
-                                shape = RoundedCornerShape(LucyDimens.InputRadius),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Edit,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Text("Edit Goal", modifier = Modifier.padding(start = 6.dp))
-                            }
-                            OutlinedButton(
+                                modifier = Modifier.weight(1f),
+                            )
+                            Lucy2SecondaryButton(
+                                label = if (isArchived) "Restore" else "Archive",
                                 onClick = {
                                     scope.launch {
-                                        val res = if (isArchived) {
-                                            onRestoreGoal()
-                                        } else {
-                                            onArchiveGoal()
-                                        }
+                                        val res = if (isArchived) onRestoreGoal() else onArchiveGoal()
                                         when (res) {
                                             is AppResult.Success -> bannerError = null
                                             is AppResult.Failure -> bannerError = res.error.userMessage
                                         }
                                     }
                                 },
-                                shape = RoundedCornerShape(LucyDimens.InputRadius),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
-                            ) {
-                                Icon(
-                                    imageVector = if (isArchived) Icons.Outlined.Restore else Icons.Outlined.Archive,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Text(
-                                    text = if (isArchived) "Restore" else "Archive",
-                                    modifier = Modifier.padding(start = 6.dp),
-                                )
-                            }
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
                 }
@@ -378,9 +382,9 @@ fun GoalDetailContent(
                 }
 
                 item {
-                    LucySectionHeader(
-                        title = "Ledger History (${detail.entries.size})",
-                        subtitle = if (isArchived) "Preserved read-only while archived" else null,
+                    Lucy2SectionHeader(
+                        title = "Contribution history",
+                        subtitle = if (isArchived) "Preserved read-only while archived" else "${detail.entries.size} recorded",
                     )
                 }
 
@@ -608,7 +612,7 @@ fun GoalDetailContent(
                     title = { Text("Delete \"${goal.name}\"?") },
                     text = {
                         Text(
-                            "This permanently deletes this goal, its $savedText goal balance, and ${detail.entries.size} ledger entries. Regular transactions and previously earned XP or coins stay untouched.",
+                            "This removes the goal and its milestone history. Your recorded transactions ($savedText) will remain untouched in your balance.",
                         )
                     },
                     confirmButton = {
@@ -640,7 +644,7 @@ fun GoalDetailContent(
                                 .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                                 .testTag("confirm_delete_goal_button"),
                         ) {
-                            Text(if (isDeletingGoal) "Deleting…" else "Delete Goal")
+                            Text(if (isDeletingGoal) "Deleting…" else "Delete goal")
                         }
                     },
                     dismissButton = {
@@ -649,7 +653,7 @@ fun GoalDetailContent(
                             onClick = { showDeleteGoalDialog = false },
                             modifier = Modifier.defaultMinSize(minHeight = LucyDimens.MinTouchTarget),
                         ) {
-                            Text("Cancel")
+                            Text("Keep goal")
                         }
                     },
                 )

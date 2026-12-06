@@ -337,6 +337,8 @@ class Phase8MascotUiTest {
             }
         }
 
+        composeRule.onNodeWithTag("rewards_list")
+            .performScrollToNode(hasTestTag("rewards_open_mascot_studio_button"))
         composeRule.onNodeWithTag("rewards_open_mascot_studio_button")
             .assertHeightIsAtLeast(48.dp)
             .performClick()

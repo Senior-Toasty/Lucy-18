@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -170,10 +171,15 @@ class Phase3NavigationUiTest {
         composeRule.onNodeWithTag("nav_drag_handle_goals").performScrollTo().performTouchInput {
             swipeUp(startY = centerY, endY = centerY - 220f, durationMillis = 250L)
         }
-        composeRule.onNodeWithTag("nav_move_up_analytics").performScrollTo().performClick()
+        composeRule.onNodeWithTag("nav_move_up_analytics")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithTag("nav_move_up_analytics")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithTag("nav_move_feedback").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("nav_item_card_analytics").assertIsSelected()
-        composeRule.onNodeWithTag("nav_move_feedback").assertIsDisplayed()
-        composeRule.onNode(hasText("Moved Analytics up to #", substring = true)).assertIsDisplayed()
+        composeRule.onNode(hasText("Moved Insights up to #", substring = true)).performScrollTo().assertIsDisplayed()
 
         // Save layout and verify clear save feedback banner
         composeRule.onNodeWithTag("nav_save_button").performScrollTo().performClick()
@@ -261,8 +267,7 @@ class Phase3NavigationUiTest {
 
         composeRule.onNodeWithTag("nav_visibility_switch_goals").performScrollTo().performClick()
         composeRule.onNodeWithTag("nav_visibility_switch_rewards").performScrollTo().performClick()
-        // Move Analytics (index 3) up twice to index 1 (right after Home)
-        composeRule.onNodeWithTag("nav_move_up_analytics").performScrollTo().performClick()
+        // Move Analytics up once so it sits right after Home
         composeRule.onNodeWithTag("nav_move_up_analytics").performScrollTo().performClick()
         composeRule.onNodeWithTag("nav_save_button").performScrollTo().performClick()
         composeRule.onNodeWithText("Navigation preferences saved.").assertIsDisplayed()
@@ -297,6 +302,8 @@ class Phase3NavigationUiTest {
         composeRule.onNodeWithTag("bottom_nav_transactions").performClick()
         composeRule.onNodeWithTag("dest_transactions").assertIsDisplayed()
         composeRule.onNodeWithTag("bottom_nav_home").performClick()
+        composeRule.onNodeWithTag("home_dashboard_list")
+            .performScrollToNode(hasText("Total Saved (Active Goals)"))
         composeRule.onNodeWithText("Total Saved (Active Goals)").assertIsDisplayed()
 
         // Deep link directly to a HIDDEN destination (Rewards) and then another deep link (GoalDetail)
@@ -544,9 +551,11 @@ class Phase3NavigationUiTest {
             }
         }
 
-        // 1. Tapping Transactions from Home's Recent Transactions "View all" opens Transactions, not Analytics.
+        // 1. Tapping Transactions from Home's Recent Transactions "See all" opens Transactions, not Analytics.
         composeRule.onNodeWithTag("home_dashboard_list").performScrollToNode(hasText("Recent Transactions (0)"))
-        composeRule.onNodeWithText("View all").performClick()
+        composeRule.onNodeWithTag("home_recent_see_all")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onNodeWithTag("dest_transactions").assertIsDisplayed()
         composeRule.onAllNodesWithTag("dest_analytics").assertCountEquals(0)
 
@@ -566,7 +575,7 @@ class Phase3NavigationUiTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Add Transaction").assertIsDisplayed()
         composeRule.onAllNodes(hasText("New Savings Goal")).assertCountEquals(0)
-        composeRule.onNodeWithText("Amount (US$ · USD)").performTextInput("10")
+        composeRule.onNodeWithTag("txn_amount_input").performTextInput("10")
         composeRule.onNodeWithText("Save Transaction").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.waitUntil(timeoutMillis = 3_000L) { addTxnCalled }
         composeRule.waitForIdle()
@@ -575,7 +584,7 @@ class Phase3NavigationUiTest {
         // 4. On Goals tab, duplicate "New Goal" header button and "Create First Goal" empty CTA are removed;
         // global + FAB opens CreateEditGoalSheet and creates + views + manages goal cleanly.
         composeRule.onNodeWithTag("bottom_nav_goals").performClick()
-        composeRule.onNodeWithText("Savings Goals").assertIsDisplayed()
+        composeRule.onNodeWithText("Financial goals").assertIsDisplayed()
         composeRule.onAllNodes(hasText("New Goal")).assertCountEquals(0)
         composeRule.onAllNodes(hasText("Create First Goal")).assertCountEquals(0)
 
@@ -591,15 +600,21 @@ class Phase3NavigationUiTest {
             composeRule.onAllNodes(hasText("New Savings Goal")).fetchSemanticsNodes().isEmpty()
         }
 
+        composeRule.onNodeWithTag("goals_lazy_column")
+            .performScrollToNode(hasText("Emergency Fund"))
         composeRule.onNodeWithText("Emergency Fund").assertIsDisplayed()
-        composeRule.onNodeWithText("Contribute").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("goals_lazy_column").performScrollToNode(hasTestTag("goal_quick_add"))
+        composeRule.onAllNodesWithTag("goal_quick_add")[0].performClick()
         composeRule.onNodeWithText("Contribute to Emergency Fund").assertIsDisplayed()
-        composeRule.onNodeWithText("Amount (US$ · USD)").performTextInput("100")
+        composeRule.onNodeWithTag("goal_amount_input").performTextInput("100")
         composeRule.onNodeWithText("Add Contribution").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.waitUntil(timeoutMillis = 3_000L) {
             composeRule.onAllNodes(hasText("Contribute to Emergency Fund")).fetchSemanticsNodes().isEmpty()
         }
-        composeRule.onNodeWithText("20%").assertIsDisplayed()
+        composeRule.onNodeWithTag("goals_lazy_column")
+            .performScrollToNode(hasText("20%", substring = true))
+        composeRule.onNodeWithText("20%", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithTag("goals_lazy_column").performScrollToNode(hasText("Emergency Fund"))
         composeRule.onNodeWithText("Emergency Fund").performClick()
         composeRule.onNodeWithTag("dest_goal_detail").assertIsDisplayed()
     }

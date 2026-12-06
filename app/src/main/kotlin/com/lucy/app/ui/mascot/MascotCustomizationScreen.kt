@@ -65,6 +65,8 @@ import com.lucy.app.data.prefs.MascotPreferencesConfig
 import com.lucy.app.data.repository.ShopPurchaseOutcome
 import com.lucy.app.ui.components.CoinBalanceChip
 import com.lucy.app.ui.components.LucyCustomizedMascot
+import com.lucy.app.ui.components.Lucy2
+import com.lucy.app.ui.components.Lucy2Header
 import com.lucy.app.ui.components.LucyDimens
 import com.lucy.app.ui.components.LucyFeedbackBanner
 import com.lucy.app.ui.components.LucyGroupedSection
@@ -224,6 +226,12 @@ fun MascotCustomizationScreen(
                 ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            Lucy2Header(
+                title = "Lucy studio",
+                subtitle = "Dress Lucy in your own style",
+                onClose = onNavigateBack,
+            )
+
             LucyHeroSurface(
                 modifier = Modifier.testTag("mascot_pinned_preview"),
                 accentColor = resolvedPreview.primaryAccent,
@@ -267,7 +275,7 @@ fun MascotCustomizationScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "Lucy Look",
+                                    text = "Current look",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,

@@ -1,10 +1,10 @@
 <resources>
     <string name="app_name">Lucy</string>
     <string name="nav_home">Home</string>
-    <string name="nav_transactions">Transactions</string>
+    <string name="nav_transactions">History</string>
     <string name="nav_goals">Goals</string>
-    <string name="nav_analytics">Analytics</string>
-    <string name="nav_rewards">Rewards</string>
+    <string name="nav_analytics">Insights</string>
+    <string name="nav_rewards">Lucy</string>
     <string name="nav_add_action">Quick add</string>
     <string name="nav_add_goal_action">Add savings goal</string>
 

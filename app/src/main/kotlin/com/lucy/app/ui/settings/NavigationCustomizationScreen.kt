@@ -74,6 +74,12 @@ import androidx.compose.ui.zIndex
 import com.lucy.app.data.cloud.CloudAuthState
 import com.lucy.app.data.prefs.NavTabId
 import com.lucy.app.data.prefs.NavigationPreferencesConfig
+import com.lucy.app.ui.components.Lucy2
+import com.lucy.app.ui.components.Lucy2Card
+import com.lucy.app.ui.components.Lucy2Header
+import com.lucy.app.ui.components.Lucy2PrimaryButton
+import com.lucy.app.ui.components.Lucy2SecondaryButton
+import com.lucy.app.ui.components.Lucy2SectionHeader
 import com.lucy.app.ui.components.LucyDimens
 import com.lucy.app.ui.components.LucyFeedbackBanner
 import com.lucy.app.ui.components.LucyHeroSurface
@@ -96,6 +102,7 @@ fun NavigationCustomizationScreen(
     onSaveConfig: suspend (NavigationPreferencesConfig) -> Unit,
     onResetConfig: suspend () -> Unit,
     onOpenDestination: (NavTabId) -> Unit,
+    onNavigateBack: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val feedback = LocalLucyFeedback.current
@@ -153,8 +160,14 @@ fun NavigationCustomizationScreen(
             .testTag("navigation_customization_screen"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        LucyHeroSurface(
-            contentPadding = PaddingValues(12.dp),
+        Lucy2Header(
+            title = "Navigation",
+            subtitle = "Home stays pinned first so you always have a reliable anchor.",
+            onClose = onNavigateBack,
+        )
+
+        Lucy2Card(
+            contentPadding = PaddingValues(16.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .lucyAnimateSize()
@@ -167,7 +180,7 @@ fun NavigationCustomizationScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Live Bottom Bar Preview",
+                        text = "Live preview",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
@@ -272,9 +285,27 @@ fun NavigationCustomizationScreen(
             }
         }
 
-        LucySectionHeader(
-            title = "Reorder & Show/Hide Tabs",
+        Lucy2SectionHeader(
+            title = "Visible tabs",
             subtitle = "Drag handles or tap arrows to reorder. Switch off to hide tabs.",
+            actionLabel = "Restore defaults",
+            onAction = {
+                scope.launch {
+                    if (isSaving) return@launch
+                    isSaving = true
+                    try {
+                        onResetConfig()
+                        draftConfig = NavigationPreferencesConfig.DEFAULT
+                        lastSyncedPersisted = NavigationPreferencesConfig.DEFAULT
+                        selectedTab = null
+                        moveFeedbackMessage = null
+                        feedback.playTap()
+                        feedbackMessage = "Navigation reset to default."
+                    } finally {
+                        isSaving = false
+                    }
+                }
+            },
         )
 
         if (moveFeedbackMessage != null) {
@@ -652,9 +683,10 @@ fun NavigationCustomizationScreen(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
+            Lucy2PrimaryButton(
+                label = if (isSaving) "Saving…" else "Save layout",
                 onClick = {
-                    if (isSaving) return@Button
+                    if (isSaving) return@Lucy2PrimaryButton
                     scope.launch {
                         isSaving = true
                         try {
@@ -669,18 +701,16 @@ fun NavigationCustomizationScreen(
                     }
                 },
                 enabled = !isSaving,
-                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                     .testTag("nav_save_button"),
-            ) {
-                Text(if (isSaving) "Saving…" else "Save Navigation")
-            }
+            )
 
-            OutlinedButton(
+            Lucy2SecondaryButton(
+                label = "Restore defaults",
+                icon = Icons.Filled.RestartAlt,
                 onClick = {
-                    if (isSaving) return@OutlinedButton
+                    if (isSaving) return@Lucy2SecondaryButton
                     scope.launch {
                         isSaving = true
                         try {
@@ -697,19 +727,10 @@ fun NavigationCustomizationScreen(
                     }
                 },
                 enabled = !isSaving && (!draftConfig.isDefault() || !persistedConfig.isDefault()),
-                shape = RoundedCornerShape(LucyDimens.InputRadius),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .defaultMinSize(minHeight = LucyDimens.MinTouchTarget)
                     .testTag("nav_reset_button"),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.RestartAlt,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text("Reset to Default", modifier = Modifier.padding(start = 6.dp))
-            }
+            )
         }
 
         Spacer(modifier = Modifier.height(12.dp))

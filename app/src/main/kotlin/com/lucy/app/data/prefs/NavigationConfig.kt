@@ -17,7 +17,13 @@ enum class NavTabId(
     REWARDS("rewards", isEssential = false);
 
     companion object {
-        val DEFAULT_ORDER: List<NavTabId> = entries.toList()
+        val DEFAULT_ORDER: List<NavTabId> = listOf(
+            HOME,
+            TRANSACTIONS,
+            ANALYTICS,
+            GOALS,
+            REWARDS,
+        )
 
         fun fromStorageOrNull(raw: String?): NavTabId? {
             val cleaned = raw?.trim()?.lowercase() ?: return null

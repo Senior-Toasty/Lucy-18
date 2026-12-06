@@ -1,12 +1,45 @@
 # Lucy — Engineering Handoff
 
-**Last Updated:** 2026-12-04  
-**Current Milestone:** Lucy 2.0 Complete App UI Redesign (Stitch 2.0 Playful Minimalism + Targeted Post-Audit Polish Across Main, Sub-Screen, Modal, Sheet & Goal Detail Surfaces — Kotlin/Compose/Lint/APK Verified Locally; Rust/JNA CI-Only)  
-**Target Platform:** Android only (`Kotlin` + `Jetpack Compose` + `Rust lucy-core`)  
-**Recent Verified Stages:** Remediation Stages 1, 3–11 + Lucy 2.0 Phases 1–10, Phase 12, Onboarding UX Redesign, and Complete Remaining App UI Redesign verified locally on all 53 non-JNA Android/UI/migration suites (`224/224` passed across Batch 1 UI `112/112` in 21 suites + Batch 2 non-UI `112/112` in 32 suites, `0` failed, `0` skipped); current container check: `lintDebug` (`0` errors, `106` warnings, `6` informational), `assembleDebug` (`26,702,553` bytes, `unzip -tq` passed), `verify-firestore-rules.py` (`16/16`), `npm test` (`9/9`), zero web files created, `OnboardingScreen.kt` & `LucyMascot.kt` (`526` lines) untouched, zero disallowed UI strings, `AppDatabase` at `version = 4`.  
-**Single Next Task:** Run `./scripts/build-rust.sh` (verifying `lucy-core` + 3-ABI `liblucy_core.so`) and full `./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug` in CI / Rust+NDK workstation (including JNA suites `LucyCoreFfiTest`, `TransactionRepositoryTest`, `GoalRepositoryTest`, `ProfileAndCategoryRepositoryTest`), plus Firebase Console SHA-1/SHA-256 + `firestore.rules` deployment for Stage 2 Google Auth and physical-device QA.
+
+**Last Updated:** 2026-12-06
+**Current Milestone:** Lucy 2.0 Playful Minimalism native redesign + responsive adaptation (Kotlin/Compose/Material 3, Rust `lucy-core` retained)
+**Target Platform:** Android only (`Kotlin` + `Jetpack Compose` + `Rust lucy-core`)
+**Recent Verified Stages:** Full Android unit/Compose suite (`241/241` passed, `0` failed, `0` skipped), `lintDebug`, `assembleDebug`, host `cargo test` (`56/56`), `cargo clippy --all-targets -- -D warnings`, and `cargo fmt -- --check` all passed locally on 2026-12-06. `OnboardingScreen.kt` and `LucyMascot.kt` remain untouched; `AppDatabase` remains at `version = 4`.
+**Single Next Task:** Run `./scripts/build-rust.sh` for 3-ABI `liblucy_core.so` packaging in a Rust+NDK workstation/CI (including JNA suites `LucyCoreFfiTest`, `TransactionRepositoryTest`, `GoalRepositoryTest`, `ProfileAndCategoryRepositoryTest`), then complete Firebase Console SHA-1/SHA-256 + `firestore.rules` deployment and physical-device visual QA.
 
 ---
+
+## 0. Current Verified State — 2026-12-06
+
+### Responsive/native redesign work completed in this pass
+- Added `app/src/main/kotlin/com/lucy/app/ui/adaptive/LucyAdaptive.kt`:
+  `LucyWindowSize`, `LocalLucyWindowSize`, `ProvideLucyWindowSize`, `LucyResponsiveContent`
+  (centred 1200dp max readable width) and `LucyAdaptiveTwoPane` (720dp breakpoint).
+- `ui/navigation/LucyNav.kt`: bottom navigation stays on compact windows; medium/expanded
+  windows use a Material 3 `NavigationRail` that reuses the same route catalog, selected-tab
+  state and `bottom_nav_*` test tags. All routes are wrapped in `LucyResponsiveContent`.
+- `ui/home/Lucy2Home.kt`: dashboard widgets flow into two columns at 720dp+ while preserving
+  the compact order and all existing widget/state logic.
+- `ui/settings/SettingsScreen.kt`: rebuilt as profile hero + profile details/currency +
+  preferences + theme studio + experience/alerts + feedback/motion + help/tour +
+  privacy/data + about. Two-pane at 720dp+, single column below.
+- Added `app/src/test/kotlin/com/lucy/app/ui/ResponsiveLayoutUiTest.kt` covering compact
+  stacking, expanded split panes, centred max-width content and the expanded navigation rail.
+
+### Verification commands actually run
+```bash
+./gradlew :app:testDebugUnitTest   # 241 tests, 0 failures, 0 errors
+./gradlew :app:lintDebug           # BUILD SUCCESSFUL
+./gradlew :app:assembleDebug       # BUILD SUCCESSFUL
+cd lucy-core && cargo test         # 56 tests, 0 failed
+cd lucy-core && cargo clippy --all-targets -- -D warnings  # passed
+cd lucy-core && cargo fmt -- --check                       # passed
+```
+
+### Still not run / blocked
+- `scripts/build-rust.sh` 3-ABI `cargo ndk` packaging (host Rust checks passed; Android
+  `assembleDebug` used the existing JNI artifacts/fallback configuration).
+- Physical device/emulator visual QA and Firebase Console deployment.
 
 ## 1. Exact Current Repository State
 

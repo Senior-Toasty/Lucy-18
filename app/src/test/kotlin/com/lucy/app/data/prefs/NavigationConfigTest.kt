@@ -19,8 +19,8 @@ class NavigationConfigTest {
             listOf(
                 NavTabId.HOME,
                 NavTabId.TRANSACTIONS,
-                NavTabId.GOALS,
                 NavTabId.ANALYTICS,
+                NavTabId.GOALS,
                 NavTabId.REWARDS,
             ),
             def.order,
@@ -60,19 +60,19 @@ class NavigationConfigTest {
         assertEquals(
             listOf(
                 NavTabId.REWARDS,
-                NavTabId.HOME,
                 NavTabId.ANALYTICS,
+                NavTabId.HOME,
                 NavTabId.TRANSACTIONS,
                 NavTabId.GOALS,
             ),
             config.order,
         )
-        assertEquals(listOf(NavTabId.HOME, NavTabId.ANALYTICS, NavTabId.TRANSACTIONS), config.visibleTabs())
+        assertEquals(listOf(NavTabId.ANALYTICS, NavTabId.HOME, NavTabId.TRANSACTIONS), config.visibleTabs())
 
         // Restore Goals and confirm order preserves position
         config = config.setTabVisibility(NavTabId.GOALS, visible = true)
         assertEquals(
-            listOf(NavTabId.HOME, NavTabId.ANALYTICS, NavTabId.TRANSACTIONS, NavTabId.GOALS),
+            listOf(NavTabId.ANALYTICS, NavTabId.HOME, NavTabId.TRANSACTIONS, NavTabId.GOALS),
             config.visibleTabs(),
         )
 
